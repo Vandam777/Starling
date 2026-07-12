@@ -1,0 +1,175 @@
+.arb-history-page .join-main,
+.arb-history-main {
+  max-width: var(--join-max, 1120px);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.arb-history-back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+}
+
+.arb-history-header {
+  padding: 1.25rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--join-border, #e2e5e9);
+  border-radius: 8px;
+}
+
+.arb-history-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.arb-history-header h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  color: var(--join-text, #1a1a1a);
+}
+
+.arb-history-desc {
+  margin: 0.65rem 0 1rem;
+  max-width: 52rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-history-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.arb-history-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--join-border, #e2e5e9);
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.arb-history-stat strong {
+  font-size: 1rem;
+  color: var(--join-text, #1a1a1a);
+}
+
+.arb-history-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.arb-history-section {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--join-border, #e2e5e9);
+  border-radius: 8px;
+}
+
+.arb-history-section h2 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
+  font-size: 1.2rem;
+  color: #5b21b6;
+}
+
+.arb-history-section-lede {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-history-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.arb-history-comment {
+  padding: 0.85rem 1rem;
+  border: 1px solid #ede9fe;
+  border-radius: 8px;
+  background: #fcfbff;
+}
+
+.arb-history-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.arb-history-comment-client {
+  font-size: 0.875rem;
+  color: var(--join-text, #1a1a1a);
+}
+
+.arb-history-comment-date {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-history-comment-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #374151;
+}
+
+.arb-history-empty {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--join-muted, #5c6570);
+  font-style: italic;
+}
+
+.arb-history-actions {
+  margin-top: 1.25rem;
+}
+
+.arb-history-actions .btn-join-action {
+  text-decoration: none;
+}
+
+.arb-history-missing {
+  padding: 2rem 1rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-history-missing.is-hidden {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .arb-history-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .arb-history-stats {
+    grid-template-columns: 1fr;
+  }
+}

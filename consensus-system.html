@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose a consensus system — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="consensus-system.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body class="consensus-page">
+  <main class="consensus-main">
+    <header class="consensus-header">
+      <h1>Choose a consensus system</h1>
+      <p class="consensus-subtitle">
+        Choose how your team makes decisions together.
+        <button type="button" class="consensus-learn-link" id="learn-more-open" aria-haspopup="dialog">
+          Learn More
+        </button>
+      </p>
+    </header>
+
+    <form class="consensus-form" id="consensus-form" novalidate>
+      <div class="consensus-options-panel">
+      <fieldset class="consensus-options" id="consensus-options">
+        <legend class="visually-hidden">Consensus system</legend>
+
+        <label class="consensus-card is-selected" data-system="democratic-plus">
+          <input type="radio" name="consensusSystem" value="democratic-plus" checked class="consensus-radio" />
+          <span class="consensus-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <circle cx="9" cy="10" r="3.5" stroke="currentColor" stroke-width="1.75"/>
+              <circle cx="19" cy="10" r="3.5" stroke="currentColor" stroke-width="1.75"/>
+              <path d="M4 22c0-3.5 2.5-6 5-6s5 2.5 5 6M14 22c0-3.5 2.5-6 5-6s5 2.5 5 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+              <path d="M20 4v4M22 6h-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="consensus-card-body">
+            <span class="consensus-card-title-row">
+              <span class="consensus-card-title">Democratic +</span>
+              <span class="consensus-badge">Most popular</span>
+            </span>
+            <span class="consensus-card-tagline">70%+ rules, flexible voting</span>
+            <span class="consensus-card-desc">Supermajorities above 70% make the rules. Vote as an individual or choose delegates.</span>
+          </span>
+          <span class="consensus-card-radio" aria-hidden="true"></span>
+        </label>
+
+        <label class="consensus-card" data-system="democratic">
+          <input type="radio" name="consensusSystem" value="democratic" class="consensus-radio" />
+          <span class="consensus-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <circle cx="9" cy="10" r="3.5" stroke="currentColor" stroke-width="1.75"/>
+              <circle cx="19" cy="10" r="3.5" stroke="currentColor" stroke-width="1.75"/>
+              <path d="M4 22c0-3.5 2.5-6 5-6s5 2.5 5 6M14 22c0-3.5 2.5-6 5-6s5 2.5 5 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="consensus-card-body">
+            <span class="consensus-card-title-row">
+              <span class="consensus-card-title">Democratic vote</span>
+            </span>
+            <span class="consensus-card-tagline">One member, one vote</span>
+            <span class="consensus-card-desc">Every member votes; the option with the most support wins.</span>
+          </span>
+          <span class="consensus-card-radio" aria-hidden="true"></span>
+        </label>
+
+        <label class="consensus-card" data-system="supermajority">
+          <input type="radio" name="consensusSystem" value="supermajority" class="consensus-radio" />
+          <span class="consensus-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <path d="M6 20V12l8-5 8 5v8" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+              <path d="M11 20v-5h6v5" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="consensus-card-body">
+            <span class="consensus-card-title-row">
+              <span class="consensus-card-title">Supermajority</span>
+            </span>
+            <span class="consensus-card-tagline">Two-thirds or more</span>
+            <span class="consensus-card-desc">Important decisions need a high threshold—typically 66% or 75% support.</span>
+          </span>
+          <span class="consensus-card-radio" aria-hidden="true"></span>
+        </label>
+
+        <label class="consensus-card" data-system="fist-to-five">
+          <input type="radio" name="consensusSystem" value="fist-to-five" class="consensus-radio" />
+          <span class="consensus-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <path d="M8 12V8a2 2 0 0 1 4 0v8M12 8V6a2 2 0 0 1 4 0v10M16 10V8a2 2 0 0 1 4 0v6M20 14v4a2 2 0 0 1-4 0v-2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 20h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="consensus-card-body">
+            <span class="consensus-card-title-row">
+              <span class="consensus-card-title">Fist to five</span>
+            </span>
+            <span class="consensus-card-tagline">Quick confidence rating</span>
+            <span class="consensus-card-desc">Members rate support from 0 (fist) to 5 fingers to gauge agreement before deciding.</span>
+          </span>
+          <span class="consensus-card-radio" aria-hidden="true"></span>
+        </label>
+
+        <label class="consensus-card" data-system="rotating">
+          <input type="radio" name="consensusSystem" value="rotating" class="consensus-radio" />
+          <span class="consensus-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <path d="M14 5v4M14 19v4M5 14h4M19 14h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+              <path d="M8.5 8.5l2.8 2.8M16.7 16.7l2.8 2.8M19.5 8.5l-2.8 2.8M11.3 16.7l-2.8 2.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="consensus-card-body">
+            <span class="consensus-card-title-row">
+              <span class="consensus-card-title">Rotating leadership</span>
+            </span>
+            <span class="consensus-card-tagline">Turn-based authority</span>
+            <span class="consensus-card-desc">Decision power rotates among members on a schedule you define.</span>
+          </span>
+          <span class="consensus-card-radio" aria-hidden="true"></span>
+        </label>
+      </fieldset>
+      </div>
+
+      <p class="consensus-submit-wrap">
+        <a href="submit-consensus.html" class="consensus-submit-link">Customize a unique consensus system here</a>
+      </p>
+
+      <footer class="consensus-footer">
+        <a href="create-team.html" class="consensus-back">Back</a>
+        <button type="submit" class="consensus-continue">Continue</button>
+      </footer>
+    </form>
+  </main>
+
+  <dialog class="consensus-dialog" id="learn-more-dialog" aria-labelledby="learn-more-title">
+    <div class="consensus-dialog-inner">
+      <header class="consensus-dialog-header">
+        <h2 id="learn-more-title">How groups make decisions</h2>
+        <button type="button" class="consensus-dialog-close" id="learn-more-close" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+      <div class="consensus-dialog-body">
+        <article class="consensus-detail">
+          <h3>Democratic +</h3>
+          <p>Combines democracy with stronger rule-making: supermajorities of more than 70% adopt team rules. Members may vote directly or elect delegates—your team picks the mix that fits.</p>
+        </article>
+        <article class="consensus-detail">
+          <h3>Democratic vote</h3>
+          <p>Each member gets one vote. The option with the most votes wins. Simple, familiar, and works well when everyone should have equal say on routine matters.</p>
+        </article>
+        <article class="consensus-detail">
+          <h3>Supermajority</h3>
+          <p>Requires more than half—often two-thirds or three-quarters—to pass. Common for bylaws, roster changes, or other high-stakes choices.</p>
+        </article>
+        <article class="consensus-detail">
+          <h3>Rotating leadership</h3>
+          <p>Authority passes from member to member (weekly, per project, etc.). Spreads responsibility and helps teams learn different decision styles.</p>
+        </article>
+        <article class="consensus-detail">
+          <h3>Fist to five</h3>
+          <p>A fast, visual rating system. When a proposal is presented, each member simultaneously shows a number of fingers (or a closed fist):</p>
+          <ul class="consensus-detail-list">
+            <li><strong>0 (fist)</strong> — Blocker; major concerns, cannot support.</li>
+            <li><strong>1</strong> — Serious concerns; significant issues to resolve.</li>
+            <li><strong>2</strong> — Reservations; willing to discuss further.</li>
+            <li><strong>3</strong> — Neutral; can support with minor questions.</li>
+            <li><strong>4</strong> — Support; good to proceed.</li>
+            <li><strong>5</strong> — Full enthusiasm; strongly in favor.</li>
+          </ul>
+          <p>The group discusses low scores until concerns are addressed, then re-rates. Decisions often proceed when everyone shows 3 or higher, or when blockers are resolved. It surfaces disagreement quickly without a formal ballot.</p>
+        </article>
+        <article class="consensus-detail">
+          <h3>Other systems teams use</h3>
+          <p>Lottery or random selection can break ties fairly. Delphi-style rounds gather anonymous input before a vote. Consent-based models (e.g. “no blockers”) let decisions pass unless someone objects. You can change your system later in team settings.</p>
+        </article>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="breadcrumb.js"></script>
+  <script src="consensus-system.js"></script>
+</body>
+</html>

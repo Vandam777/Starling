@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arbitrator Profile — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="arbitrator-profile.css" />
+</head>
+<body class="portal-page arb-profile-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="arb-profile-header">
+    <div class="arb-profile-header-inner">
+      <a class="arb-profile-back" href="arbitrator.html#get-started">&larr; Back to standards</a>
+      <h1>Set up your arbitrator profile</h1>
+      <p class="arb-profile-lede">
+        Teams use this profile to find and choose you. Complete the details below to appear in the
+        arbitrator directory and receive case invitations.
+      </p>
+    </div>
+  </header>
+
+  <main class="arb-profile-main">
+    <form class="arb-profile-form" id="arbitratorProfileForm">
+      <section class="arb-profile-section" aria-labelledby="profile-about-title">
+        <h2 id="profile-about-title">About you</h2>
+
+        <label class="arb-profile-field">
+          <span>Display name</span>
+          <input type="text" name="displayName" class="field" required maxlength="80" placeholder="How teams will see you" />
+        </label>
+
+        <fieldset class="arb-profile-fieldset" id="profileExpertise">
+          <legend>Areas of expertise <span class="arb-profile-field-hint">(select all that apply)</span></legend>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="expertise" value="business" />
+            <span>Business &amp; contracts</span>
+          </label>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="expertise" value="software" />
+            <span>Software and Coding</span>
+          </label>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="expertise" value="labor" />
+            <span>Labor &amp; workplace</span>
+          </label>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="expertise" value="consumer" />
+            <span>Consumer &amp; marketplace</span>
+          </label>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="expertise" value="other" />
+            <span>Other</span>
+          </label>
+        </fieldset>
+
+        <label class="arb-profile-field">
+          <span>Professional summary</span>
+          <textarea name="summary" class="field arb-profile-textarea" required rows="4" placeholder="Brief background, mediation experience, and what kinds of disputes you handle best…"></textarea>
+        </label>
+      </section>
+
+      <section class="arb-profile-section" aria-labelledby="profile-availability-title">
+        <h2 id="profile-availability-title">Availability</h2>
+
+        <label class="arb-profile-field">
+          <span>Typical response time</span>
+          <select name="responseTime" class="field" required>
+            <option value="">Select a range</option>
+            <option value="24">Within 24 hours</option>
+            <option value="48">Within 48 hours</option>
+          </select>
+        </label>
+
+        <fieldset class="arb-profile-fieldset">
+          <legend>Case types you accept</legend>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="casePayment" checked />
+            <span>Payment &amp; contract disputes</span>
+          </label>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="caseGovernance" checked />
+            <span>Team governance &amp; membership</span>
+          </label>
+          <label class="arb-profile-field arb-profile-field--checkbox">
+            <input type="checkbox" name="caseMarketplace" />
+            <span>Marketplace &amp; service disagreements</span>
+          </label>
+        </fieldset>
+      </section>
+
+      <div class="arb-profile-actions">
+        <button type="submit" class="btn btn-primary">Publish profile</button>
+        <p class="arb-profile-note" id="profileNote" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-footer-nav" aria-label="Site links">
+      <a href="hire.html#offer">Offer services &amp; bid on jobs</a>
+      <a href="arbitrator.html">Become arbitrator</a>
+    </nav>
+    <p>&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="arbitrator-profile.js"></script>
+</body>
+</html>

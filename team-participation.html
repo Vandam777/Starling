@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Participation — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="team-participation.css" />
+</head>
+<body class="team-participation-page">
+  <div class="top-bar tp-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="tp-main" id="tp-main">
+    <section class="tp-structure-panel" aria-labelledby="tp-structure-title">
+      <div class="tp-structure-head">
+        <div>
+          <h2 id="tp-structure-title">Team structure</h2>
+          <p class="tp-structure-lead">Delegation map — scroll or pinch to zoom in and read who represents whom.</p>
+        </div>
+        <div class="tp-structure-controls" aria-label="Diagram zoom controls">
+          <label class="tp-structure-filter-label" for="tp-structure-context">Issue</label>
+          <select id="tp-structure-context" class="tp-structure-context" aria-label="Delegation issue filter">
+            <option value="all">All issues</option>
+          </select>
+          <button type="button" class="tp-structure-zoom-btn" id="tp-structure-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" class="tp-structure-zoom-btn" id="tp-structure-zoom-reset" title="Reset view" aria-label="Reset zoom">Fit</button>
+          <button type="button" class="tp-structure-zoom-btn" id="tp-structure-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="tp-structure-legend" aria-hidden="true">
+        <span class="tp-legend-item tp-legend-item--voter">Voter</span>
+        <span class="tp-legend-item tp-legend-item--rep">Representative</span>
+        <span class="tp-legend-item tp-legend-item--community">Community rep</span>
+        <span class="tp-legend-item tp-legend-item--senior">Senior rep</span>
+        <span class="tp-legend-item tp-legend-item--president">President</span>
+      </div>
+      <div id="tp-structure-mount" class="tp-structure-mount"></div>
+      <p class="tp-structure-hint">Tip: drag to pan · mouse wheel or +/- to zoom · arrows show delegation flow (representative ← member)</p>
+    </section>
+
+    <header class="tp-hero">
+      <div class="tp-hero-icon" id="tp-team-emoji" aria-hidden="true">🐦</div>
+      <div class="tp-hero-copy">
+        <p class="tp-kicker">Team participation report</p>
+        <h1 class="tp-title" id="tp-team-name">Team</h1>
+        <p class="tp-subtitle" id="tp-team-meta">Your contribution details for this group.</p>
+      </div>
+    </header>
+
+    <section class="tp-stats" aria-label="Team participation stats">
+      <article class="tp-stat"><strong id="tp-stat-posts">0</strong><span>Posts in this team</span></article>
+      <article class="tp-stat"><strong id="tp-stat-deals">0</strong><span>Deals joined</span></article>
+      <article class="tp-stat"><strong id="tp-stat-success">0%</strong><span>Deal success rate</span></article>
+      <article class="tp-stat"><strong id="tp-stat-points">0</strong><span>Net rank points here</span></article>
+    </section>
+
+    <section class="tp-panel">
+      <h2>Rank points trend in this team</h2>
+      <p class="tp-panel-lead">How this team has affected your rank over time.</p>
+      <figure class="tp-chart-wrap">
+        <svg id="tp-chart" viewBox="0 0 700 230" role="img" aria-label="Team rank points trend"></svg>
+        <figcaption id="tp-chart-caption"></figcaption>
+      </figure>
+    </section>
+
+    <section class="tp-panel">
+      <h2>Participation timeline</h2>
+      <p class="tp-panel-lead">Posts and deals tied to this team only.</p>
+      <ul class="tp-activity-list" id="tp-activity-list"></ul>
+    </section>
+
+    <p class="tp-links">
+      <a id="tp-open-team" href="#">Open team page</a>
+      <span aria-hidden="true">·</span>
+      <a href="profile.html">Back to profile</a>
+    </p>
+  </main>
+
+  <script src="breadcrumb.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="team-delegate-diagram.js"></script>
+  <script src="team-participation.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+.team-settings-hub-page .my-teams-header {
+  margin-bottom: 1.5rem;
+}
+
+.team-settings-hub-back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mt-link);
+  text-decoration: none;
+}
+
+.team-settings-hub-back:hover {
+  text-decoration: underline;
+}
+
+.team-settings-hub-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--mt-text);
+}
+
+.team-settings-hub-intro {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--mt-muted);
+  line-height: 1.45;
+}
+
+.team-settings-hub-grid {
+  grid-template-columns: minmax(0, 1fr) 8.5rem 4rem;
+}
+
+.team-settings-hub-col-settings {
+  justify-self: center;
+  text-align: center;
+}
+
+.team-settings-hub-row-settings {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.35rem;
+}
+
+.team-settings-hub-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--mt-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mt-muted);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.team-settings-hub-gear:hover {
+  border-color: #b8bec8;
+  color: var(--mt-text);
+  background: #fafbfc;
+}
+
+@media (max-width: 640px) {
+  .team-settings-hub-row-settings {
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+}

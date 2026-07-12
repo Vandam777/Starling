@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open bids — Starling Hire</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="hire.css" />
+  <link rel="stylesheet" href="hire-bid.css" />
+</head>
+<body class="portal-page hire-bid-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="hire-bid-main">
+    <a class="hire-bid-back" id="hireBidBack" href="hire.html#post">← Back to Hire</a>
+
+    <header class="hire-bid-page-head">
+      <h1 class="hire-bid-page-title">Open Bids</h1>
+      <p class="hire-bid-page-lede">Your team can keep multiple bids open at once. Each column is a bid with its offers below — scroll sideways to see earlier bids. While you wait for offers, browse matches in your search zone below.</p>
+    </header>
+
+    <div class="hire-bid-board" id="hireBidBoard" hidden>
+      <div class="hire-bid-columns-shell" id="hireBidColumnsShell">
+        <div class="hire-bid-columns" id="hireBidColumns" tabindex="0" aria-label="Open bids"></div>
+        <button
+          type="button"
+          class="hire-bid-columns-resize"
+          id="hireBidColumnsResize"
+          aria-label="Drag to resize bid columns height"
+          title="Drag to resize height"
+        ></button>
+      </div>
+      <section class="hire-bid-zone-results" id="hireBidZoneResults" hidden aria-labelledby="hireBidZoneResultsTitle">
+        <header class="hire-bid-zone-results-head">
+          <h2 class="hire-bid-zone-results-title" id="hireBidZoneResultsTitle">In your search zone</h2>
+          <p class="hire-bid-zone-results-lede" id="hireBidZoneResultsLede"></p>
+        </header>
+        <ul class="hire-bid-zone-results-grid" id="hireBidZoneResultsGrid" aria-label="Search zone results"></ul>
+        <p class="hire-bid-zone-results-empty" id="hireBidZoneResultsEmpty" hidden>No matches in your search zone for this term yet.</p>
+      </section>
+    </div>
+
+    <div class="hire-bid-empty" id="hireBidEmpty" hidden>
+      <h2>No open bids</h2>
+      <p>Post a bid from Hire to start receiving offers from professionals and sellers.</p>
+      <a class="btn btn-primary" href="hire.html#post">Post a bid</a>
+    </div>
+
+    <div class="hire-bid-missing" id="hireBidMissing" hidden>
+      <h1>Bid not found</h1>
+      <p>This bid may have been removed or the link is incorrect.</p>
+      <a class="btn btn-primary" href="hire.html#post">Post a new bid</a>
+    </div>
+  </main>
+
+  <dialog class="hire-dialog hire-bid-counter-dialog" id="hireBidCounterDialog" aria-labelledby="hireBidCounterTitle">
+    <div class="hire-dialog-inner hire-bid-counter-dialog-inner">
+      <button type="button" class="hire-dialog-close" id="hireBidCounterClose" aria-label="Close">&times;</button>
+      <div id="hireBidCounterBody"></div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <nav class="site-footer-nav" aria-label="Site links">
+      <a href="hire.html#offer">Offer services &amp; bid on jobs</a>
+      <a href="arbitrator.html">Become arbitrator</a>
+    </nav>
+    <p>&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <script src="breadcrumb.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="hire-nominations.js"></script>
+  <script src="hire-sources.js"></script>
+  <script src="hire-favorites.js"></script>
+  <script src="business-map.js"></script>
+  <script src="hire.js"></script>
+  <script src="hire-bid.js"></script>
+</body>
+</html>

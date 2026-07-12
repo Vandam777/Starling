@@ -1,0 +1,916 @@
+.constitution-page {
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.wiki-layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 1.5rem) 3rem;
+}
+
+.wiki-header {
+  padding: 1.25rem 0 0;
+  border-bottom: 1px solid #a2a9b1;
+  background: #fff;
+  margin: 0 -clamp(1rem, 3vw, 1.5rem);
+  padding-left: clamp(1rem, 3vw, 1.5rem);
+  padding-right: clamp(1rem, 3vw, 1.5rem);
+}
+
+.wiki-back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #3366cc;
+  text-decoration: none;
+}
+
+.wiki-back:hover {
+  text-decoration: underline;
+}
+
+.wiki-title {
+  margin: 0;
+  font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 400;
+  color: #202122;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 0.35rem;
+}
+
+.wiki-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  color: #54595d;
+}
+
+.wiki-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 0.75rem;
+}
+
+.wiki-tab {
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  color: #3366cc;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.wiki-tab:hover {
+  background: #eaecf0;
+}
+
+.wiki-tab.is-active {
+  background: #fff;
+  color: #202122;
+  border-color: #a2a9b1;
+  border-bottom-color: #fff;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 1;
+}
+
+.wiki-body {
+  background: #fff;
+  border: 1px solid #a2a9b1;
+  border-top: none;
+  min-height: 420px;
+}
+
+.wiki-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.25rem clamp(1rem, 3vw, 1.5rem) 2rem;
+}
+
+@media (min-width: 860px) {
+  .wiki-columns:has(.wiki-toc:not([hidden])) {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+  }
+}
+
+.wiki-toc {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.wiki-toc-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #202122;
+}
+
+.wiki-toc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.wiki-toc-link {
+  color: #3366cc;
+  text-decoration: none;
+}
+
+.wiki-toc-link:hover {
+  text-decoration: underline;
+}
+
+.wiki-toc-link--depth-3 {
+  padding-left: 1rem;
+}
+
+.wiki-content {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #202122;
+  max-width: 42rem;
+}
+
+.wiki-content h2 {
+  margin: 1.5rem 0 0.5rem;
+  padding-bottom: 0.15rem;
+  font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  border-bottom: 1px solid #a2a9b1;
+}
+
+.wiki-content h3 {
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.wiki-content p {
+  margin: 0.65rem 0;
+}
+
+.wiki-content ul,
+.wiki-content ol {
+  margin: 0.65rem 0;
+  padding-left: 1.5rem;
+}
+
+.wiki-content blockquote {
+  margin: 0.75rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 4px solid #a2a9b1;
+  color: #54595d;
+}
+
+.wiki-content a {
+  color: #3366cc;
+}
+
+.wiki-content hr {
+  border: none;
+  border-top: 1px solid #a2a9b1;
+  margin: 1.25rem 0;
+}
+
+.wiki-content code {
+  font-family: ui-monospace, "Cascadia Code", monospace;
+  font-size: 0.85em;
+  background: #f8f9fa;
+  padding: 0.1em 0.35em;
+  border-radius: 2px;
+}
+
+.wiki-empty {
+  color: #54595d;
+  font-style: italic;
+}
+
+.wiki-empty-action {
+  margin-top: 1rem;
+}
+
+.wiki-article-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.85rem clamp(1rem, 3vw, 1.5rem) 0;
+}
+
+.wiki-btn--download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.wiki-btn--download:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wiki-btn--download[aria-busy="true"] {
+  opacity: 0.85;
+}
+
+/* Off-screen PDF export (html2pdf) */
+.wiki-pdf-export {
+  padding: 0.5rem 0;
+  color: #202122;
+  font-family: var(--font-sans, "Source Sans 3", system-ui, sans-serif);
+}
+
+.wiki-pdf-export-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 0.35rem;
+}
+
+.wiki-pdf-export-subtitle {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: #54595d;
+}
+
+.wiki-pdf-export-body h2 {
+  margin: 1.25rem 0 0.5rem;
+  padding-bottom: 0.15rem;
+  font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  border-bottom: 1px solid #a2a9b1;
+  page-break-after: avoid;
+}
+
+.wiki-pdf-export-body h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  page-break-after: avoid;
+}
+
+.wiki-pdf-export-body p,
+.wiki-pdf-export-body li {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.wiki-pdf-export-body blockquote {
+  margin: 0.75rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 4px solid #a2a9b1;
+  color: #54595d;
+}
+
+.wiki-edit-panel {
+  padding: 1rem clamp(1rem, 3vw, 1.5rem) 1.5rem;
+}
+
+.wiki-edit-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 3vw, 1.5rem) 1.5rem;
+}
+
+.wiki-edit-panel--source {
+  padding: 0;
+}
+
+.wiki-edit-panel--suggestions {
+  padding: 1rem;
+  border: 1px solid #c8ccd1;
+  border-radius: 2px;
+  background: #f8f9fa;
+}
+
+@media (min-width: 980px) {
+  .wiki-edit-split {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .wiki-edit-panel--suggestions {
+    position: sticky;
+    top: 0.75rem;
+    max-height: calc(80vh - 1rem);
+    overflow: auto;
+    overflow-x: visible;
+  }
+
+  .wiki-suggestions-list {
+    overflow: visible;
+  }
+}
+
+.wiki-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid #c8ccd1;
+  background: #f8f9fa;
+  border-radius: 2px;
+}
+
+.wiki-toolbar--format {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+@media (min-width: 980px) {
+  .wiki-toolbar--format {
+    top: 0.75rem;
+  }
+}
+
+.wiki-tool {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: #202122;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.wiki-tool:hover {
+  background: #fff;
+  border-color: #c8ccd1;
+}
+
+.wiki-tool--wide {
+  min-width: auto;
+  padding: 0 0.65rem;
+}
+
+.wiki-tool--toggle.is-active {
+  background: #e6f0ff;
+  border-color: #3366cc;
+  color: #202122;
+}
+
+.wiki-tool-sep {
+  width: 1px;
+  height: 1.25rem;
+  background: #c8ccd1;
+  margin: 0 0.15rem;
+}
+
+/* Line-number gutter + source editor (edit tab only) */
+.wiki-editor-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 420px;
+  border: 1px solid #c8ccd1;
+  border-radius: 2px;
+  background: #fff;
+  overflow: hidden;
+  resize: vertical;
+}
+
+.wiki-editor-wrap:focus-within {
+  outline: 2px solid #3366cc;
+  outline-offset: 1px;
+}
+
+.wiki-editor-gutter {
+  flex-shrink: 0;
+  min-width: 2.65rem;
+  padding: 0.75rem 0 0.75rem 0.5rem;
+  background: #f6f8fa;
+  border-right: 1px solid #dcdfe5;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wiki-editor-gutter::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.wiki-editor-line-numbers {
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  text-align: right;
+  color: #72777d;
+  user-select: none;
+  pointer-events: none;
+}
+
+.wiki-editor-line-numbers .wiki-line-number {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  line-height: 1.55;
+  padding-right: 0.65rem;
+  box-sizing: border-box;
+}
+
+/* Hidden measurer for wrapped line heights (removed from layout by JS positioning) */
+.wiki-wrap-measurer {
+  box-sizing: border-box;
+}
+
+.wiki-source-view {
+  flex: 1;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0.75rem;
+  overflow: auto;
+  font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #202122;
+  background: #fff;
+  cursor: default;
+  user-select: none;
+}
+
+.wiki-source-view:focus {
+  outline: none;
+}
+
+.wiki-editor-wrap:focus-within .wiki-source-view:focus {
+  outline: none;
+}
+
+.wiki-source-line {
+  display: block;
+  box-sizing: border-box;
+  line-height: 1.55;
+  padding: 0;
+  margin: 0;
+  border-radius: 2px;
+  white-space: pre;
+  cursor: pointer;
+}
+
+.wiki-editor-wrap[data-word-wrap="on"] .wiki-source-line {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.wiki-editor-wrap[data-word-wrap="off"] .wiki-source-line {
+  white-space: pre;
+}
+
+.wiki-source-line:hover {
+  background: #f1f4f8;
+}
+
+.wiki-source-line.is-selected {
+  background: #e6f0ff;
+  box-shadow: inset 3px 0 0 #3366cc;
+}
+
+.wiki-source-line--pad {
+  color: #72777d;
+}
+
+.wiki-source-line--pad:hover {
+  background: #f8f9fa;
+}
+
+.wiki-source-line--pad.is-selected {
+  color: #202122;
+}
+
+.wiki-editor--sync {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wiki-editor-wrap {
+  position: relative;
+}
+
+.wiki-line-suggester {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: #54595d;
+}
+
+.wiki-line-suggester-label {
+  margin-right: 0.25rem;
+}
+
+.wiki-line-suggester strong {
+  color: #202122;
+  font-weight: 700;
+}
+
+.wiki-edit-meta {
+  margin-top: 0.75rem;
+}
+
+.wiki-edit-summary-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #202122;
+}
+
+.wiki-edit-summary {
+  width: 100%;
+  max-width: 32rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #c8ccd1;
+  border-radius: 2px;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.wiki-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.wiki-btn {
+  padding: 0.45rem 1rem;
+  border: 1px solid #c8ccd1;
+  border-radius: 2px;
+  background: #f8f9fa;
+  color: #202122;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wiki-btn:hover {
+  background: #eaecf0;
+}
+
+.wiki-btn--primary {
+  background: #3366cc;
+  border-color: #3366cc;
+  color: #fff;
+}
+
+.wiki-btn--primary:hover {
+  background: #2a4b8d;
+  border-color: #2a4b8d;
+}
+
+.wiki-edit-status {
+  font-size: 0.8125rem;
+  color: #14866d;
+}
+
+.wiki-edit-help {
+  margin: 0.85rem 0 0;
+  font-size: 0.8125rem;
+  color: #54595d;
+}
+
+.wiki-suggestions-head {
+  margin-bottom: 0.75rem;
+}
+
+.wiki-suggestions-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #202122;
+}
+
+.wiki-suggestions-line-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0;
+}
+
+.wiki-suggestions-subtitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #54595d;
+}
+
+.wiki-suggestions-line-input {
+  width: 3.25rem;
+  padding: 0.15rem 0.35rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: #202122;
+  border: 1px solid #a2a9b1;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.wiki-suggestions-line-input:focus {
+  outline: 2px solid #36c;
+  outline-offset: 1px;
+  border-color: #36c;
+}
+
+.wiki-suggestions-current {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #c8ccd1;
+  background: #fff;
+  border-radius: 2px;
+  margin-bottom: 0.75rem;
+}
+
+.wiki-suggestions-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #54595d;
+}
+
+.wiki-suggestions-current-text {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #202122;
+  white-space: pre-wrap;
+}
+
+.wiki-suggestions-form {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.wiki-suggestion-input {
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid #c8ccd1;
+  border-radius: 2px;
+  font: inherit;
+  font-size: 0.875rem;
+  resize: vertical;
+  min-height: 5.5rem;
+}
+
+.wiki-suggestion-input:focus {
+  outline: 2px solid #3366cc;
+  outline-offset: 1px;
+}
+
+.wiki-suggestion-add-btn {
+  justify-self: start;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #c8ccd1;
+  border-radius: 2px;
+  background: #fff;
+  color: #202122;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wiki-suggestion-add-btn:hover {
+  background: #eaecf0;
+}
+
+.wiki-suggestion-hint {
+  font-size: 0.75rem;
+  color: #54595d;
+}
+
+.wiki-suggestions-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.wiki-suggestion-item {
+  list-style: decimal;
+  overflow: visible;
+}
+
+.wiki-suggestion-card {
+  border: 1px solid #c8ccd1;
+  background: #fff;
+  border-radius: 2px;
+  padding: 0.6rem 0.65rem;
+}
+
+.wiki-suggestion-text {
+  font-size: 0.875rem;
+  color: #202122;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.wiki-suggestion-author {
+  color: #54595d;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.wiki-suggestion-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  overflow: visible;
+}
+
+.wiki-suggestion-vote {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #c8ccd1;
+  border-radius: 2px;
+  background: #f8f9fa;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wiki-suggestion-vote:hover {
+  background: #eaecf0;
+}
+
+.wiki-suggestion-score-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wiki-suggestion-score {
+  font-size: 0.8125rem;
+  color: #54595d;
+  font-weight: 800;
+  cursor: help;
+  border-bottom: 1px dotted #a2a9b1;
+  padding-bottom: 1px;
+}
+
+.wiki-suggestion-score-wrap:not(:has(.wiki-suggestion-voters)) .wiki-suggestion-score {
+  cursor: default;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wiki-suggestion-voters {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  z-index: 30;
+  width: max-content;
+  min-width: 8.5rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  max-height: min(16rem, 50vh);
+  overflow-x: visible;
+  overflow-y: auto;
+  padding: 0.5rem 0.75rem;
+  background: #202122;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+
+.wiki-suggestion-score-wrap:hover .wiki-suggestion-voters,
+.wiki-suggestion-score-wrap:focus-within .wiki-suggestion-voters {
+  display: block;
+}
+
+.wiki-suggestion-voters::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-bottom-color: #202122;
+}
+
+.wiki-suggestion-voters--above::after {
+  bottom: auto;
+  top: 100%;
+  border-bottom-color: transparent;
+  border-top-color: #202122;
+}
+
+.wiki-suggestion-voter {
+  padding: 0.2rem 0;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.wiki-suggestion-voter--legacy {
+  font-style: italic;
+  opacity: 0.88;
+}
+
+.wiki-help-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #3366cc;
+  font: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.wiki-cheatsheet {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c8ccd1;
+  background: #f8f9fa;
+  font-size: 0.8125rem;
+}
+
+.wiki-cheatsheet dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+}
+
+.wiki-cheatsheet dt {
+  margin: 0;
+}
+
+.wiki-cheatsheet dd {
+  margin: 0;
+  color: #54595d;
+}
+
+.wiki-history {
+  padding: 1.25rem clamp(1rem, 3vw, 1.5rem) 2rem;
+}
+
+.wiki-history-lead {
+  margin: 0 0 1rem;
+  color: #54595d;
+  font-size: 0.875rem;
+}
+
+.wiki-history-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.wiki-history-item {
+  margin-bottom: 0.65rem;
+}
+
+.wiki-history-meta {
+  font-size: 0.8125rem;
+  color: #54595d;
+}
+
+.wiki-history-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #3366cc;
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.wiki-history-link:hover {
+  text-decoration: underline;
+}

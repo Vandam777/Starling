@@ -1,0 +1,458 @@
+/* Team settings — per-team edit forms */
+
+.team-settings-page {
+  --ts-purple-dark: #4f01ad;
+  --ts-border: #d8dce3;
+  --ts-bg: #f5f6f8;
+  --ts-text: #1a1a1a;
+  --ts-muted: #5c6570;
+  --ts-link: #0066cc;
+  --ts-max: 720px;
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ts-text);
+  background: var(--ts-bg);
+}
+
+.team-settings-page .team-settings-top-bar {
+  background: var(--ts-purple-dark);
+  border-bottom: none;
+}
+
+.team-settings-page .top-bar-tab {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.team-settings-page .top-bar-tab:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.team-settings-page .top-bar-tab.is-active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  box-shadow: none;
+}
+
+.team-settings-page .top-bar-link {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.team-settings-page .top-bar-link:hover {
+  color: #fff;
+}
+
+.team-settings-page .top-bar-link--sign-in,
+.team-settings-page .top-bar-user-trigger {
+  color: #fff;
+}
+
+.team-settings-main {
+  max-width: var(--ts-max);
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+
+.team-settings-back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ts-link);
+  text-decoration: none;
+}
+
+.team-settings-back:hover {
+  text-decoration: underline;
+}
+
+.team-settings-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.team-settings-intro {
+  margin: 0 0 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--ts-muted);
+  line-height: 1.45;
+}
+
+.team-settings-empty,
+.team-settings-not-found {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+  color: var(--ts-muted);
+}
+
+.team-settings-empty a,
+.team-settings-not-found a {
+  color: var(--ts-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.team-settings-empty a:hover,
+.team-settings-not-found a:hover {
+  text-decoration: underline;
+}
+
+.team-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.team-settings-card {
+  background: #fff;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.team-settings-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #eef0f3;
+  border-bottom: 1px solid var(--ts-border);
+}
+
+.team-settings-card-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.team-settings-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.team-settings-card-role {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ts-muted);
+}
+
+.team-settings-form {
+  padding: 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.team-settings-field label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ts-muted);
+}
+
+.team-settings-field input,
+.team-settings-field textarea,
+.team-settings-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--ts-border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--ts-text);
+  background: #fff;
+}
+
+.team-settings-field textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.team-settings-field input:focus,
+.team-settings-field textarea:focus,
+.team-settings-field select:focus {
+  outline: 2px solid #6001d2;
+  outline-offset: 1px;
+  border-color: #6001d2;
+}
+
+.team-settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.team-settings-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.team-settings-check input {
+  width: auto;
+}
+
+.team-settings-check label {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--ts-text);
+}
+
+.team-settings-rank-groups {
+  padding: 0.85rem 1rem 0;
+  border-top: 1px solid var(--ts-border);
+}
+
+.team-settings-rank-groups-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ts-muted);
+}
+
+.team-settings-rank-groups-hint {
+  margin: 0 0 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--ts-muted);
+  line-height: 1.4;
+}
+
+.team-settings-rank-groups-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.team-settings-rank-group-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) 1fr;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.team-settings-rank-group-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ts-muted);
+}
+
+.team-settings-rank-group-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--ts-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ts-text);
+  background: #fff;
+}
+
+.team-settings-rank-group-input:focus {
+  outline: 2px solid #6001d2;
+  outline-offset: 1px;
+  border-color: #6001d2;
+}
+
+.team-settings-member-ranks {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--ts-border);
+}
+
+.team-settings-member-ranks-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ts-muted);
+}
+
+.team-settings-member-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.team-settings-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.team-settings-member-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ts-text);
+}
+
+.team-settings-member-rank {
+  min-width: 11rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--ts-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ts-text);
+  background: #fff;
+}
+
+.team-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.team-settings-save {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: #6001d2;
+  cursor: pointer;
+}
+
+.team-settings-save:hover {
+  background: #4f01ad;
+}
+
+.team-settings-open {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ts-link);
+  text-decoration: none;
+}
+
+.team-settings-open:hover {
+  text-decoration: underline;
+}
+
+.team-settings-danger {
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid var(--ts-border);
+  background: #fafafa;
+}
+
+.team-settings-danger-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ts-text);
+}
+
+.team-settings-danger-note {
+  margin: 0 0 0.65rem;
+  font-size: 0.85rem;
+  color: var(--ts-muted);
+  line-height: 1.5;
+}
+
+.team-settings-dissolve-votes {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ts-text);
+}
+
+.team-settings-dissolve,
+.team-settings-delete {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #b91c1c;
+  background: #fff;
+  cursor: pointer;
+}
+
+.team-settings-dissolve:hover,
+.team-settings-delete:hover {
+  background: #fef2f2;
+  border-color: #f87171;
+}
+
+.team-settings-dissolve-status {
+  margin: 0.65rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ts-muted);
+  line-height: 1.45;
+}
+
+.team-settings-dissolve-status.is-error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.team-settings-dissolve-status.is-warn {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.team-settings-status {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #15803d;
+  min-height: 1.25rem;
+}
+
+.team-settings-status.is-error {
+  color: #b91c1c;
+}
+
+.team-settings-footer {
+  max-width: var(--ts-max);
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ts-muted);
+}
+
+.team-settings-footer a {
+  color: var(--ts-link);
+  text-decoration: none;
+}
+
+.team-settings-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .team-settings-row {
+    grid-template-columns: 1fr;
+  }
+
+  .team-settings-rank-group-row {
+    grid-template-columns: 1fr;
+  }
+}

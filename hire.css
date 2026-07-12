@@ -1,0 +1,1876 @@
+/* Hire marketplace — Fiverr Pro–inspired layout within Starling palette */
+
+.hire-page {
+  --hire-ink: #1e1b2e;
+  --hire-ink-muted: #5c5670;
+  --hire-surface: #ffffff;
+  --hire-hero-bg: linear-gradient(145deg, #4c1d95 0%, #6d28d9 45%, #7c3aed 100%);
+  --hire-accent: #7c3aed;
+  --hire-accent-soft: #ede9fe;
+  --hire-border: #e9d5ff;
+  --hire-max: 1080px;
+}
+
+.hire-main {
+  max-width: var(--hire-max);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 2rem) 3.5rem;
+}
+
+.hire-hero {
+  margin: 0 calc(-1 * clamp(1.25rem, 4vw, 2rem)) 2rem;
+  padding: 2.75rem clamp(1.25rem, 4vw, 2rem) 2.5rem;
+  text-align: center;
+  color: #fff;
+  background: var(--hire-hero-bg);
+  border-bottom: 3px solid #a78bfa;
+}
+
+.hire-hero-eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #ddd6fe;
+}
+
+.hire-hero h1 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.hire-hero-lede {
+  margin: 0 auto 1.5rem;
+  max-width: 46ch;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #ede9fe;
+}
+
+.hire-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  max-width: 640px;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+.hire-search-form[hidden],
+.hire-product-search[hidden] {
+  display: none !important;
+}
+
+.hire-search-input {
+  flex: 1;
+  min-width: min(100%, 220px);
+  border: 2px solid transparent;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+}
+
+.hire-search-btn {
+  white-space: nowrap;
+}
+
+.hire-product-search {
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.hire-product-search-lede {
+  margin: 0.85rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: #ede9fe;
+  text-align: center;
+}
+
+.hire-product-search-lede strong {
+  font-weight: 700;
+}
+
+.hire-hero-shopping-list {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hire-hero-shopping-list[hidden] {
+  display: none !important;
+}
+
+.hire-hero-shopping-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ede9fe;
+}
+
+.hire-product-list--hero {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hire-product-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.45rem 0.3rem 0.65rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #5b21b6;
+  list-style: none;
+}
+
+.hire-product-chip-remove {
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hire-product-chip-remove:hover {
+  background: #ddd6fe;
+}
+
+.hire-page--shopping #hireBidStep3Wrap,
+.hire-page--shopping #hireBidPostWrap,
+.hire-page--shopping #hireBidSellerPanel {
+  display: none !important;
+}
+
+.hire-product-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hire-product-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hire-product-input {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid transparent;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+}
+
+.hire-product-remove {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hire-product-remove:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.hire-product-remove:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.hire-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  justify-content: center;
+}
+
+.hire-product-add-btn {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hire-product-add-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.hire-shop-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0;
+}
+
+.hire-shop-search-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.hire-shop-add-btn {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hire-shop-add-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.hire-shop-query-input {
+  flex: 1;
+  min-width: 12rem;
+  background: #fff;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.hire-shop-search-btn {
+  flex-shrink: 0;
+}
+
+.hire-shop-seller-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.hire-shop-seller-chip {
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--hire-border);
+  border-radius: 999px;
+  background: #faf5ff;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6d28d9;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.hire-shop-seller-chip:hover {
+  border-color: #a78bfa;
+}
+
+.hire-shop-seller-chip.is-active {
+  background: #ede9fe;
+  border-color: #7c3aed;
+  color: #5b21b6;
+}
+
+.hire-shop-geo-note {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8125rem;
+  color: #5b21b6;
+  background: #f5f3ff;
+  border: 1px solid var(--hire-border);
+  border-radius: var(--radius-sm);
+  line-height: 1.4;
+}
+
+.hire-shop-card .hire-business-name {
+  margin-top: 0.15rem;
+}
+
+.hire-shop-name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hire-shop-name-link:hover {
+  color: #6d28d9;
+  text-decoration: underline;
+}
+
+.hire-shop-seller-badge {
+  display: inline-block;
+  padding: 0.12rem 0.45rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b21b6;
+  background: var(--hire-accent-soft);
+  border-radius: 4px;
+}
+
+.hire-shop-bio {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted);
+  line-height: 1.45;
+}
+
+.hire-shop-listings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hire-shop-listing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.8125rem;
+  background: #faf5ff;
+  border: 1px solid var(--hire-border);
+  border-radius: var(--radius-sm);
+}
+
+.hire-shop-listing-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--hire-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hire-shop-listing-price {
+  font-weight: 700;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.hire-shop-listing-badge {
+  padding: 0.1rem 0.35rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: #6d28d9;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.hire-shop-listing--more {
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hire-ink-muted);
+  background: transparent;
+  border-style: dashed;
+}
+
+.hire-shop-listing--missing {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.hire-shop-listing-unavailable {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #b91c1c;
+  white-space: nowrap;
+}
+
+.hire-shop-listing-total {
+  margin-top: 0.15rem;
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+  border-width: 2px;
+}
+
+.hire-shop-listing-total .hire-shop-listing-name {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.75rem;
+}
+
+.hire-shop-listing-total .hire-shop-listing-price {
+  font-size: 1rem;
+}
+
+.hire-shop-foot {
+  margin-top: auto;
+}
+
+.hire-shop-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.hire-shop-actions .btn {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.8125rem;
+  padding: 0.45rem 0.65rem;
+}
+
+.hire-business-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.hire-business-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.15rem;
+  background: var(--hire-surface);
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 12px rgba(124, 58, 237, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.hire-business-card:hover {
+  border-color: #c4b5fd;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.12);
+  transform: translateY(-2px);
+}
+
+.hire-business-head {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+
+.hire-business-avatar {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 2px solid var(--hire-border);
+  background: var(--hire-accent-soft);
+}
+
+.hire-business-meta {
+  min-width: 0;
+}
+
+.hire-business-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--hire-ink);
+}
+
+.hire-business-address {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted);
+  line-height: 1.35;
+}
+
+.hire-business-distance {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b21b6;
+  background: var(--hire-accent-soft);
+  border-radius: 999px;
+}
+
+.hire-business-matches {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hire-business-match {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: #15803d;
+  background: #dcfce7;
+  border-radius: 4px;
+}
+
+.hire-business-match--missing {
+  color: #9a3412;
+  background: #ffedd5;
+}
+
+.hire-business-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--hire-border);
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-business-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.hire-business-rating svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.hire-bid-seller-panel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.hire-bid-seller-panel[hidden] {
+  display: none !important;
+}
+
+.hire-bid-seller-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: #5b21b6;
+}
+
+.hire-business-grid--bid {
+  margin-top: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.65rem;
+}
+
+.hire-business-card--compact {
+  padding: 0.65rem 0.75rem;
+  gap: 0;
+}
+
+.hire-business-card--compact:hover {
+  transform: none;
+}
+
+.hire-business-avatar--sm {
+  width: 40px;
+  height: 40px;
+}
+
+.hire-business-compact-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hire-business-compact-link:hover .hire-business-name {
+  color: #5b21b6;
+}
+
+.hire-business-compact-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--hire-muted, #64748b);
+}
+
+.hire-business-profile-link {
+  margin-left: auto;
+  font-weight: 700;
+  color: #7c3aed;
+}
+
+.hire-business-card--profile {
+  align-items: stretch;
+}
+
+.hire-business-type {
+  display: inline-block;
+  margin-bottom: 0.2rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hire-business-bio {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--hire-ink);
+}
+
+.hire-business-catalog-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6d28d9;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hire-business-products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.hire-business-products li {
+  font-size: 0.8125rem;
+  color: var(--hire-ink);
+  padding-left: 0.85rem;
+  position: relative;
+}
+
+.hire-business-products li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #a78bfa;
+}
+
+.hire-business-products-more {
+  color: var(--hire-muted, #64748b);
+  font-style: italic;
+}
+
+.hire-empty-inline {
+  list-style: none;
+  margin: 0;
+  padding: 1rem;
+  color: var(--hire-muted, #64748b);
+  font-size: 0.9375rem;
+}
+
+.hire-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.hire-mode {
+  display: flex;
+  flex: 1 1 16rem;
+  gap: 0.35rem;
+  margin-bottom: 0;
+  padding: 0.35rem;
+  background: var(--hire-accent-soft);
+  border-radius: var(--radius);
+  border: 2px solid var(--hire-border);
+}
+
+.hire-open-bids-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  align-self: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.95rem;
+  border: 2px solid #c4b5fd;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
+  color: #5b21b6;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.hire-open-bids-link:hover {
+  border-color: #7c3aed;
+  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.16);
+  transform: translateY(-1px);
+}
+
+.hire-open-bids-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #7c3aed;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hire-open-bids-badge[hidden] {
+  display: none !important;
+}
+
+.hire-mode-btn {
+  flex: 1;
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #6d28d9;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hire-mode-btn:hover {
+  color: #5b21b6;
+}
+
+.hire-mode-btn.is-active {
+  background: #fff;
+  color: #4c1d95;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.2);
+}
+
+.hire-bid-step {
+  margin-bottom: 1.75rem;
+  padding: 1.35rem 1.5rem;
+  background: #fff;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+}
+
+.hire-bid-step[hidden] {
+  display: none !important;
+}
+
+.hire-bid-step-eyebrow {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7c3aed;
+}
+
+.hire-bid-step-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: #5b21b6;
+}
+
+.hire-bid-step-lede {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-bid-type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .hire-bid-type {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hire-bid-type-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hire-bid-type-btn:hover {
+  border-color: #a78bfa;
+}
+
+.hire-bid-type-btn.is-active {
+  border-color: #7c3aed;
+  background: #ede9fe;
+  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.18);
+}
+
+.hire-bid-type-name {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #4c1d95;
+}
+
+.hire-bid-type-desc {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--hire-ink-muted);
+}
+
+.hire-bid-next-hint {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--hire-accent-soft);
+  font-size: 0.875rem;
+  color: #5b21b6;
+}
+
+.hire-bid-step--map {
+  margin-bottom: 1.25rem;
+  border: none;
+  padding: 0 0 1.25rem;
+  background: transparent;
+  border-bottom: 2px solid var(--hire-border);
+  border-radius: 0;
+}
+
+.hire-bid-step-head {
+  margin-bottom: 1.25rem;
+}
+
+#hireBidStep3Wrap {
+  padding: 1.25rem 1.35rem 0.35rem;
+  background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
+  border-bottom: 1px solid var(--hire-border);
+}
+
+#hireBidStep3Wrap[hidden] {
+  display: none !important;
+}
+
+.hire-bid-step--inline {
+  margin-bottom: 0;
+}
+
+.hire-bid-step--inline .hire-bid-step-lede {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted);
+}
+
+.bizmap-panel.is-bid-step-3 {
+  padding-top: 0;
+}
+
+.bizmap-panel.is-bid-step-3 .bizmap-collapse-toggle {
+  display: none;
+}
+
+.bizmap-panel.is-bid-step-3 .bizmap-collapse-body {
+  display: block !important;
+}
+
+.hire-bid-post-wrap {
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.35rem 0;
+  border-top: 2px solid var(--hire-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+}
+
+.hire-bid-post-wrap[hidden] {
+  display: none !important;
+}
+
+.hire-bid-post-copy {
+  flex: 1 1 12rem;
+  min-width: min(100%, 14rem);
+}
+
+.hire-bid-post-lede {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-bid-post-location {
+  margin-top: 0.65rem;
+}
+
+.hire-bid-post-location-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-bid-region {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .hire-bid-region {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hire-bid-region-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hire-bid-region-btn:hover {
+  border-color: #a78bfa;
+}
+
+.hire-bid-region-btn.is-active {
+  border-color: #7c3aed;
+  background: #ede9fe;
+  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.18);
+}
+
+.hire-bid-region-name {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #4c1d95;
+}
+
+.hire-bid-region-desc {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--hire-ink-muted);
+}
+
+.hire-bid-countries-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #faf5ff;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+}
+
+.hire-bid-countries-panel[hidden] {
+  display: none !important;
+}
+
+.hire-bid-countries-lede {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-bid-countries-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.hire-bid-country-chip {
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--hire-border);
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #6d28d9;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.hire-bid-country-chip:hover {
+  border-color: #a78bfa;
+}
+
+.hire-bid-country-chip.is-active {
+  background: #6d28d9;
+  border-color: #6d28d9;
+  color: #fff;
+}
+
+.hire-panel[hidden] {
+  display: none !important;
+}
+
+.hire-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.hire-category-select-wrap .hire-sort-select {
+  min-width: 11rem;
+}
+
+.hire-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 200px;
+}
+
+.hire-cat-chip {
+  padding: 0.4rem 0.85rem;
+  border: 2px solid var(--hire-border);
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #6d28d9;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.hire-cat-chip:hover {
+  border-color: #a78bfa;
+}
+
+.hire-cat-chip.is-active {
+  background: #6d28d9;
+  border-color: #6d28d9;
+  color: #fff;
+}
+
+.hire-sort-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hire-sort-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--hire-ink-muted);
+  white-space: nowrap;
+}
+
+.hire-sort-select {
+  min-width: 10rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.875rem;
+}
+
+.hire-results-summary {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-nominated-section {
+  margin-bottom: 2.5rem;
+  padding: 1.15rem 1.15rem 1.5rem;
+  border-bottom: 2px solid #c4b5fd;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(237, 233, 254, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+.hire-section-heading {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hire-ink-muted);
+}
+
+.hire-section-heading--nominated {
+  color: #5b21b6;
+}
+
+.hire-all-section {
+  margin-top: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.hire-all-section .hire-section-heading {
+  margin-top: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.hire-pro-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.hire-pro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.15rem;
+  background: var(--hire-surface);
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 12px rgba(124, 58, 237, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.hire-pro-card:hover {
+  border-color: #c4b5fd;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.12);
+  transform: translateY(-2px);
+}
+
+.hire-pro-head {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  position: relative;
+  padding-top: 0.15rem;
+}
+
+.hire-pro-card.is-on-hiring-board {
+  border-color: #a78bfa;
+  box-shadow: 0 2px 16px rgba(124, 58, 237, 0.14);
+  background: linear-gradient(180deg, #f5f3ff 0%, var(--hire-surface) 2.75rem);
+}
+
+.hire-pro-board-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hire-nominate-banner {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--hire-accent-soft);
+  border: 1px solid #ddd6fe;
+  color: var(--hire-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.hire-nominate-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid #c4b5fd;
+  border-radius: 999px;
+  background: #fff;
+  color: #6d28d9;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hire-nominate-btn:hover:not(:disabled) {
+  background: #ede9fe;
+  border-color: #a78bfa;
+}
+
+.hire-nominate-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+  color: #6b7280;
+  border-color: #e5e7eb;
+  background: #f9fafb;
+}
+
+.hire-pro-board-badge--dialog {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.hire-nominate-btn--dialog {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.hire-pro-avatar {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--hire-border);
+  background: var(--hire-accent-soft);
+}
+
+.hire-pro-meta {
+  min-width: 0;
+}
+
+.hire-page--nominating .hire-pro-meta {
+  padding-right: 4.75rem;
+}
+
+.hire-pro-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--hire-ink);
+}
+
+.hire-pro-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.hire-favorite-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #c4b5fd;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.hire-favorite-btn:hover {
+  color: #a78bfa;
+  transform: scale(1.08);
+}
+
+.hire-favorite-btn.is-favorited {
+  color: #e11d48;
+}
+
+.hire-favorite-btn.is-favorited:hover {
+  color: #be123c;
+}
+
+.hire-pro-name-link {
+  text-decoration: none;
+}
+
+.hire-pro-name-link:hover {
+  color: #6d28d9;
+  text-decoration: underline;
+}
+
+.hire-pro-title {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted);
+  line-height: 1.35;
+}
+
+.hire-pro-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.hire-pro-rating svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.hire-pro-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hire-pro-skill {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6d28d9;
+  background: var(--hire-accent-soft);
+  border-radius: 4px;
+}
+
+.hire-pro-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--hire-border);
+}
+
+.hire-pro-rate {
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-pro-rate strong {
+  display: block;
+  font-size: 1.05rem;
+  color: var(--hire-ink);
+}
+
+.hire-pro-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.hire-pro-actions .btn {
+  font-size: 0.8125rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.hire-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--hire-ink-muted);
+  background: var(--hire-accent-soft);
+  border-radius: var(--radius);
+  border: 2px dashed var(--hire-border);
+}
+
+.hire-post-layout {
+  display: block;
+}
+
+.hire-offer-layout,
+.hire-arbitrator-layout {
+  display: grid;
+  grid-template-columns: 1fr min(340px, 100%);
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .hire-offer-layout,
+  .hire-arbitrator-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hire-offer-form,
+.hire-arbitrator-form {
+  padding: 1.5rem;
+  background: #fff;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+}
+
+.hire-offer-form h2,
+.hire-offer-aside h2,
+.hire-arbitrator-form h2,
+.hire-arbitrator-aside h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: #5b21b6;
+}
+
+.hire-offer-aside,
+.hire-arbitrator-aside {
+  padding: 1.25rem;
+  background: linear-gradient(160deg, var(--pastel-sky), var(--pastel-rose));
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+}
+
+.hire-offer-list,
+.hire-arbitrator-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--hire-ink-muted);
+}
+
+.hire-offer-list li + li,
+.hire-arbitrator-list li + li {
+  margin-top: 0.5rem;
+}
+
+.hire-offer-note,
+.hire-arbitrator-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.hire-field-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--hire-muted, #64748b);
+  line-height: 1.45;
+}
+
+.hire-field-hint--compact {
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.hire-supplier-types .hire-field-hint--compact {
+  margin-bottom: 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.hire-supplier-types-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.1rem;
+}
+
+.hire-supplier-types-toolbar legend {
+  margin: 0;
+  flex: 1;
+}
+
+.hire-supplier-select-all {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--hire-border);
+  border-radius: 999px;
+  background: #fff;
+  color: #5b21b6;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.hire-supplier-select-all:hover {
+  background: var(--hire-accent-soft, #f5f3ff);
+  border-color: #c4b5fd;
+}
+
+.hire-supplier-types legend {
+  margin-bottom: 0;
+}
+
+.hire-supplier-type-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+@media (min-width: 900px) {
+  .hire-supplier-type-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .hire-supplier-type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hire-supplier-type-option {
+  margin: 0;
+  padding: 0.2rem 0.35rem;
+  background: var(--hire-accent-soft, #f5f3ff);
+  border: 1px solid var(--hire-border);
+  border-radius: calc(var(--radius) - 6px);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  gap: 0.25rem;
+}
+
+.hire-supplier-type-option:has(input:checked) {
+  border-color: #7c3aed;
+  background: #ede9fe;
+}
+
+.hire-field--checkbox.hire-supplier-type-option input {
+  margin-top: 0;
+  width: 0.8rem;
+  height: 0.8rem;
+  flex-shrink: 0;
+}
+
+.hire-supplier-types.is-invalid {
+  outline: 2px solid #dc2626;
+  outline-offset: 4px;
+  border-radius: var(--radius);
+}
+
+#hireSupplierTypesField[hidden],
+#hireProfessionTypeField[hidden] {
+  display: none !important;
+}
+
+.hire-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.hire-fieldset legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--hire-ink);
+}
+
+.hire-job-form {
+  padding: 1.5rem;
+  background: #fff;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+}
+
+.hire-job-form h2,
+.hire-my-jobs h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: #5b21b6;
+}
+
+.hire-form-lede,
+.hire-my-jobs-hint {
+  margin: 0 0 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.hire-field > span:first-child {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #6d28d9;
+}
+
+.hire-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.hire-field--deadline {
+  min-width: 0;
+}
+
+.hire-deadline-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.hire-deadline-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--hire-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.hire-deadline-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hire-deadline-option:has(input:checked) {
+  border-color: #7c3aed;
+  background: #ede9fe;
+  color: #4c1d95;
+}
+
+.hire-deadline-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.hire-deadline-date[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 520px) {
+  .hire-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hire-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.hire-service-only[hidden] {
+  display: none !important;
+}
+
+.hire-field--checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--hire-ink);
+}
+
+.hire-field--checkbox input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--hire-accent);
+}
+
+.hire-my-jobs {
+  padding: 1.25rem;
+  background: linear-gradient(160deg, var(--pastel-sky), var(--pastel-rose));
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+}
+
+.hire-jobs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.hire-job-card {
+  padding: 1rem;
+  background: #fff;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius-sm);
+}
+
+.hire-job-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9375rem;
+  color: var(--hire-ink);
+}
+
+.hire-job-card-meta {
+  margin: 0 0 0.65rem;
+  font-size: 0.75rem;
+  color: var(--hire-ink-muted);
+}
+
+.hire-job-card p {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--hire-ink-muted);
+}
+
+.hire-bids {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hire-border);
+  padding-top: 0.65rem;
+}
+
+.hire-bid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3e8ff;
+  font-size: 0.8125rem;
+}
+
+.hire-bid:last-child {
+  border-bottom: none;
+}
+
+.hire-bid-pro {
+  font-weight: 700;
+  color: var(--hire-ink);
+}
+
+.hire-bid-amount {
+  font-weight: 700;
+  color: #6d28d9;
+}
+
+.hire-bid-actions .btn {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.55rem;
+}
+
+.hire-jobs-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted);
+  font-style: italic;
+}
+
+.hire-dialog {
+  max-width: 420px;
+  width: calc(100% - 2rem);
+  padding: 0;
+  border: 2px solid var(--hire-border);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 48px rgba(76, 29, 149, 0.25);
+}
+
+.hire-dialog::backdrop {
+  background: rgba(30, 27, 46, 0.45);
+}
+
+.hire-dialog-inner {
+  position: relative;
+  margin: 0;
+  padding: 1.5rem;
+}
+
+.hire-dialog-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.85rem;
+  border: none;
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--hire-ink-muted);
+  cursor: pointer;
+}
+
+.hire-dialog-pro {
+  position: relative;
+  padding-top: 0.35rem;
+  text-align: center;
+}
+
+.hire-dialog-pro .hire-pro-avatar {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 0.75rem;
+}
+
+.hire-dialog-pro h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+  color: var(--hire-ink);
+}
+
+.hire-dialog-pro .hire-pro-title {
+  margin-bottom: 0.75rem;
+}
+
+.hire-dialog-pro p {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--hire-ink-muted);
+  text-align: left;
+}

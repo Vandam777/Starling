@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hire — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="hire.css" />
+  <link rel="stylesheet" href="hire-notes.css" />
+  <link rel="stylesheet" href="business-map.css" />
+</head>
+<body class="portal-page hire-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="hire-main">
+    <header class="hire-hero">
+      <p class="hire-hero-eyebrow">Starling Hire</p>
+      <h1>Find professionals. Post jobs. Get bids.</h1>
+      <p class="hire-hero-lede">
+        Search vetted freelancers and local pros for any project—or post a job and let qualified professionals come to you.
+      </p>
+      <form class="hire-search-form" id="hireSearchForm" role="search">
+        <label class="visually-hidden" for="hireQuery">Search professionals or skills</label>
+        <input
+          type="search"
+          id="hireQuery"
+          class="field field--large hire-search-input"
+          placeholder="Try &ldquo;bookkeeper,&rdquo; &ldquo;logo design,&rdquo; or &ldquo;farm equipment repair&rdquo;&hellip;"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary hire-search-btn">Search</button>
+      </form>
+      <div class="hire-product-search" id="hireProductSearch" hidden>
+        <form class="hire-shop-search-form" id="hireShopSearchForm" role="search">
+          <label class="visually-hidden" for="hireShopQuery">Search stores, merchants, or products</label>
+          <input
+            type="search"
+            id="hireShopQuery"
+            class="field field--large hire-shop-query-input"
+            placeholder="Search stores, merchants, or products&hellip;"
+            autocomplete="off"
+          />
+          <div class="hire-shop-search-actions">
+            <button type="button" class="btn btn-ghost hire-shop-add-btn" id="hireShopAddItem" aria-label="Add to shopping list" title="Add to shopping list">+</button>
+            <button type="submit" class="btn btn-primary hire-shop-search-btn">Search</button>
+          </div>
+        </form>
+        <div class="hire-hero-shopping-list" id="hireHeroShoppingList" hidden>
+          <p class="hire-hero-shopping-label">Your shopping list</p>
+          <ul class="hire-product-list hire-product-list--hero" id="hireHeroProductList" aria-label="Shopping list"></ul>
+        </div>
+        <p class="hire-product-search-lede" id="hireShopSearchHint">Search a business to see nearby locations, or press <strong>+</strong> to add goods to your list.</p>
+      </div>
+    </header>
+
+    <div class="hire-mode-bar">
+      <div class="hire-mode" role="tablist" aria-label="Hire modes">
+        <button type="button" class="hire-mode-btn is-active" role="tab" aria-selected="true" aria-controls="hireBrowsePanel" id="hireModeBrowse">Service</button>
+        <button type="button" class="hire-mode-btn" role="tab" aria-selected="false" aria-controls="hirePostPanel" id="hireModePost">Bid</button>
+        <button type="button" class="hire-mode-btn" role="tab" aria-selected="false" aria-controls="hireProductsPanel" id="hireModeProducts">Shopping</button>
+      </div>
+      <a class="hire-open-bids-link" href="hire-bid.html" id="hireOpenBidsLink">
+        <span class="hire-open-bids-label">Open bids</span>
+        <span class="hire-open-bids-badge" id="hireOpenBidsBadge" hidden></span>
+      </a>
+    </div>
+
+    <section class="hire-bid-step" id="hireBidStep1" hidden aria-labelledby="hireBidStep1Title">
+      <p class="hire-bid-step-eyebrow">Step 1</p>
+      <h2 class="hire-bid-step-title" id="hireBidStep1Title">What are you looking for?</h2>
+      <p class="hire-bid-step-lede">Choose whether you need someone to perform a service or supply a physical good.</p>
+      <div class="hire-bid-type" role="group" aria-label="Bid type">
+        <button type="button" class="hire-bid-type-btn" data-bid-type="service" id="hireBidTypeService">
+          <span class="hire-bid-type-name">Service</span>
+          <span class="hire-bid-type-desc">Hire a professional to do work for you</span>
+        </button>
+        <button type="button" class="hire-bid-type-btn" data-bid-type="good" id="hireBidTypeGood">
+          <span class="hire-bid-type-name">Goods</span>
+          <span class="hire-bid-type-desc">Request bids on a product from local sellers</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="hire-panel" id="hirePostPanel" role="tabpanel" aria-labelledby="hireModePost" hidden>
+      <div class="hire-post-layout" id="hireBidServiceFlow" hidden>
+        <form class="hire-job-form" id="hireJobForm">
+          <div class="hire-bid-step-head" id="hireBidStep2Wrap" aria-labelledby="hireBidStep2Title">
+            <p class="hire-bid-step-eyebrow">Step 2</p>
+            <h2 class="hire-bid-step-title" id="hireBidStep2Title">Describe what you need</h2>
+          </div>
+          <p class="hire-form-lede" id="hireFormLede">Professionals on Starling can submit bids with price and timeline.</p>
+
+          <label class="hire-field">
+            <span>Bid title</span>
+            <input type="text" name="title" class="field" required maxlength="120" id="hireBidTitle" placeholder="e.g. QuickBooks cleanup for small co-op" />
+          </label>
+
+          <label class="hire-field" id="hireProfessionTypeField">
+            <span>Profession type</span>
+            <select name="category" class="field" id="hireProfessionType"></select>
+            <p class="hire-field-hint hire-field-hint--compact">Choose the type of professional you need.</p>
+          </label>
+
+          <fieldset class="hire-fieldset hire-supplier-types" id="hireSupplierTypesField" hidden>
+            <div class="hire-supplier-types-toolbar">
+              <legend>Supplier types</legend>
+              <button type="button" class="hire-supplier-select-all" id="hireSupplierSelectAll">Select all</button>
+            </div>
+            <p class="hire-field-hint hire-field-hint--compact">Optional — limit which business types can bid.</p>
+            <div class="hire-supplier-type-grid" role="group" aria-label="Supplier types">
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="supermarket" />
+                <span>Supermarkets</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="farmers-market" />
+                <span>Farmer&rsquo;s markets</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="wholesaler" />
+                <span>Wholesalers</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="merchant-distributor" />
+                <span>Merchant distributors</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="specialty-retailer" />
+                <span>Specialty retailers</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="convenience-store" />
+                <span>Convenience stores</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="ag-equipment-dealer" />
+                <span>Ag equipment dealers</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="industrial-equipment-dealer" />
+                <span>Industrial equipment</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="implement-dealer" />
+                <span>Implement dealers</span>
+              </label>
+              <label class="hire-field hire-field--checkbox hire-supplier-type-option">
+                <input type="checkbox" name="supplierTypes" value="used-equipment-dealer" />
+                <span>Used equipment</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="hire-field">
+            <span>Description</span>
+            <textarea name="description" class="field hire-textarea" rows="5" placeholder="Scope, deliverables, and any deadlines…"></textarea>
+          </label>
+
+          <div class="hire-field-row">
+            <label class="hire-field">
+              <span>Budget (USD)</span>
+              <input type="number" name="budget" class="field" min="0" step="1" placeholder="500" />
+            </label>
+            <div class="hire-field hire-field--deadline" id="hireDeadlineField">
+              <span>Needed by</span>
+              <div class="hire-deadline-toggle" role="radiogroup" aria-label="When is this needed?">
+                <label class="hire-deadline-option">
+                  <input type="radio" name="deadlineMode" value="asap" checked />
+                  <span>ASAP</span>
+                </label>
+                <label class="hire-deadline-option">
+                  <input type="radio" name="deadlineMode" value="date" />
+                  <span>Pick a date</span>
+                </label>
+              </div>
+              <label class="hire-deadline-date" id="hireDeadlineDateWrap" hidden>
+                <span class="visually-hidden">Deadline date</span>
+                <input type="date" name="deadline" class="field" id="hireDeadlineDate" />
+              </label>
+            </div>
+          </div>
+
+          <div class="hire-service-only" id="hireServiceOnlyOptions">
+            <label class="hire-field hire-field--checkbox" id="hireRemoteField">
+              <input type="checkbox" name="remote" checked />
+              <span>Remote / online work is OK</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Continue to region search</button>
+        </form>
+      </div>
+
+      <div class="hire-bid-good-flow" id="hireBidGoodFlow" hidden>
+        <div class="hire-job-form">
+          <div class="hire-bid-step-head">
+            <p class="hire-bid-step-eyebrow">Step 2</p>
+            <h2 class="hire-bid-step-title">Describe the good you need</h2>
+          </div>
+          <p class="hire-form-lede">Describe the product you need. Local sellers can submit bids with price and availability.</p>
+          <p class="hire-bid-next-hint">More steps for good bids are coming next.</p>
+          <button type="button" class="btn btn-primary" id="hireBidGoodContinue">Continue to region search</button>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="bizmap-panel" id="hireMapPanel" aria-label="Find services and businesses near you">
+      <div class="hire-bid-step hire-bid-step--inline" id="hireBidStep3Wrap" hidden aria-labelledby="hireBidStep3Title">
+        <p class="hire-bid-step-eyebrow">Step 3</p>
+        <h2 class="hire-bid-step-title" id="hireBidStep3Title">Where should we search?</h2>
+        <p class="hire-bid-step-lede">Set your search area on the map below, then post when you are ready.</p>
+      </div>
+
+      <button type="button" class="bizmap-collapse-toggle" id="hireMapCollapseToggle" aria-expanded="true" aria-controls="hireMapCollapseBody">
+        <span class="bizmap-collapse-toggle-main">
+          <span class="bizmap-collapse-title">Search area</span>
+          <span class="bizmap-collapse-summary" id="hireMapCollapseSummary">Set your home location and search radius</span>
+        </span>
+        <span class="bizmap-collapse-chevron" aria-hidden="true"></span>
+      </button>
+
+      <div class="bizmap-collapse-body" id="hireMapCollapseBody">
+      <div class="bizmap-controls" id="hireBidDistanceControls">
+        <div class="bizmap-toolbar">
+          <div class="bizmap-search-wrap">
+            <label class="visually-hidden" for="hireMapSearch">Set your home location</label>
+            <input
+              id="hireMapSearch"
+              class="bizmap-search-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Set your home: search a town, city, or address…"
+            />
+            <ul class="bizmap-search-results" id="hireMapSearchResults" hidden></ul>
+          </div>
+          <button type="button" class="bizmap-save-preset" id="hireMapSavePreset" aria-expanded="false" aria-controls="hireMapPresetSave">
+            Save preset
+          </button>
+          <button type="button" class="bizmap-locate" id="hireMapLocate">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"></circle><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"></path></svg>
+            Use my location
+          </button>
+        </div>
+
+        <p class="bizmap-summary" id="hireMapSummary" aria-live="polite"></p>
+
+        <div class="bizmap-preset-save" id="hireMapPresetSave" hidden>
+          <div class="bizmap-preset-save-head">
+            <h3 class="bizmap-preset-save-title">Save custom preset</h3>
+            <p class="bizmap-preset-save-lede">Label a location, country, or group and add it to your quick presets.</p>
+          </div>
+          <label class="bizmap-preset-save-label">
+            <span>Preset label</span>
+            <input type="text" id="hireMapPresetLabel" class="bizmap-preset-save-input" maxlength="48" placeholder="e.g. Midwest suppliers, Toronto area…" />
+          </label>
+          <div class="bizmap-preset-save-draft-wrap">
+            <span class="bizmap-preset-save-draft-label">Included in this preset</span>
+            <ul class="bizmap-preset-save-draft" id="hireMapPresetDraft" aria-live="polite"></ul>
+            <p class="bizmap-preset-save-empty" id="hireMapPresetDraftEmpty">Search for a place and choose <strong>Add to preset</strong>, or save your current home location.</p>
+          </div>
+          <div class="bizmap-preset-save-actions">
+            <button type="button" class="btn btn-ghost" id="hireMapPresetSaveCancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="hireMapPresetSaveConfirm">Add to quick presets</button>
+          </div>
+        </div>
+
+        <div class="bizmap-radius-slider-row">
+          <label class="bizmap-radius-label" for="hireMapRadiusSlider">Search radius</label>
+          <div class="bizmap-radius-slider-wrap">
+            <span class="bizmap-radius-slider-end" aria-hidden="true">0</span>
+            <input
+              type="range"
+              id="hireMapRadiusSlider"
+              class="bizmap-radius-slider"
+              min="0"
+              max="100"
+              step="0.1"
+              value="10"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="10"
+              aria-label="Search radius in kilometers"
+            />
+            <span class="bizmap-radius-slider-end" aria-hidden="true">100 km</span>
+            <output id="hireMapRadiusValue" class="bizmap-radius-value" for="hireMapRadiusSlider">10 km</output>
+          </div>
+        </div>
+
+        <div class="bizmap-radius-row">
+          <span class="bizmap-radius-label">Quick presets</span>
+          <div class="bizmap-radius-wrap">
+            <div class="bizmap-radius" id="hireMapRadius" role="group" aria-label="Search radius presets"></div>
+            <button
+              type="button"
+              class="bizmap-preset-add"
+              id="hireMapPresetAdd"
+              aria-label="Add quick preset"
+              aria-expanded="false"
+              aria-controls="hireMapPresetPicker"
+            >+</button>
+            <div class="bizmap-preset-picker" id="hireMapPresetPicker" hidden>
+              <p class="bizmap-preset-picker-lede">Add built-in presets to your quick bar</p>
+              <ul class="bizmap-preset-picker-list" id="hireMapPresetPickerList"></ul>
+              <p class="bizmap-preset-picker-lede bizmap-preset-picker-lede--custom">Your custom presets</p>
+              <ul class="bizmap-preset-picker-list" id="hireMapCustomPresetList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="bizmap-hint" id="hireMapHint">
+        Set your home location to find nearby options. Results matching your search are highlighted on the map.
+      </p>
+
+      <div id="hireMapCanvas" class="bizmap-map" role="application" aria-label="Map of nearby results"></div>
+
+      <div class="bizmap-legend" aria-hidden="true">
+        <span class="bizmap-legend-item"><span class="bizmap-legend-swatch bizmap-legend-swatch--home"></span> Your home</span>
+        <span class="bizmap-legend-item"><span class="bizmap-legend-swatch bizmap-legend-swatch--match"></span> Matches your search</span>
+        <span class="bizmap-legend-item"><span class="bizmap-legend-swatch bizmap-legend-swatch--result"></span> Other nearby</span>
+      </div>
+
+      <section class="hire-bid-seller-panel" id="hireBidSellerPanel" hidden>
+        <h3 class="hire-bid-seller-title" id="hireBidSellerTitle">Bulk suppliers in your search area</h3>
+        <p class="hire-results-summary" id="hireBidSellerSummary" aria-live="polite"></p>
+        <ul class="hire-business-grid hire-business-grid--bid" id="hireBidSellerGrid" aria-label="Bulk suppliers"></ul>
+      </section>
+
+      <div class="hire-bid-post-wrap" id="hireBidPostWrap" hidden>
+        <div class="hire-bid-post-copy">
+          <p class="hire-bid-post-lede" id="hireBidPostLede">When your search area looks right, post the bid so others can submit offers.</p>
+          <label class="hire-field hire-field--checkbox hire-bid-post-location" id="hireBidPostLocationField">
+            <input type="checkbox" name="showLocationOnBid" id="hireBidShowLocation" checked />
+            <span>Include search area on posted bid</span>
+          </label>
+          <p class="hire-bid-post-location-hint">Your location is still used to find nearby matches. Uncheck to hide it from the public bid.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="hireBidPostBtn">Post bid</button>
+      </div>
+      </div>
+    </section>
+
+    <section class="hire-panel is-active" id="hireBrowsePanel" role="tabpanel" aria-labelledby="hireModeBrowse">
+      <div class="hire-filters">
+        <div class="hire-sort-wrap hire-category-select-wrap">
+          <label class="hire-sort-label" for="jobCategory" id="hireCategoryLabel">Category</label>
+          <select name="category" class="field hire-sort-select" id="jobCategory"></select>
+        </div>
+        <div class="hire-sort-wrap">
+          <label class="hire-sort-label" for="hireSort">Sort by</label>
+          <select id="hireSort" class="field hire-sort-select">
+            <option value="recommended">Recommended</option>
+            <option value="rating">Highest rated</option>
+            <option value="rate-low">Lowest rate</option>
+            <option value="rate-high">Highest rate</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="hire-results-summary" id="hireResultsSummary" aria-live="polite"></p>
+      <p class="hire-nominate-banner" id="hireNominateBanner" hidden></p>
+      <section class="hire-nominated-section" id="hireNominatedSection" hidden>
+        <h2 class="hire-section-heading hire-section-heading--nominated">On hiring board</h2>
+        <ul class="hire-pro-grid" id="hireNominatedGrid" aria-label="Nominated professionals"></ul>
+      </section>
+      <section class="hire-all-section" id="hireAllSection">
+        <h2 class="hire-section-heading" id="hireAllHeading" hidden>All professionals</h2>
+        <ul class="hire-pro-grid" id="hireProGrid" aria-label="Professionals"></ul>
+      </section>
+      <p class="hire-empty" id="hireEmpty" hidden>No professionals match your search. Try another keyword or category.</p>
+    </section>
+
+    <section class="hire-panel" id="hireProductsPanel" role="tabpanel" aria-labelledby="hireModeProducts" hidden>
+      <div class="hire-filters">
+        <div class="hire-categories" id="hireShopCategories" aria-label="Filter by category"></div>
+        <div class="hire-sort-wrap">
+          <label class="hire-sort-label" for="hireShopSort">Sort by</label>
+          <select id="hireShopSort" class="field hire-sort-select">
+            <option value="recommended">Recommended</option>
+            <option value="total-cost">Lowest total cost</option>
+            <option value="rating">Highest rated</option>
+            <option value="distance">Nearest first</option>
+            <option value="reviews">Most reviews</option>
+          </select>
+        </div>
+      </div>
+      <div class="hire-shop-seller-types" id="hireShopSellerTypes" role="group" aria-label="Seller type"></div>
+      <p class="hire-shop-geo-note" id="hireShopGeoNote">Results use your map search area. Expand <strong>Search area</strong> above to change location or radius.</p>
+      <p class="hire-results-summary" id="hireProductsSummary" aria-live="polite"></p>
+      <ul class="hire-business-grid" id="hireBusinessGrid" aria-label="Local sellers"></ul>
+      <p class="hire-empty" id="hireProductsEmpty" hidden>No sellers match your filters in this area. Try a different category or expand your search radius.</p>
+    </section>
+
+    <section class="hire-panel" id="hireOfferPanel" role="tabpanel" aria-labelledby="hireOfferTitle" hidden>
+      <div class="hire-offer-layout">
+        <form class="hire-offer-form" id="hireOfferForm">
+          <h2 id="hireOfferTitle">Sign up to offer your services</h2>
+          <p class="hire-form-lede">
+            Join Starling Hire as a professional. List your skills, get chosen for direct work, and place bids on posted jobs from teams and neighbors.
+          </p>
+
+          <label class="hire-field">
+            <span>Full name</span>
+            <input type="text" name="name" class="field" required maxlength="80" placeholder="Your name or business name" />
+          </label>
+
+          <label class="hire-field">
+            <span>Email</span>
+            <input type="email" name="email" class="field" required placeholder="you@example.com" />
+          </label>
+
+          <label class="hire-field">
+            <span>Primary service category</span>
+            <select name="category" class="field" required id="offerCategory"></select>
+          </label>
+
+          <label class="hire-field">
+            <span>Services you offer</span>
+            <textarea name="services" class="field hire-textarea" required rows="4" placeholder="Describe what you do, your experience, and typical rates…"></textarea>
+          </label>
+
+          <fieldset class="hire-field hire-fieldset">
+            <legend>How do you want to get work?</legend>
+            <label class="hire-field hire-field--checkbox">
+              <input type="checkbox" name="workDirect" checked />
+              <span>Get chosen for direct hires from my profile</span>
+            </label>
+            <label class="hire-field hire-field--checkbox">
+              <input type="checkbox" name="workBids" checked />
+              <span>Place bids on posted jobs</span>
+            </label>
+          </fieldset>
+
+          <button type="submit" class="btn btn-primary">Create professional profile</button>
+          <p class="hire-offer-note" id="hireOfferNote" role="status" aria-live="polite"></p>
+        </form>
+
+        <aside class="hire-offer-aside" aria-labelledby="offerAsideTitle">
+          <h2 id="offerAsideTitle">How it works</h2>
+          <ul class="hire-offer-list">
+            <li>Build a profile teams can browse and contact directly</li>
+            <li>Receive invitations when your skills match a need</li>
+            <li>Submit bids with price and timeline on open jobs</li>
+            <li>Get paid through Starling with transparent reviews</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-footer-nav" aria-label="Site links">
+      <a href="hire.html#offer">Offer services &amp; bid on jobs</a>
+      <a href="arbitrator.html">Become arbitrator</a>
+    </nav>
+    <p>&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <dialog class="hire-dialog" id="hireProDialog" aria-labelledby="hireProDialogTitle">
+    <form method="dialog" class="hire-dialog-inner">
+      <button type="submit" class="hire-dialog-close" aria-label="Close">&times;</button>
+      <div id="hireProDialogBody"></div>
+    </form>
+  </dialog>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="business-map.js"></script>
+  <script src="breadcrumb.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="hire-nominations.js"></script>
+  <script src="hire-sources.js"></script>
+  <script src="hire-notes.js"></script>
+  <script src="hire-pro-files.js"></script>
+  <script src="hire-favorites.js"></script>
+  <script src="hire.js"></script>
+</body>
+</html>

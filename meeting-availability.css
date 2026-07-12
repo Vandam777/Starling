@@ -1,0 +1,104 @@
+/* Meeting availability page */
+
+.meeting-avail-page {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+.meeting-avail-main {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vh, 3.5rem) 1.25rem 3rem;
+}
+
+.meeting-avail-header h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.meeting-avail-participant {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1.75rem;
+  font-size: 0.9375rem;
+  color: #333;
+}
+
+.meeting-avail-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #e8e8e8;
+  color: #666;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.meeting-avail-participant strong {
+  font-weight: 700;
+}
+
+.meeting-avail-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.meeting-avail-submit {
+  padding: 0.55rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  background: #3a3a3a;
+  border: none;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+}
+
+.meeting-avail-submit:hover {
+  background: #222;
+}
+
+.meeting-avail-submit:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.meeting-avail-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #666;
+}
+
+.meeting-avail-status {
+  min-height: 1.25rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: #2e7d32;
+}
+
+.meeting-avail-status.is-error {
+  color: #c62828;
+}
+
+.meeting-avail-grid-wrap {
+  border: 1px solid #4a4a4a;
+  border-radius: 2px;
+  padding: 0.75rem 0.5rem 0.5rem;
+  background: #fff;
+}

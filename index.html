@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starling — Community stories &amp; team news</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab is-active" href="index.html" aria-current="page">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Sections">
+      <div class="sidebar-inner">
+        <header class="masthead">
+          <a class="brand" href="#top">
+            <img class="brand-logo" src="assets/starling-logo.svg" alt="Starling flock" width="52" height="52" />
+            <span class="brand-name">Starling</span>
+          </a>
+          <p class="masthead-tagline">Stronger Together</p>
+        </header>
+
+        <div class="find-team-block">
+          <a class="find-team-link" href="teams.html">Find a team</a>
+        </div>
+
+        <nav class="index-nav" aria-label="Story sections">
+          <h2 class="index-heading">Sections</h2>
+          <ul class="index-list">
+            <li><a href="#cat-bulk">Bulk buying &amp; deals</a></li>
+            <li><a href="#cat-farm">Farms &amp; equipment</a></li>
+            <li><a href="#cat-charity">Charity &amp; volunteering</a></li>
+            <li><a href="#cat-neighborhood">Neighborhood projects</a></li>
+            <li><a href="#cat-learning">Learning &amp; skills</a></li>
+            <li><a href="#cat-work">Workplace groups</a></li>
+            <li><a href="#cat-creative">Creative collaborations</a></li>
+            <li><a href="#cat-business-coop">Business co-op</a></li>
+            <li><a href="#cat-government">Government</a></li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <a class="btn btn-ghost" href="#stories">Latest stories</a>
+          <a class="btn btn-primary" href="teams.html">Find a team now</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="top">
+      <section class="stories" id="stories" aria-labelledby="highlighted-stories-title">
+        <header class="highlighted-stories-head">
+          <h2 id="highlighted-stories-title" class="highlighted-stories-title">Highlighted Stories</h2>
+          <nav class="story-filter-chips" aria-label="Story scope">
+            <a class="story-filter-chip is-active" href="#stories" aria-current="page">All</a>
+            <a class="story-filter-chip" href="#stories">Local stories</a>
+            <a class="story-filter-chip" href="#stories">International stories</a>
+          </nav>
+        </header>
+        <section class="community-team-news" id="community-team-news" aria-labelledby="community-team-news-title" hidden>
+          <h3 id="community-team-news-title" class="community-team-news-title">From Starling teams</h3>
+          <div class="news-grid community-team-news-grid" id="community-team-news-grid"></div>
+        </section>
+        <div class="news-grid">
+          <article class="story-card story-card--lead" id="story-farm">
+            <a class="story-media" href="#story-farm">
+              <img
+                src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1200&h=675&fit=crop&q=80"
+                alt="Combine harvester working across golden wheat fields"
+                width="1200"
+                height="675"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <div class="story-body">
+              <div class="story-meta">
+                <span class="story-cat" id="cat-farm">Farms &amp; equipment</span>
+                <time datetime="2025-03">Spring 2025</time>
+              </div>
+              <h3><a href="#story-farm">Seven families split a combine lease</a></h3>
+              <p class="story-dek">
+                In Mercer County, neighbors who each farmed under two hundred acres could not justify a new combine on their own.
+                They formed a machinery circle, pooled a maintenance fund, and approached two dealers with a single written spec.
+              </p>
+              <p class="story-continued">
+                The group secured a three-year lease at a rate none of them had been quoted individually—and they share a dedicated
+                scheduler in the app so harvest weeks stay fair.
+              </p>
+            </div>
+          </article>
+
+          <article class="story-card" id="story-bulk">
+            <a class="story-media" href="#story-bulk">
+              <img
+                src="https://images.unsplash.com/photo-1719159381962-4170890ada4e?w=800&h=500&fit=crop&q=80"
+                data-fallback="images/classroom.svg"
+                alt="Bright classroom with desks and chairs arranged for teaching"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <div class="story-body">
+              <div class="story-meta">
+                <span class="story-cat" id="cat-bulk">Bulk buying &amp; deals</span>
+                <time datetime="2025-01">Winter 2025</time>
+              </div>
+              <h3><a href="#story-bulk">Teachers negotiated ergonomic kits for twelve classrooms</a></h3>
+              <p>
+                A middle school&rsquo;s science wing wanted sit-stand frames and monitor arms. Rather than twelve separate carts,
+                the teachers created one procurement group, assigned a liaison, and used shared threads to agree on vendor requirements.
+                The supplier matched their tiered pricing chart—and the district&rsquo;s purchasing office had one packet to review instead of a dozen.
+              </p>
+            </div>
+          </article>
+
+          <article class="story-card" id="story-charity">
+            <a class="story-media" href="#story-charity">
+              <img
+                src="https://images.unsplash.com/photo-1755599629285-91cc09a185c7?w=800&h=500&fit=crop&q=80"
+                data-fallback="images/charity.svg"
+                alt="Volunteers stacking boxes of food for distribution"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <div class="story-body">
+              <div class="story-meta">
+                <span class="story-cat" id="cat-charity">Charity &amp; volunteering</span>
+                <time datetime="2024-11">Fall 2024</time>
+              </div>
+              <h3><a href="#story-charity">Weekend shifts filled for a citywide food rescue</a></h3>
+              <p>
+                A nonprofit needed forty drivers across six Saturdays. Volunteers self-organized into neighborhood pods, each with a captain
+                who confirmed routes the night before. When a flu wave hit, open roles pinged only people within fifteen minutes of the depot—
+                and every shift still went out full.
+              </p>
+            </div>
+          </article>
+
+          <article class="story-card" id="story-neighborhood">
+            <a class="story-media" href="#story-neighborhood">
+              <img
+                src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&h=500&fit=crop&q=80"
+                alt="Tree-lined neighborhood park with benches and green space"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <div class="story-body">
+              <div class="story-meta">
+                <span class="story-cat" id="cat-neighborhood">Neighborhood projects</span>
+                <time datetime="2024-08">Summer 2024</time>
+              </div>
+              <h3><a href="#story-neighborhood">A block association funded and built a pocket park</a></h3>
+              <p>
+                Residents tracked pledges, milestones, and city permit tasks in one place. Work parties signed up for concrete, grading,
+                and planting weekends; local businesses offered in-kind donations once they saw a transparent budget the whole group could view.
+              </p>
+            </div>
+          </article>
+
+          <article class="story-card" id="story-learning">
+            <a class="story-media" href="#story-learning">
+              <img
+                src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=500&fit=crop&q=80"
+                alt="Adult students studying together at a library table with laptops and books"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <div class="story-body">
+              <div class="story-meta">
+                <span class="story-cat" id="cat-learning">Learning &amp; skills</span>
+                <time datetime="2025-02">Winter 2025</time>
+              </div>
+              <h3><a href="#story-learning">Night students shared a certification cohort</a></h3>
+              <p>
+                Twelve adults preparing for the same professional exam split textbook costs, reserved a quiet room at the library,
+                and rotated who brought practice exams. Their study calendar lived alongside a simple vote on which topics to drill each week.
+              </p>
+            </div>
+          </article>
+
+          <article class="story-card" id="story-work">
+            <a class="story-media" href="#story-work">
+              <img
+                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=500&fit=crop&q=80"
+                alt="Remote teammates collaborating around a laptop in a modern workspace"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <div class="story-body">
+              <div class="story-meta">
+                <span class="story-cat" id="cat-work">Workplace groups</span>
+                <time datetime="2024-06">Summer 2024</time>
+              </div>
+              <h3><a href="#story-work">Remote teammates ran a joint offsite—without the spreadsheet chaos</a></h3>
+              <p>
+                Three time zones, one budget cap. The team captured flight preferences, dietary needs, and session ideas in structured threads,
+                then locked decisions with lightweight polls. Finance received a single consolidated receipt pack.
+              </p>
+            </div>
+          </article>
+
+          <article class="story-card" id="story-creative">
+            <a class="story-media" href="#story-creative">
+              <img
+                src="https://images.unsplash.com/photo-1520354127549-fcecfe79d058?w=800&h=500&fit=crop&q=80"
+                data-fallback="images/vinyl.svg"
+                alt="Vinyl record on a turntable"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <div class="story-body">
+              <div class="story-meta">
+                <span class="story-cat" id="cat-creative">Creative collaborations</span>
+                <time datetime="2024-09">Fall 2024</time>
+              </div>
+              <h3><a href="#story-creative">Indie musicians crowdfunded a vinyl pressing</a></h3>
+              <p>
+                Fans formed regional pickup groups to save on shipping. The band posted mastering milestones and manufacturing updates in one feed,
+                so backers always knew whether to expect delays—and local hosts knew exactly how many boxes to expect on delivery day.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="portal-banner" id="find-team" aria-labelledby="portal-title">
+        <div class="portal-banner-card">
+          <h2 id="portal-title">Find a team now</h2>
+          <p>
+            Ready to join a group working on something you care about? Browse open teams by category,
+            location, and goal—or start one of your own.
+          </p>
+          <a class="btn btn-primary btn-large" href="teams.html">Open team finder portal</a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <nav class="site-footer-nav" aria-label="Site links">
+      <a href="hire.html#offer">Offer services &amp; bid on jobs</a>
+      <a href="arbitrator.html">Become arbitrator</a>
+        </nav>
+        <p>&copy; Starling. Stronger Together.</p>
+      </footer>
+    </main>
+  </div>
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="community-news-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

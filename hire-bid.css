@@ -1,0 +1,1114 @@
+.hire-bid-page {
+  --hire-bid-column-width: 17.5rem;
+  --hire-bid-board-height: min(26rem, calc(100vh - 22rem));
+}
+
+.hire-bid-main {
+  max-width: none;
+  margin: 0;
+  padding: 1.5rem 0 3rem;
+}
+
+.hire-bid-back,
+.hire-bid-page-head,
+.hire-bid-board,
+.hire-bid-empty,
+.hire-bid-missing {
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.hire-bid-page-head {
+  margin-bottom: 1.25rem;
+}
+
+.hire-bid-page-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-serif, "Libre Baskerville", Georgia, serif);
+  font-size: 1.5rem;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-page-lede {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-board {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.hire-bid-columns-shell {
+  display: flex;
+  flex-direction: column;
+  height: var(--hire-bid-board-height);
+  min-height: 11rem;
+  max-height: calc(100vh - 8rem);
+  margin-bottom: 0.35rem;
+}
+
+.hire-bid-columns {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0.85rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 1.25rem 0.35rem;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 1.25rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hire-bid-columns-resize {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 2.5rem);
+  height: 0.85rem;
+  margin: 0 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(250, 245, 255, 0.2), rgba(233, 213, 255, 0.45));
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.hire-bid-columns-resize::before {
+  content: "";
+  width: 3.25rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: #c4b5fd;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.hire-bid-columns-resize:hover::before,
+.hire-bid-columns-resize:focus-visible::before,
+.hire-bid-columns-resize.is-dragging::before {
+  background: #7c3aed;
+  transform: scaleX(1.08);
+}
+
+.hire-bid-columns-resize:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+body.hire-bid-columns-resizing {
+  cursor: ns-resize !important;
+  user-select: none;
+}
+
+body.hire-bid-columns-resizing * {
+  cursor: ns-resize !important;
+}
+
+.hire-bid-zone-results {
+  margin: 0.5rem 1.25rem 0;
+  padding: 1.1rem 1.15rem 1.25rem;
+  background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
+  border: 2px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius, 0.75rem);
+}
+
+.hire-bid-zone-results[hidden] {
+  display: none !important;
+}
+
+.hire-bid-zone-results-head {
+  margin-bottom: 0.9rem;
+}
+
+.hire-bid-zone-results-title {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-serif, "Libre Baskerville", Georgia, serif);
+  font-size: 1.125rem;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-zone-results-lede {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-zone-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hire-bid-zone-results-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-zone-results-empty[hidden] {
+  display: none !important;
+}
+
+.hire-pro-card--zone,
+.hire-bid-zone-results-grid .hire-business-card--compact {
+  margin: 0;
+}
+
+.hire-bid-column {
+  flex: 0 0 var(--hire-bid-column-width);
+  width: var(--hire-bid-column-width);
+  max-width: calc(100vw - 2.5rem);
+  height: 100%;
+  max-height: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hire-bid-column-offers {
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem;
+  background: #fff;
+  border: 2px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius, 0.75rem);
+}
+
+.hire-bid-column-offers-body {
+  margin: 0 -0.15rem;
+  padding: 0 0.15rem;
+}
+
+.hire-bid-back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #6d28d9;
+  text-decoration: none;
+}
+
+.hire-bid-back:hover {
+  text-decoration: underline;
+}
+
+.hire-bid-summary {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0.9rem 2rem 0.9rem 0.9rem;
+  background: linear-gradient(160deg, #faf5ff 0%, #fff 55%);
+  border: 2px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius, 0.75rem);
+}
+
+.hire-bid-summary-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7c3aed;
+}
+
+.hire-bid-summary-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-serif, "Libre Baskerville", Georgia, serif);
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-summary-meta {
+  margin: 0 0 0.65rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.hire-bid-summary-meta div {
+  display: grid;
+  grid-template-columns: 4.75rem 1fr;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+}
+
+.hire-bid-summary-meta dt {
+  margin: 0;
+  font-weight: 600;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-summary-meta dd {
+  margin: 0;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-summary-desc {
+  margin: 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--hire-border, #e9d5ff);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--hire-ink-muted, #6b7280);
+  white-space: pre-wrap;
+}
+
+.hire-bid-delete {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 0.5rem);
+  font-size: 1.25rem;
+  line-height: 1;
+  font-weight: 400;
+  color: #9ca3af;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hire-bid-delete:hover {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.hire-bid-delete:focus-visible {
+  outline: 2px solid #f87171;
+  outline-offset: 1px;
+}
+
+.hire-bid-offers-head {
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+.hire-bid-offers-head h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif, "Libre Baskerville", Georgia, serif);
+  font-size: 1rem;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-offers-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.hire-bid-offers-sort-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.hire-bid-offers-sort-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--hire-ink-muted, #6b7280);
+  white-space: nowrap;
+}
+
+.hire-bid-offers-sort {
+  min-width: 11rem;
+  font-size: 0.8125rem;
+  padding: 0.4rem 0.55rem;
+}
+
+.hire-bid-offers-lede {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-offers-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hire-bid-offer-card {
+  position: relative;
+  overflow: hidden;
+  padding: 0.75rem 0.8rem;
+  background: #fff;
+  border: 2px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius-sm, 0.5rem);
+}
+
+.hire-bid-offer-card.is-accepted {
+  border-color: var(--hire-border, #e9d5ff);
+  background: #fff;
+}
+
+.hire-bid-accepted-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hire-bid-accepted-stamp-inner {
+  transform: rotate(-22deg);
+  filter: drop-shadow(0 1px 1px rgba(22, 101, 52, 0.08));
+}
+
+.hire-bid-accepted-stamp-svg {
+  width: 11.5rem;
+  height: auto;
+  overflow: visible;
+}
+
+.hire-bid-accepted-stamp-border {
+  fill: rgba(240, 253, 244, 0.12);
+  stroke: rgba(22, 163, 74, 0.48);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.hire-bid-accepted-stamp-border--inner {
+  fill: none;
+  stroke: rgba(22, 163, 74, 0.32);
+  stroke-width: 2;
+}
+
+.hire-bid-accepted-stamp-text {
+  fill: rgba(21, 128, 61, 0.44);
+  font-family: var(--font-serif, "Libre Baskerville", Georgia, serif);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.hire-bid-offer-card.is-accepted .hire-bid-offer-foot {
+  opacity: 0.55;
+}
+
+.hire-bid-offer-card.is-rejected {
+  opacity: 0.72;
+}
+
+.hire-bid-offer-pro {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.hire-bid-offer-pro-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.hire-bid-offer-avatar-link {
+  flex-shrink: 0;
+  line-height: 0;
+  border-radius: 50%;
+}
+
+.hire-bid-offer-avatar-link:hover .hire-bid-offer-avatar {
+  border-color: #a78bfa;
+}
+
+.hire-bid-offer-avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.hire-bid-offer-avatar--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--hire-border, #e9d5ff);
+  background: var(--hire-accent-soft, #f3e8ff);
+  color: #6d28d9;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.hire-bid-offer-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+
+.hire-bid-offer-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.hire-bid-offer-favorite {
+  margin-left: 0.1rem;
+}
+
+.hire-bid-quick-msg {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius-sm, 0.5rem);
+  background: #faf5ff;
+}
+
+.hire-bid-quick-msg-input {
+  width: 100%;
+  margin-bottom: 0.55rem;
+  font-size: 0.8125rem;
+  resize: vertical;
+}
+
+.hire-bid-quick-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.hire-bid-quick-msg-actions .btn {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.hire-bid-quick-msg-full {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6d28d9;
+  text-decoration: none;
+}
+
+.hire-bid-quick-msg-full:hover {
+  text-decoration: underline;
+}
+
+.hire-bid-quick-msg-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.75rem;
+  color: #15803d;
+}
+
+.hire-bid-offer-name {
+  margin: 0;
+}
+
+.hire-bid-offer-title {
+  margin-top: 0.1rem;
+}
+
+.hire-bid-offer-rating {
+  text-decoration: none;
+  margin-top: 0.35rem;
+}
+
+.hire-bid-offer-rating:hover {
+  text-decoration: underline;
+}
+
+.hire-bid-offer-price {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #6d28d9;
+  white-space: nowrap;
+}
+
+.hire-bid-offer-actions .hire-bid-offer-profile {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.hire-bid-offer-message {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--hire-ink-muted, #6b7280);
+  white-space: pre-wrap;
+}
+
+.hire-bid-offer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hire-bid-offer-time {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.hire-bid-offer-actions .btn {
+  font-size: 0.6875rem;
+  padding: 0.2rem 0.45rem;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  min-height: 0;
+}
+
+.hire-bid-offer-actions .btn-ghost {
+  border-width: 1px;
+}
+
+.hire-bid-offer-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hire-bid-offer-status--accepted {
+  color: #15803d;
+}
+
+.hire-bid-offer-status--rejected {
+  color: #b91c1c;
+}
+
+.hire-bid-offers-empty {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted, #6b7280);
+  font-style: italic;
+}
+
+.hire-bid-empty,
+.hire-bid-missing {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  border: 2px dashed var(--hire-border, #e9d5ff);
+  border-radius: var(--radius, 0.75rem);
+  background: #faf5ff;
+}
+
+.hire-bid-empty h2,
+.hire-bid-missing h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.hire-bid-empty p,
+.hire-bid-missing p {
+  margin: 0 0 1rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+/* Counter-offer dialog */
+.hire-bid-counter-dialog {
+  max-width: 32rem;
+}
+
+.hire-bid-counter-dialog-inner {
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+}
+
+.hire-bid-counter-head {
+  margin-bottom: 1rem;
+  padding-right: 1.5rem;
+}
+
+.hire-bid-counter-head h2 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif, "Libre Baskerville", Georgia, serif);
+  font-size: 1.125rem;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-counter-head p {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-counter-current {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  background: #faf5ff;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius-sm, 0.5rem);
+}
+
+.hire-bid-counter-current-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7c3aed;
+}
+
+.hire-bid-counter-current-price {
+  margin: 0 0 0.35rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #6d28d9;
+}
+
+.hire-bid-counter-current-meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-counter-current-msg {
+  margin: 0.55rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--hire-border, #e9d5ff);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--hire-ink, #1e1b2e);
+  white-space: pre-wrap;
+}
+
+.hire-bid-counter-history {
+  margin-bottom: 1rem;
+}
+
+.hire-bid-counter-history-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius-sm, 0.5rem);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--hire-ink, #1e1b2e);
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.hire-bid-counter-history-toggle:hover {
+  background: #faf5ff;
+}
+
+.hire-bid-counter-history-toggle[aria-expanded="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+
+.hire-bid-counter-history-chevron {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--hire-ink-muted, #6b7280);
+  transition: transform 0.15s ease;
+}
+
+.hire-bid-counter-history-toggle[aria-expanded="true"] .hire-bid-counter-history-chevron {
+  transform: rotate(180deg);
+}
+
+.hire-bid-counter-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
+  background: #fff;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.hire-bid-counter-history-item {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #f3e8ff;
+  font-size: 0.8125rem;
+}
+
+.hire-bid-counter-history-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.hire-bid-counter-history-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+.hire-bid-counter-history-from {
+  font-weight: 700;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-counter-history-from--poster {
+  color: #6d28d9;
+}
+
+.hire-bid-counter-history-from--offerer {
+  color: #0369a1;
+}
+
+.hire-bid-counter-history-time {
+  font-size: 0.6875rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-counter-history-price {
+  margin: 0 0 0.2rem;
+  font-weight: 600;
+  color: #6d28d9;
+}
+
+.hire-bid-counter-history-msg {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--hire-ink-muted, #6b7280);
+  white-space: pre-wrap;
+}
+
+.hire-bid-counter-form {
+  margin-bottom: 0.75rem;
+}
+
+.hire-bid-counter-form h3 {
+  margin: 0 0 0.65rem;
+  font-size: 0.9375rem;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-counter-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.hire-bid-counter-field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-counter-field .field {
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.hire-bid-counter-msg-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-counter-msg {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  resize: vertical;
+}
+
+.hire-bid-counter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.hire-bid-counter-actions .btn {
+  font-size: 0.8125rem;
+}
+
+.hire-bid-counter-waiting {
+  margin: 0 0 0.75rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-sm, 0.5rem);
+}
+
+.hire-bid-counter-respond {
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius-sm, 0.5rem);
+}
+
+.hire-bid-counter-respond h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.875rem;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-counter-respond p {
+  margin: 0 0 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-counter-respond-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.hire-bid-counter-respond-actions .btn {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.hire-bid-counter-note {
+  margin: 0.65rem 0 0;
+  font-size: 0.75rem;
+  color: #15803d;
+}
+
+.hire-bid-counter-error {
+  margin: 0.45rem 0 0;
+  font-size: 0.75rem;
+  color: #b91c1c;
+}
+
+/* Negotiation dropdown on offer cards */
+.hire-bid-offer-negotiation {
+  margin: 0 0 0.75rem;
+}
+
+.hire-bid-offer-negotiation-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius-sm, 0.5rem);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6d28d9;
+  background: #faf5ff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.hire-bid-offer-negotiation-toggle:hover {
+  background: #f3e8ff;
+}
+
+.hire-bid-offer-negotiation-toggle[aria-expanded="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+
+.hire-bid-offer-negotiation-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  margin-left: 0.35rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #fff;
+  background: #7c3aed;
+}
+
+.hire-bid-offer-negotiation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
+  background: #fff;
+}
+
+.hire-bid-offer-negotiation-item {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #f3e8ff;
+  font-size: 0.75rem;
+}
+
+.hire-bid-offer-negotiation-item:last-child {
+  border-bottom: none;
+}
+
+.hire-bid-offer-negotiation-pending {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.hire-bid-offer-status--negotiating {
+  color: #92400e;
+}
+
+.hire-bid-offer-card.is-negotiating {
+  border-color: #fde68a;
+}
+
+/* Product / service details dropdown */
+.hire-bid-offer-details {
+  margin: 0.75rem 0 0;
+}
+
+.hire-bid-offer-details-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-radius: var(--radius-sm, 0.5rem);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #0369a1;
+  background: #f0f9ff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.hire-bid-offer-details-toggle:hover {
+  background: #e0f2fe;
+}
+
+.hire-bid-offer-details-toggle[aria-expanded="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+
+.hire-bid-offer-details-panel {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--hire-border, #e9d5ff);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
+  background: #fff;
+}
+
+.hire-bid-offer-details-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-offer-details-desc {
+  margin: 0 0 0.55rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-offer-details-highlights {
+  margin: 0 0 0.65rem;
+  padding-left: 1.1rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--hire-ink, #1e1b2e);
+}
+
+.hire-bid-offer-details-highlights li {
+  margin-bottom: 0.2rem;
+}
+
+.hire-bid-offer-details-links-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hire-ink-muted, #6b7280);
+}
+
+.hire-bid-offer-details-link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hire-bid-offer-details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6d28d9;
+  text-decoration: none;
+}
+
+.hire-bid-offer-details-link:hover {
+  text-decoration: underline;
+}
+
+.hire-bid-offer-details-ext {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}

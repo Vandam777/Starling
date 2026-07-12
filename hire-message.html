@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Message — Starling Hire</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="hire-message.css" />
+  <link rel="stylesheet" href="hire-notes.css" />
+  <link rel="stylesheet" href="hire-profile.css" />
+</head>
+<body class="portal-page hire-msg-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="hire-msg-main">
+    <header class="hire-msg-header">
+      <div class="hire-msg-header-main">
+        <a class="hire-msg-back" id="hireMsgBack" href="hire.html">← Back</a>
+        <div class="hire-msg-pro" id="hireMsgPro"></div>
+      </div>
+      <div class="hire-msg-folder-wrap" id="hireMsgFolder" data-pro-name=""></div>
+    </header>
+
+    <div class="hire-msg-layout">
+      <section class="hire-msg-panel" aria-label="Conversation">
+        <div class="hire-msg-thread" id="hireMsgThread" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <form class="hire-msg-compose" id="hireMsgForm">
+          <div class="hire-msg-compose-toolbar" role="toolbar" aria-label="Message options">
+            <button type="button" class="hire-msg-cap-btn" id="hireMsgVideoBtn" title="Start video call" aria-label="Start video call">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                <rect x="2" y="6" width="14" height="12" rx="2"/>
+              </svg>
+              <span class="hire-msg-cap-label">Video</span>
+            </button>
+            <button type="button" class="hire-msg-cap-btn" id="hireMsgVoiceBtn" title="Record voice message" aria-label="Record voice message">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" x2="12" y1="19" y2="22"/>
+              </svg>
+              <span class="hire-msg-cap-label">Voice</span>
+            </button>
+            <button type="button" class="hire-msg-cap-btn" id="hireMsgAttachBtn" title="Attach documents" aria-label="Attach documents">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+              <span class="hire-msg-cap-label">Attach</span>
+            </button>
+            <input
+              type="file"
+              id="hireMsgAttachInput"
+              class="visually-hidden"
+              multiple
+              accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx,image/*"
+            />
+          </div>
+          <p class="hire-msg-compose-hint" id="hireMsgComposeHint" hidden></p>
+          <div class="hire-msg-compose-row">
+            <label class="visually-hidden" for="hireMsgInput">Message</label>
+            <textarea
+              id="hireMsgInput"
+              class="hire-msg-input"
+              rows="2"
+              placeholder="Write your message…"
+              required
+            ></textarea>
+            <button type="submit" class="btn btn-primary hire-msg-send">Send</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="hire-msg-notes" aria-label="Notes">
+        <div class="hire-msg-notes-pad">
+          <div class="hire-msg-notes-pad-top">
+            <h2 class="hire-msg-notes-title">Team notes</h2>
+            <button type="button" class="hire-msg-notes-add" id="hireNotesAdd" title="Add sticky note">+</button>
+          </div>
+          <div class="hire-msg-notes-stack" id="hireNotesStack"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="breadcrumb.js"></script>
+  <script src="session.js"></script>
+  <script src="hire.js"></script>
+  <script src="hire-notes.js"></script>
+  <script src="hire-pro-files.js"></script>
+  <script src="hire-message.js"></script>
+</body>
+</html>

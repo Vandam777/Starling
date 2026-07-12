@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join an Arbitration Team — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="map-search.css" />
+  <link rel="stylesheet" href="join-team.css" />
+  <link rel="stylesheet" href="join-arbitration.css" />
+</head>
+<body class="join-page join-arbitration-page">
+  <div class="top-bar join-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab is-active" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="join-header">
+    <div class="join-header-inner">
+      <a class="join-back" href="arbitrator.html">&larr; Back to Arbitration</a>
+      <h1>Join an Arbitration Team</h1>
+      <p class="join-lead">
+        Browse permissioned arbitration providers near you. Most teams are solo practitioners or small
+        partnerships offering neutral dispute review.
+      </p>
+    </div>
+  </header>
+
+  <main class="join-main">
+    <p class="join-arbitration-published is-hidden" id="joinArbitrationPublished" role="status">
+      Your profile is published. Request to join a team below to start receiving case invitations together.
+    </p>
+
+    <section class="map-panel join-map-panel join-arbitration-map-panel" aria-label="Find arbitration teams by area">
+      <nav class="scope-nav" aria-label="Map area scope">
+        <span class="scope-nav-label">Show on map:</span>
+        <div class="scope-links">
+          <button type="button" class="scope-link is-active" data-scope="community" aria-current="true">My Community</button>
+          <button type="button" class="scope-link" data-scope="city">City</button>
+          <button type="button" class="scope-link" data-scope="state">State</button>
+          <button type="button" class="scope-link" data-scope="country">Country</button>
+          <button type="button" class="scope-link" data-scope="world">World</button>
+        </div>
+        <button type="button" class="find-community" id="joinArbitrationFindCommunity">Find my community</button>
+      </nav>
+
+      <div class="map-toolbar">
+        <div class="search-wrap">
+          <label class="visually-hidden" for="joinArbitrationSearch">Search for a community or city</label>
+          <input
+            id="joinArbitrationSearch"
+            class="map-search-input"
+            type="search"
+            autocomplete="off"
+            placeholder="Search community or city to add…"
+            spellcheck="false"
+          />
+          <ul class="search-results" id="joinArbitrationSearchResults" hidden></ul>
+        </div>
+        <p class="map-hint" id="joinArbitrationMapHint">
+          Add places to explore nearby arbitration teams. The map highlights regions, not street-level locations.
+        </p>
+      </div>
+
+      <div id="joinArbitrationMap" class="map-search-map" role="application" aria-label="Map showing selected regions"></div>
+
+      <div class="monitoring-block">
+        <h2 class="monitoring-heading">Searching in:</h2>
+        <ul class="monitoring-list" id="joinArbitrationMonitoringList"></ul>
+        <p class="monitoring-empty" id="joinArbitrationMonitoringEmpty">No areas selected yet. Search above or use &ldquo;Find my community.&rdquo;</p>
+      </div>
+    </section>
+
+    <div class="join-layout">
+      <aside class="join-sidebar" aria-label="Expertise areas">
+        <h2 class="join-sidebar-title">Expertise</h2>
+        <ul class="join-type-list" id="joinArbitrationTypeList" role="list"></ul>
+      </aside>
+
+      <section class="join-results" aria-labelledby="join-arbitration-results-title">
+        <div class="join-results-head">
+          <h2 id="join-arbitration-results-title">Arbitration teams</h2>
+          <form class="join-search" role="search" action="#" method="get">
+            <label class="visually-hidden" for="join-arbitration-query">Search arbitration teams</label>
+            <input
+              type="search"
+              id="join-arbitration-query"
+              class="join-search-input"
+              placeholder="Search by name, specialty, or keyword…"
+              autocomplete="off"
+            />
+          </form>
+        </div>
+
+        <p class="join-results-meta" id="join-arbitration-meta">Showing arbitration teams</p>
+
+        <div class="join-table-wrap">
+          <table class="join-table">
+            <thead>
+              <tr>
+                <th scope="col">Team</th>
+                <th scope="col">Rating</th>
+                <th scope="col">Expertise</th>
+                <th scope="col">Arbitrators</th>
+                <th scope="col">Cases</th>
+                <th scope="col"><span class="visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="join-arbitration-rows"></tbody>
+          </table>
+        </div>
+
+        <p class="join-empty is-hidden" id="join-arbitration-empty">No arbitration teams match your search. Try another expertise area or keyword.</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="arb-team-dialog" id="arbTeamDialog" aria-labelledby="arbTeamDialogTitle">
+    <form method="dialog" class="arb-team-dialog-inner">
+      <button type="submit" class="arb-team-dialog-close" aria-label="Close">&times;</button>
+      <div id="arbTeamDialogBody"></div>
+    </form>
+  </dialog>
+
+  <footer class="join-footer">
+    <p>
+      <a href="arbitrator.html">Arbitration home</a> · <a href="teams.html">Teams</a> · <a href="index.html">Community Desk</a>
+      · <a href="hire.html#offer">Offer services &amp; bid on jobs</a>
+    </p>
+    <p class="join-footer-copy">&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="arbitration-teams-data.js"></script>
+  <script src="join-arbitration.js"></script>
+  <script src="join-arbitration-map.js" type="module"></script>
+</body>
+</html>

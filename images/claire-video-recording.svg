@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 360" role="img" aria-label="Recording of a past video call with two participants">
+  <defs>
+    <clipPath id="left-tile"><rect x="0" y="32" width="320" height="288"/></clipPath>
+    <clipPath id="right-tile"><rect x="320" y="32" width="320" height="288"/></clipPath>
+  </defs>
+  <rect width="640" height="360" fill="#111827"/>
+  <rect x="0" y="0" width="640" height="32" fill="#0f172a"/>
+  <circle cx="18" cy="16" r="5" fill="#ef4444"/>
+  <text x="32" y="20" fill="#f8fafc" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600">REC</text>
+  <text x="72" y="20" fill="#94a3b8" font-family="Segoe UI, system-ui, sans-serif" font-size="11">Pastry consult · Mar 28 · 34:12</text>
+  <text x="560" y="20" fill="#94a3b8" font-family="Segoe UI, system-ui, sans-serif" font-size="11" text-anchor="end">Claire Dubois</text>
+
+  <rect x="0" y="32" width="320" height="288" fill="#1e293b"/>
+  <image href="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=640&h=576&fit=crop&q=80" x="0" y="32" width="320" height="288" preserveAspectRatio="xMidYMid slice" clip-path="url(#left-tile)"/>
+  <rect x="8" y="296" width="88" height="18" rx="4" fill="rgba(0,0,0,0.55)"/>
+  <text x="16" y="309" fill="#f8fafc" font-family="Segoe UI, system-ui, sans-serif" font-size="10">Sophie (owner)</text>
+
+  <rect x="320" y="32" width="320" height="288" fill="#1e293b"/>
+  <image href="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=640&h=576&fit=crop&q=80" x="320" y="32" width="320" height="288" preserveAspectRatio="xMidYMid slice" clip-path="url(#right-tile)"/>
+  <rect x="328" y="296" width="72" height="18" rx="4" fill="rgba(0,0,0,0.55)"/>
+  <text x="336" y="309" fill="#f8fafc" font-family="Segoe UI, system-ui, sans-serif" font-size="10">Claire Dubois</text>
+
+  <line x1="320" y1="32" x2="320" y2="320" stroke="#0f172a" stroke-width="2"/>
+
+  <rect x="0" y="320" width="640" height="40" fill="#0f172a"/>
+  <rect x="16" y="336" width="12" height="12" rx="2" fill="#f8fafc"/>
+  <polygon points="30,342 30,350 38,346" fill="#111827"/>
+  <rect x="48" y="340" width="420" height="4" rx="2" fill="#334155"/>
+  <rect x="48" y="340" width="148" height="4" rx="2" fill="#7c3aed"/>
+  <circle cx="196" cy="342" r="6" fill="#f8fafc"/>
+  <text x="488" y="346" fill="#94a3b8" font-family="Segoe UI, system-ui, sans-serif" font-size="10">12:04 / 34:12</text>
+  <text x="608" y="346" fill="#94a3b8" font-family="Segoe UI, system-ui, sans-serif" font-size="10" text-anchor="end">HD</text>
+</svg>

@@ -1,0 +1,1313 @@
+.account-page {
+  min-height: 100vh;
+  background: #f3f4f8;
+}
+
+.account-back {
+  display: inline-flex;
+  align-items: center;
+  margin: 1rem clamp(1rem, 3vw, 2rem) 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.account-back:hover {
+  color: var(--accent-hover);
+}
+
+.account-layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 2rem) 2.5rem;
+}
+
+.account-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin: 1rem 0 1.25rem;
+  padding: 1.25rem 1.35rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.account-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--pastel-lilac);
+  font-size: 1.75rem;
+  flex-shrink: 0;
+}
+
+.account-header-text {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.account-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.account-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  color: var(--text-on-dark);
+}
+
+.account-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.account-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #047857;
+}
+
+.account-status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.account-contract {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.account-contract-link {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.account-contract-link:hover,
+.account-contract-link:focus {
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.account-contract-link:hover .account-contract-card,
+.account-contract-link:focus .account-contract-card {
+  border-color: #c4b5fd;
+  box-shadow: 0 8px 28px rgba(124, 58, 237, 0.14);
+}
+
+.account-contract-card {
+  padding: 1.1rem 1rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.account-contract-card-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+}
+
+.account-contract-icon {
+  flex-shrink: 0;
+  display: block;
+  width: 7.5rem;
+  height: 7.5rem;
+  object-fit: contain;
+}
+
+.account-contract-card-body {
+  width: 100%;
+}
+
+.account-contract-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #059669;
+}
+
+.account-contract-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-on-dark);
+  line-height: 1.3;
+}
+
+.account-contract-team {
+  margin: 0.15rem 0 0;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.account-contract-holdings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.account-contract-balance,
+.account-contract-medallions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  text-align: center;
+}
+
+.account-contract-medallions {
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--border);
+}
+
+.account-contract-balance {
+  padding-right: 0.15rem;
+}
+
+.account-contract-balance-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.account-contract-balance-value {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #7c3aed;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.account-contract-balance-usd {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: -0.01em;
+}
+
+.account-contract-medallions-value {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ca8a04;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.account-contract-medallions-hint {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: -0.01em;
+}
+
+.account-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.account-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.account-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.account-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-on-dark);
+  line-height: 1.2;
+}
+
+.account-stat-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.account-panel--investments {
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+}
+
+.account-panel--investments .account-panel-head {
+  margin-bottom: 0;
+  gap: 0.45rem;
+}
+
+.account-panel--investments #investments-vote-total {
+  flex-basis: 100%;
+  margin-top: 0.15rem;
+  margin-bottom: 1rem;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.account-grid--spending {
+  grid-template-columns: 1fr;
+}
+
+.account-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+
+.account-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.account-panel h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-on-dark);
+}
+
+.account-panel-lead {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.account-panel-meta {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.account-investments-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 0.125rem;
+  padding: 0.1rem 0.15rem 0;
+  overflow-x: auto;
+  scrollbar-gutter: stable;
+}
+
+.account-invest-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 0 0 auto;
+  width: 1.15rem;
+}
+
+.account-invest-col-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  flex: 0 0 auto;
+}
+
+.account-invest-pct {
+  font-size: 0.45rem;
+  font-weight: 700;
+  color: var(--accent-hover);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.account-invest-votes {
+  font-size: 0.42rem;
+  font-weight: 700;
+  color: #5b21b6;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.account-invest-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 4.25rem;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #faf5ff 0%, #ede9fe 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.account-invest-bar-fill {
+  display: block;
+  width: 100%;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #c084fc 0%, #7c3aed 100%);
+  transition: height 0.35s ease;
+}
+
+.account-invest-name-wrap {
+  position: relative;
+  flex-shrink: 0;
+  height: 3rem;
+  width: 100%;
+  overflow: visible;
+  margin-top: 0.2rem;
+}
+
+.account-invest-avatar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 58, 237, 0.15);
+  font-size: 0.52rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.account-invest-name {
+  position: absolute;
+  left: 0.15rem;
+  bottom: 0.05rem;
+  transform: rotate(-55deg);
+  transform-origin: left bottom;
+  white-space: nowrap;
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  pointer-events: auto;
+}
+
+.account-period-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.account-period-tab {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.account-period-tab:hover,
+.account-period-tab:focus {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  outline: none;
+}
+
+.account-period-tab.is-active {
+  background: var(--pastel-lilac);
+  border-color: var(--border-strong);
+  color: var(--text-on-dark);
+}
+
+.account-chart-wrap {
+  margin: 0;
+}
+
+.account-chart-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.account-chart-wrap figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.account-spending-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.account-category-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: #faf5ff;
+  font-size: 0.8rem;
+}
+
+.account-category-chip strong {
+  color: var(--text-on-dark);
+}
+
+.account-category-chip span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.account-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.account-activity-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fafafa;
+}
+
+.account-activity-item--credit {
+  border-left: 3px solid #10b981;
+}
+
+.account-activity-item--debit {
+  border-left: 3px solid #f59e0b;
+}
+
+.account-activity-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.account-activity-meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.account-activity-amount {
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.account-activity-amount.is-credit {
+  color: #047857;
+}
+
+.account-activity-amount.is-debit {
+  color: #b45309;
+}
+
+.account-empty-note,
+.account-activity-empty {
+  margin: 0;
+  padding: 1.25rem 0.5rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #6b6280;
+}
+
+.account-activity-empty {
+  list-style: none;
+}
+
+.vault-ledger-empty {
+  margin: 0;
+  padding: 1rem 0.25rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #6b6280;
+  list-style: none;
+}
+
+/* Multisig contract modal — Kaspa wallet */
+.vault-modal {
+  border: none;
+  padding: 0;
+  margin: auto;
+  max-width: 440px;
+  width: calc(100% - 2rem);
+  max-height: calc(100vh - 2rem);
+  background: transparent;
+  overflow: hidden;
+}
+
+.vault-modal::backdrop {
+  background: rgba(8, 12, 18, 0.72);
+}
+
+.vault-modal:focus {
+  outline: none;
+}
+
+.vault-wallet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 680px);
+  background: linear-gradient(180deg, #141b24 0%, #0d1117 100%);
+  border: 1px solid #243041;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  color: #e8eef5;
+  overflow: hidden;
+}
+
+.vault-wallet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid #243041;
+  flex-shrink: 0;
+}
+
+.vault-wallet-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.vault-wallet-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #49eac7 0%, #2cb5a0 100%);
+  color: #0d1117;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.vault-wallet-brand-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.vault-wallet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.vault-wallet-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.vault-wallet-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.vault-contract-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 1rem 0.75rem;
+}
+
+.vault-contract-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.vault-contract-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+.vault-contract-card {
+  padding: 1rem;
+  border: 1px solid #2a3647;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.vault-contract-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #49eac7;
+}
+
+.vault-contract-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.vault-contract-team {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.vault-contract-address {
+  margin: 0.65rem 0 0;
+  padding: 0.45rem 0.55rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  background: #0a0f14;
+  border: 1px solid #243041;
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+.vault-contract-holdings {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #243041;
+}
+
+.vault-holdings-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.vault-holdings-tab {
+  flex: 1;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.vault-holdings-tab:hover,
+.vault-holdings-tab:focus-visible {
+  background: rgba(73, 234, 199, 0.08);
+  color: #e2e8f0;
+  outline: none;
+}
+
+.vault-holdings-tab.is-active {
+  background: rgba(73, 234, 199, 0.14);
+  border-color: rgba(73, 234, 199, 0.45);
+  color: #49eac7;
+}
+
+.vault-holdings-panels {
+  min-height: 5.5rem;
+}
+
+.vault-holdings-panel {
+  display: none;
+}
+
+.vault-holdings-panel.is-active {
+  display: block;
+}
+
+.vault-holdings-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.vault-contract-balance,
+.vault-contract-medallions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.vault-contract-medallions {
+  padding-left: 0;
+  border-left: none;
+}
+
+.vault-contract-balance {
+  padding-right: 0;
+}
+
+.vault-contract-balance-label {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.vault-contract-balance-value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #49eac7;
+  letter-spacing: -0.02em;
+}
+
+.vault-contract-balance-usd {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: -0.01em;
+}
+
+.vault-contract-medallions-value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: -0.02em;
+}
+
+.vault-contract-medallions-hint {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: -0.01em;
+}
+
+.vault-medallions-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.vault-medallions-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.vault-medallions-list::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+.vault-medallion-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid #243041;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.vault-medallion-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid #334155;
+}
+
+.vault-medallion-meta {
+  min-width: 0;
+}
+
+.vault-medallion-name {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vault-medallion-trait {
+  margin: 0.12rem 0 0;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vault-medallion-owner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  min-width: 2.75rem;
+}
+
+.vault-medallion-owner-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  font-size: 0.85rem;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.vault-medallion-owner-name {
+  max-width: 3.25rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vault-contract-terms {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #243041;
+}
+
+.vault-contract-terms h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+
+.vault-contract-terms ol {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+.vault-contract-terms li + li {
+  margin-top: 0.35rem;
+}
+
+.vault-contract-terms strong {
+  color: #e2e8f0;
+}
+
+.vault-ledger-window {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.85rem;
+  border: 1px solid #2a3647;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.vault-ledger-window-head {
+  flex-shrink: 0;
+  padding: 0.7rem 0.85rem 0.55rem;
+  border-bottom: 1px solid #243041;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.vault-ledger-window-head h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+
+.vault-ledger-window-lead {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #64748b;
+}
+
+.vault-ledger-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0.65rem 0.75rem 0.75rem;
+}
+
+.vault-ledger-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.vault-ledger-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+.vault-ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.vault-ledger-item {
+  padding: 0.65rem 0.7rem;
+  border: 1px solid #243041;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.vault-ledger-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.vault-ledger-direction {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.vault-ledger-item--in .vault-ledger-direction {
+  color: #49eac7;
+}
+
+.vault-ledger-item--out .vault-ledger-direction {
+  color: #fbbf24;
+}
+
+.vault-ledger-status {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.vault-ledger-label {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.vault-ledger-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.66rem;
+  line-height: 1.35;
+  color: #94a3b8;
+}
+
+.vault-ledger-wallet {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  word-break: break-all;
+}
+
+.vault-ledger-arrow {
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.vault-ledger-item-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.vault-ledger-amount {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.vault-ledger-item--in .vault-ledger-amount {
+  color: #49eac7;
+}
+
+.vault-ledger-item--out .vault-ledger-amount {
+  color: #fbbf24;
+}
+
+.vault-ledger-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  color: #64748b;
+}
+
+.vault-ledger-link {
+  color: #49eac7;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.vault-ledger-link:hover {
+  color: #7df5dc;
+  border-bottom-color: rgba(73, 234, 199, 0.45);
+}
+
+.vault-ledger-meta-sep {
+  color: #475569;
+}
+
+.vault-ledger-time {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.68rem;
+  color: #64748b;
+}
+
+.vault-deposit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex-shrink: 0;
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid #243041;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.vault-deposit-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0d1117;
+  cursor: pointer;
+  background: linear-gradient(135deg, #49eac7 0%, #38c9ae 100%);
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.vault-deposit-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.vault-deposit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.vault-deposit-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.vault-wallet-picker {
+  padding: 0.75rem;
+  border: 1px solid #243041;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.vault-wallet-picker[hidden] {
+  display: none;
+}
+
+.vault-wallet-picker-label {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.vault-wallet-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.vault-wallet-option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #2a3647;
+  border-radius: 8px;
+  background: #111821;
+  color: #e8eef5;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.vault-wallet-option:hover {
+  border-color: #49eac7;
+  background: #151d28;
+}
+
+.vault-wallet-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.vault-wallet-option-icon--meta {
+  background: #f6851b22;
+}
+
+.vault-wallet-option-icon--trust {
+  background: #3375bb22;
+}
+
+.vault-wallet-option-icon--wc {
+  background: #3b99fc22;
+}
+
+.vault-deposit-status {
+  min-height: 1rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #49eac7;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .account-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .account-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .account-spending-breakdown {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="team-page.css" />
+  <link rel="stylesheet" href="team-priorities.css" />
+</head>
+<body class="team-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="team-page-layout">
+    <header class="team-page-header">
+      <div class="team-page-header-inner">
+        <div class="team-page-brand">
+          <span class="team-page-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="16" r="16" fill="#f97316"/>
+              <path d="M10 22V12l6-4 6 4v10h-3v-6.5l-3-2-3 2V22h-3z" fill="#fff"/>
+            </svg>
+          </span>
+          <h1 class="team-page-name" id="team-page-name">Your Team</h1>
+        </div>
+        <button type="button" class="team-announcements" id="team-announcements-btn" aria-label="Team announcements">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="team-announcements-badge" id="announcements-badge" hidden>0</span>
+          <span class="team-announcements-label">Team Announcements</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="team-page-main">
+      <nav class="team-toolbar" aria-label="Team shortcuts">
+        <div class="team-toolbar-item">
+          <button
+            type="button"
+            class="team-toolbar-btn"
+            id="toggle-invite-btn"
+            aria-expanded="false"
+            aria-controls="invite-dropdown"
+          >
+            <span class="team-toolbar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+            </span>
+            <span class="team-toolbar-label">Invite friends</span>
+          </button>
+          <div class="team-dropdown" id="invite-dropdown" hidden>
+            <div class="team-dropdown-inner team-dropdown-inner--invite">
+              <section class="invite-card" aria-labelledby="invite-title">
+        <div class="invite-card-head">
+          <h2 id="invite-title" class="invite-card-title">Invite friends</h2>
+          <div class="invite-card-status">
+            <p class="invite-spots" id="invite-spots">1/10 SPOTS FILLED</p>
+            <p class="invite-min-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+              </svg>
+              <span id="invite-min-text">4 members required to activate.</span>
+            </p>
+          </div>
+        </div>
+
+        <ul class="invite-slots" id="invite-slots" aria-label="Team member slots"></ul>
+
+        <div class="invite-link-row">
+          <label class="visually-hidden" for="invite-link-input">Invitation link</label>
+          <input type="text" class="invite-link-input" id="invite-link-input" readonly />
+          <button type="button" class="invite-copy-btn" id="invite-copy-btn" aria-label="Copy invitation link" title="Copy link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+          <button type="button" class="invite-share-btn" id="invite-share-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+            Share Team
+          </button>
+        </div>
+        <p class="invite-copy-feedback" id="invite-copy-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="invite-actions-grid">
+        <article class="invite-action-card">
+          <h3 class="invite-action-title">Email friends</h3>
+          <p class="invite-action-desc">Invite your friends to join via email</p>
+          <button type="button" class="invite-action-btn" id="invite-email-btn">Email friends</button>
+        </article>
+        <article class="invite-action-card">
+          <h3 class="invite-action-title">Invite from other teams</h3>
+          <p class="invite-action-desc">Invite people you&rsquo;ve collaborated with before</p>
+          <button type="button" class="invite-action-btn invite-action-btn--soft" id="invite-past-btn">Select team</button>
+        </article>
+        <article class="invite-action-card">
+          <h3 class="invite-action-title">Open team to public</h3>
+          <p class="invite-action-desc">Let other Starling users discover and join</p>
+          <button type="button" class="invite-action-btn" id="invite-public-btn">Open to public</button>
+        </article>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-toolbar-item">
+          <button
+            type="button"
+            class="team-toolbar-btn"
+            id="toggle-mission-btn"
+            aria-expanded="false"
+            aria-controls="mission-dropdown"
+          >
+            <span class="team-toolbar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <line x1="8" y1="7" x2="16" y2="7"/>
+                <line x1="8" y1="11" x2="14" y2="11"/>
+              </svg>
+            </span>
+            <span class="team-toolbar-label">Our mission</span>
+          </button>
+          <div class="team-dropdown team-dropdown--mission" id="mission-dropdown" hidden>
+            <div class="team-dropdown-inner team-dropdown-inner--mission">
+              <section class="mission-card" aria-labelledby="mission-title">
+                <div class="mission-card-head">
+                  <h2 id="mission-title" class="mission-card-title">Our mission</h2>
+                </div>
+
+                <div class="mission-card-body mission-view" id="mission-view">
+                  <p class="mission-text" id="mission-text">—</p>
+                </div>
+
+                <div class="mission-card-body mission-edit-panel" id="mission-edit-panel" hidden>
+                  <label class="visually-hidden" for="mission-edit-input">Mission statement</label>
+                  <textarea
+                    class="mission-edit-input"
+                    id="mission-edit-input"
+                    rows="6"
+                    placeholder="Describe what your team stands for…"
+                  ></textarea>
+                </div>
+
+                <footer class="mission-card-footer mission-footer-view" id="mission-footer-view">
+                  <button type="button" class="mission-edit-btn" id="mission-edit-btn">Edit mission</button>
+                </footer>
+                <footer class="mission-card-footer mission-footer-edit" id="mission-footer-edit" hidden>
+                  <button type="button" class="mission-cancel-btn" id="mission-cancel-btn">Cancel</button>
+                  <button type="button" class="mission-save-btn" id="mission-save-btn">Save changes</button>
+                </footer>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-toolbar-item">
+          <button
+            type="button"
+            class="team-toolbar-btn"
+            id="toggle-constitution-btn"
+            aria-expanded="false"
+            aria-controls="constitution-dropdown"
+          >
+            <span class="team-toolbar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="16" y2="17"/>
+                <line x1="8" y1="9" x2="10" y2="9"/>
+              </svg>
+            </span>
+            <span class="team-toolbar-label">Constitution</span>
+          </button>
+          <div class="team-dropdown team-dropdown--mission" id="constitution-dropdown" hidden>
+            <div class="team-dropdown-inner team-dropdown-inner--mission">
+              <section class="mission-card constitution-card" aria-labelledby="constitution-title">
+                <div class="mission-card-head">
+                  <h2 id="constitution-title" class="mission-card-title">Constitution</h2>
+                  <a
+                    href="constitution.html"
+                    class="mission-edit-btn mission-edit-btn--header constitution-editor-link"
+                  >
+                    Open document editor
+                  </a>
+                </div>
+                <div class="mission-card-body constitution-view" id="constitution-view">
+                  <p class="constitution-updated" id="constitution-updated-text">Last updated: —</p>
+                  <div class="constitution-pdf-preview" id="constitution-pdf-preview" aria-live="polite">
+                    <p class="mission-text is-empty">No constitution yet.</p>
+                  </div>
+                </div>
+                <footer class="mission-card-footer mission-footer-view" id="constitution-footer-view">
+                  <a href="#" class="mission-edit-btn" id="constitution-download-link" download="constitution.pdf">Download latest PDF</a>
+                </footer>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-toolbar-item">
+          <button
+            type="button"
+            class="team-toolbar-btn"
+            id="toggle-delegate-btn"
+            aria-expanded="false"
+            aria-controls="delegate-dropdown"
+          >
+            <span class="team-toolbar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+            <span class="team-toolbar-label">Team Info</span>
+          </button>
+          <div class="team-dropdown team-dropdown--mission" id="delegate-dropdown" hidden>
+            <div class="team-dropdown-inner team-dropdown-inner--mission">
+              <section class="mission-card" aria-labelledby="delegate-title">
+                <div class="mission-card-head">
+                  <h2 id="delegate-title" class="mission-card-title">Team Info</h2>
+                </div>
+                <div class="mission-card-body team-info-body">
+                  <div
+                    class="delegate-context-filter"
+                    id="delegate-context-filter"
+                  ></div>
+                  <div class="team-info-top">
+                    <div class="delegate-graph-wrap">
+                      <div class="delegate-graph" id="delegate-graph" role="img" aria-label="Team delegation graph"></div>
+                    </div>
+                    <div
+                      class="team-participation-summary"
+                      id="team-participation-summary"
+                      aria-label="Team participation statistics"
+                      aria-live="polite"
+                    ></div>
+                  </div>
+                  <div class="team-workload-card" aria-label="Top 5 most active members">
+                    <div class="team-workload-title">Top contributors (last 30 days)</div>
+                    <div class="team-workload-graph" id="team-workload-graph" aria-label="Team workload graph"></div>
+                  </div>
+                  <div class="team-participation-more-wrap">
+                    <a
+                      id="team-participation-more-link"
+                      class="team-participation-more"
+                      href="#"
+                      aria-label="View full participation report"
+                    >View full report</a>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-toolbar-item">
+          <a class="team-toolbar-btn" href="team-files.html" id="team-files-link">
+            <span class="team-toolbar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+            </span>
+            <span class="team-toolbar-label">Files</span>
+          </a>
+        </div>
+
+        <div class="team-toolbar-item">
+          <a class="team-toolbar-btn" href="team-account.html" id="team-account-link">
+            <span class="team-toolbar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/>
+              </svg>
+            </span>
+            <span class="team-toolbar-label">Team Account</span>
+          </a>
+        </div>
+
+        <div class="team-toolbar-item">
+          <a class="team-toolbar-btn" href="team-publish.html" id="team-publish-link">
+            <span class="team-toolbar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </span>
+            <span class="team-toolbar-label">Publish</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="team-social-grid">
+        <div class="team-feed-column">
+          <section class="composer-card" aria-labelledby="composer-title">
+            <h2 id="composer-title" class="visually-hidden">Create a post</h2>
+            <div class="composer-user">
+              <span class="composer-avatar" id="composer-avatar" aria-hidden="true"></span>
+              <textarea
+                class="composer-input"
+                id="composer-input"
+                rows="3"
+                placeholder="What's on your mind?"
+                aria-label="Post content"
+              ></textarea>
+            </div>
+            <div class="composer-preview" id="composer-preview" hidden></div>
+            <div class="composer-toolbar">
+              <label class="composer-attach">
+                <input type="file" id="composer-photo" accept="image/*" hidden />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+                </svg>
+                Photo
+              </label>
+              <label class="composer-attach">
+                <input type="file" id="composer-video" accept="video/*" hidden />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+                </svg>
+                Video
+              </label>
+              <button type="button" class="composer-attach composer-attach-btn" id="composer-poll-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 19V5M10 19V11M16 19V8M22 19V3"/>
+                </svg>
+                Poll
+              </button>
+              <button type="button" class="composer-post-btn" id="composer-post-btn" disabled>Post</button>
+            </div>
+          </section>
+
+          <section class="team-feed" aria-labelledby="feed-title">
+            <h2 id="feed-title" class="team-feed-heading">Team feed</h2>
+            <ul class="team-feed-list" id="team-feed-list" aria-live="polite"></ul>
+            <p class="team-feed-empty" id="team-feed-empty">No posts yet. Share an update with your team!</p>
+          </section>
+        </div>
+
+        <div class="team-sidebar-column">
+          <aside class="team-priorities-panel" aria-labelledby="priorities-title">
+            <h2 id="priorities-title" class="team-priorities-heading">
+              <a href="team-priorities.html" class="team-priorities-heading-link" id="priorities-heading-link">Priorities</a>
+            </h2>
+            <p class="visually-hidden" id="priorities-desc">Agenda items the team needs to address, ranked by importance.</p>
+            <ol
+              class="priorities-preview-list"
+              id="priorities-preview-list"
+              aria-labelledby="priorities-title"
+              aria-describedby="priorities-desc"
+              tabindex="0"
+            ></ol>
+            <a href="team-priorities.html" class="priorities-show-more" id="priorities-show-more">Show more</a>
+          </aside>
+
+          <section class="team-schedule" aria-label="Team calendar">
+            <div class="team-schedule-card">
+              <div class="team-schedule-calendar" id="team-schedule-calendar" aria-label="Calendar"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="team-modal" id="email-invite-modal">
+    <form method="dialog" class="team-modal-inner" id="email-invite-form">
+      <h2 class="team-modal-title">Email friends</h2>
+      <p class="team-modal-desc">Enter email addresses separated by commas.</p>
+      <label class="team-modal-label" for="email-invite-input">Email addresses</label>
+      <input type="text" class="team-modal-input" id="email-invite-input" placeholder="friend@example.com, teammate@example.com" />
+      <div class="team-modal-actions">
+        <button type="button" class="team-modal-cancel" id="email-invite-cancel">Cancel</button>
+        <button type="submit" class="team-modal-submit">Send invites</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="team-files.js"></script>
+  <script src="team-priorities-data.js"></script>
+  <script src="team-schedule.js"></script>
+  <script src="hire.js"></script>
+  <script src="team-page.js"></script>
+</body>
+</html>

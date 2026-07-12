@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find a team — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body class="portal-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="portal-main">
+    <header class="portal-hero">
+      <a class="brand brand--center" href="index.html">
+        <img class="brand-logo" src="assets/starling-logo.svg" alt="Starling flock" width="56" height="56" />
+        <span class="brand-name">Starling</span>
+      </a>
+      <p class="portal-tagline">Stronger Together</p>
+      <h1>Find a team now</h1>
+      <p class="portal-lead">
+        Search open groups near you, filter by what you want to accomplish, and request to join in one place.
+        <a href="join-team.html">Browse all teams with filters</a>
+      </p>
+    </header>
+
+    <section class="portal-search" aria-labelledby="search-title">
+      <h2 id="search-title" class="visually-hidden">Search teams</h2>
+      <form class="portal-search-form" action="#" method="get" role="search">
+        <label class="visually-hidden" for="team-query">Search teams</label>
+        <input
+          type="search"
+          id="team-query"
+          name="q"
+          class="field field--large"
+          placeholder="Search by goal, location, or keyword…"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Search teams</button>
+      </form>
+      <p class="portal-hint">Preview portal — connect search to your API when ready.</p>
+    </section>
+
+    <section class="portal-categories" aria-labelledby="categories-title">
+      <h2 id="categories-title">Browse by category</h2>
+      <ul class="portal-grid">
+        <li>
+          <a class="portal-card" href="#">
+            <span class="portal-card-label">Bulk buying &amp; deals</span>
+            <span class="portal-card-meta">12 open groups</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="#">
+            <span class="portal-card-label">Farms &amp; equipment</span>
+            <span class="portal-card-meta">8 open groups</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="#">
+            <span class="portal-card-label">Charity &amp; volunteering</span>
+            <span class="portal-card-meta">24 open groups</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="#">
+            <span class="portal-card-label">Neighborhood projects</span>
+            <span class="portal-card-meta">15 open groups</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="#">
+            <span class="portal-card-label">Learning &amp; skills</span>
+            <span class="portal-card-meta">19 open groups</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="#">
+            <span class="portal-card-label">Workplace groups</span>
+            <span class="portal-card-meta">11 open groups</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="#">
+            <span class="portal-card-label">Creative collaborations</span>
+            <span class="portal-card-meta">9 open groups</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="portal-cta">
+      <h2>Don&rsquo;t see your kind of group?</h2>
+      <p>Start a new team and invite others who share your goal.</p>
+      <a class="btn btn-primary btn-large" href="create-team.html">Start a team</a>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--portal">
+    <nav class="site-footer-nav" aria-label="Site links">
+      <a href="hire.html#offer">Offer services &amp; bid on jobs</a>
+      <a href="arbitrator.html">Become arbitrator</a>
+    </nav>
+    <p>&copy; Starling. Stronger Together.</p>
+  </footer>
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team files — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="team-files.css" />
+</head>
+<body class="files-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <a href="team-page.html" class="files-back" id="files-back">← Back to team</a>
+
+  <div class="files-layout">
+    <header class="files-header">
+      <div class="files-header-text">
+        <p class="files-eyebrow" id="files-team-label">Team files</p>
+        <h1 class="files-title" id="files-page-title">Shared workspace</h1>
+      </div>
+      <nav class="files-breadcrumb" id="files-breadcrumb" aria-label="Folder location">
+        <button type="button" class="files-breadcrumb-item is-current" id="files-breadcrumb-root">All folders</button>
+      </nav>
+    </header>
+
+    <main class="files-main">
+      <div
+        class="files-workspace"
+        id="files-workspace"
+        tabindex="0"
+        aria-label="Team file workspace. Right-click empty space to create a folder."
+      >
+        <p class="files-workspace-hint" id="files-workspace-hint">
+          Right-click anywhere to create a folder for photos, PDFs, videos, or documents.
+        </p>
+        <div class="files-workspace-items" id="files-workspace-items"></div>
+      </div>
+
+      <div
+        class="files-folder-view"
+        id="files-folder-view"
+        hidden
+        tabindex="0"
+        aria-label="Folder contents"
+      >
+        <div class="files-folder-toolbar">
+          <button type="button" class="files-add-btn" id="files-add-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Add files
+          </button>
+          <input type="file" id="files-upload-input" hidden multiple />
+        </div>
+        <div class="files-folder-items" id="files-folder-items"></div>
+        <p class="files-folder-empty" id="files-folder-empty" hidden>
+          This folder is empty. Add files or right-click to upload.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <div
+    class="files-context-menu"
+    id="files-context-menu"
+    hidden
+    role="menu"
+    aria-label="Workspace actions"
+  ></div>
+
+  <script src="breadcrumb.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="team-files.js"></script>
+</body>
+</html>

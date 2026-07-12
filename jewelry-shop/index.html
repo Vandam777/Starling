@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PastelGems — Jewelry Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../breadcrumb.css" />
+</head>
+<body>
+  <!-- Top header (Amazon-style) -->
+  <header class="site-header">
+    <div class="header-row header-main">
+      <a href="index.html" class="logo" aria-label="PastelGems home">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">Pastel<span>Gems</span></span>
+      </a>
+
+      <button type="button" class="deliver-to" id="deliverBtn" aria-label="Choose delivery location">
+        <span class="deliver-label">Deliver to</span>
+        <span class="deliver-place" id="deliverPlace">Your doorstep</span>
+      </button>
+
+      <form class="search-bar" id="searchForm" role="search">
+        <select id="searchCategory" aria-label="Search category">
+          <option value="all">All Jewelry</option>
+          <option value="rings">Rings</option>
+          <option value="necklaces">Necklaces</option>
+          <option value="earrings">Earrings</option>
+          <option value="bracelets">Bracelets</option>
+          <option value="watches">Watches</option>
+        </select>
+        <input type="search" id="searchInput" placeholder="Search rings, pearls, gold..." autocomplete="off" />
+        <button type="submit" class="search-submit" aria-label="Search">🔍</button>
+      </form>
+
+      <nav class="header-account" aria-label="Account">
+        <div class="account-menu-wrap" id="accountMenuWrap">
+          <button
+            type="button"
+            class="header-link account-trigger"
+            id="accountBtn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="accountDropdown"
+          >
+            <span class="link-small" id="accountGreeting">Hello, Sparkle</span>
+            <span class="link-bold">Account & Lists ▾</span>
+          </button>
+          <div
+            class="account-dropdown"
+            id="accountDropdown"
+            role="menu"
+            aria-label="Account menu"
+            hidden
+          >
+            <div class="account-dropdown-header" id="accountDropdownHeader">
+              <p class="account-dropdown-name">Sparkle</p>
+              <p class="account-dropdown-email">sparkle@pastelgems.demo</p>
+            </div>
+            <div class="account-dropdown-section" id="accountHistorySection">
+              <p class="account-dropdown-label">Account history</p>
+              <ul class="account-history" id="accountHistory" role="list"></ul>
+            </div>
+            <ul class="account-dropdown-links" id="accountLinks" role="none">
+              <li role="none"><button type="button" class="account-menu-item" data-account-action="orders" role="menuitem">Your Orders</button></li>
+              <li role="none"><button type="button" class="account-menu-item" data-account-action="wishlist" role="menuitem">Your Wish List</button></li>
+              <li role="none"><button type="button" class="account-menu-item" data-account-action="settings" role="menuitem">Account Settings</button></li>
+              <li role="none"><button type="button" class="account-menu-item" data-account-action="payment" role="menuitem">Payment Methods</button></li>
+              <li role="none"><button type="button" class="account-menu-item" data-account-action="addresses" role="menuitem">Your Addresses</button></li>
+            </ul>
+            <div class="account-dropdown-footer" id="accountFooter">
+              <button type="button" class="account-menu-item account-logout" id="logoutBtn" role="menuitem">Sign Out</button>
+            </div>
+            <div class="account-signed-out" id="accountSignedOut" hidden>
+              <p>You're signed out.</p>
+              <button type="button" class="btn btn-primary btn-signin" id="signInBtn">Sign in</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="header-link" id="ordersBtn">
+          <span class="link-small">Returns</span>
+          <span class="link-bold">& Orders</span>
+        </button>
+        <button type="button" class="header-link cart-btn" id="cartBtn" aria-label="Shopping cart">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-count" id="cartCount">0</span>
+          <span class="link-bold">Cart</span>
+        </button>
+      </nav>
+    </div>
+
+    <nav class="header-row header-sub" aria-label="Categories">
+      <button type="button" class="sub-all" id="menuBtn">☰ All</button>
+      <a href="#deals" class="sub-link">Today's Deals</a>
+      <a href="#new" class="sub-link">New Arrivals</a>
+      <a href="#bestsellers" class="sub-link">Best Sellers</a>
+      <a href="#rings" class="sub-link" data-filter="rings">Rings</a>
+      <a href="#necklaces" class="sub-link" data-filter="necklaces">Necklaces</a>
+      <a href="#earrings" class="sub-link" data-filter="earrings">Earrings</a>
+      <a href="#bracelets" class="sub-link" data-filter="bracelets">Bracelets</a>
+      <a href="#sell" class="sub-link sub-sell">Sell on PastelGems</a>
+    </nav>
+  </header>
+
+  <!-- Hero carousel -->
+  <section class="hero" aria-label="Featured promotions">
+    <div class="hero-track" id="heroTrack">
+      <article class="hero-slide active" data-slide="0" style="--slide-bg: linear-gradient(135deg, #ffd6e8 0%, #c8f0e0 100%);">
+        <div class="hero-content">
+          <p class="hero-tag">Spring Sparkle Sale</p>
+          <h1>Up to 40% off fine jewelry</h1>
+          <p class="hero-sub">Rings, necklaces & more — shipped free over $50</p>
+          <a href="#deals" class="btn btn-primary">Shop deals</a>
+        </div>
+      </article>
+      <article class="hero-slide" data-slide="1" style="--slide-bg: linear-gradient(135deg, #d4e4ff 0%, #f5d6ff 100%);">
+        <div class="hero-content">
+          <p class="hero-tag">New Collection</p>
+          <h1>Pastel pearl essentials</h1>
+          <p class="hero-sub">Soft hues for everyday elegance</p>
+          <a href="#new" class="btn btn-primary">Explore new</a>
+        </div>
+      </article>
+      <article class="hero-slide" data-slide="2" style="--slide-bg: linear-gradient(135deg, #fff0c8 0%, #ffc8d8 100%);">
+        <div class="hero-content">
+          <p class="hero-tag">Gift Ready</p>
+          <h1>Luxury boxes included</h1>
+          <p class="hero-sub">Perfect for birthdays & anniversaries</p>
+          <a href="#bestsellers" class="btn btn-primary">Best gifts</a>
+        </div>
+      </article>
+    </div>
+    <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="Previous slide">‹</button>
+    <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="Next slide">›</button>
+    <div class="hero-dots" id="heroDots" aria-hidden="true"></div>
+  </section>
+
+  <main class="main-content">
+    <!-- Category cards row (Amazon "shop by category") -->
+    <section class="category-row" aria-label="Shop by category">
+      <h2 class="section-title">Shop by category</h2>
+      <div class="category-grid">
+        <a href="#rings" class="category-card" data-filter="rings">
+          <span class="cat-emoji">💍</span>
+          <span>Rings</span>
+        </a>
+        <a href="#necklaces" class="category-card" data-filter="necklaces">
+          <span class="cat-emoji">📿</span>
+          <span>Necklaces</span>
+        </a>
+        <a href="#earrings" class="category-card" data-filter="earrings">
+          <span class="cat-emoji">✨</span>
+          <span>Earrings</span>
+        </a>
+        <a href="#bracelets" class="category-card" data-filter="bracelets">
+          <span class="cat-emoji">📎</span>
+          <span>Bracelets</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Deals strip -->
+    <section class="product-section" id="deals">
+      <div class="section-header">
+        <h2>Today's Deals</h2>
+        <a href="#" class="see-all" data-see-all="deals">See all deals</a>
+      </div>
+      <div class="product-grid" id="dealsGrid"></div>
+    </section>
+
+    <!-- Best sellers -->
+    <section class="product-section" id="bestsellers">
+      <div class="section-header">
+        <h2>Best Sellers in Jewelry</h2>
+        <a href="#" class="see-all" data-see-all="bestsellers">See more</a>
+      </div>
+      <div class="product-grid" id="bestsellersGrid"></div>
+    </section>
+
+    <!-- New arrivals -->
+    <section class="product-section" id="new">
+      <div class="section-header">
+        <h2>New Arrivals</h2>
+        <a href="#" class="see-all" data-see-all="new">Shop new</a>
+      </div>
+      <div class="product-grid" id="newGrid"></div>
+    </section>
+
+    <!-- Full catalog -->
+    <section class="product-section" id="catalog">
+      <div class="section-header">
+        <h2 id="catalogTitle">All Jewelry</h2>
+        <div class="catalog-meta">
+          <span id="resultCount"></span>
+          <select id="sortSelect" aria-label="Sort products">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Avg. Customer Review</option>
+          </select>
+        </div>
+      </div>
+      <div class="product-grid" id="catalogGrid"></div>
+    </section>
+
+    <!-- Sell CTA -->
+    <section class="sell-banner" id="sell">
+      <div class="sell-inner">
+        <h2>Start selling your jewelry</h2>
+        <p>Reach thousands of sparkle lovers. List your first piece in minutes.</p>
+        <button type="button" class="btn btn-secondary" id="sellBtn">Become a seller</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-back" id="backToTop">Back to top</div>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Get to Know Us</h3>
+        <a href="#">About PastelGems</a>
+        <a href="#">Careers</a>
+        <a href="#">Press</a>
+      </div>
+      <div class="footer-col">
+        <h3>Make Money with Us</h3>
+        <a href="#sell">Sell jewelry</a>
+        <a href="#">Become an Affiliate</a>
+        <a href="#">Advertise</a>
+      </div>
+      <div class="footer-col">
+        <h3>Let Us Help You</h3>
+        <a href="#">Your Account</a>
+        <a href="#">Shipping Rates</a>
+        <a href="#">Returns</a>
+      </div>
+    </div>
+    <p class="footer-copy">© 2026 PastelGems. Demo storefront — not a real checkout.</p>
+  </footer>
+
+  <!-- Cart drawer -->
+  <aside class="drawer cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Shopping cart">
+    <div class="drawer-header">
+      <h2>Shopping Cart</h2>
+      <button type="button" class="drawer-close" id="cartClose" aria-label="Close cart">×</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-footer">
+      <p class="cart-subtotal">Subtotal (<span id="cartItemCount">0</span> items): <strong id="cartSubtotal">$0.00</strong></p>
+      <button type="button" class="btn btn-checkout" id="checkoutBtn">Proceed to checkout</button>
+    </div>
+  </aside>
+
+  <!-- Product modal -->
+  <dialog class="product-modal" id="productModal">
+    <div class="modal-inner" id="modalContent"></div>
+    <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
+  </dialog>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <script src="../breadcrumb.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

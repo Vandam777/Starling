@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting availability — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="availability-grid.css" />
+  <link rel="stylesheet" href="meeting-availability.css" />
+</head>
+<body class="meeting-avail-page">
+  <main class="meeting-avail-main">
+    <header class="meeting-avail-header">
+      <h1>Select which times you are available to participate.</h1>
+      <p class="meeting-avail-participant">
+        <span class="meeting-avail-avatar" id="meeting-avail-avatar" aria-hidden="true">?</span>
+        <span>You are participating as <strong id="meeting-avail-name">Guest</strong>.</span>
+      </p>
+    </header>
+
+    <div class="meeting-avail-toolbar">
+      <button type="button" class="meeting-avail-submit" id="meeting-avail-submit">
+        Submit Selection
+      </button>
+      <p class="meeting-avail-hint">Click or drag across slots to mark when you&rsquo;re free.</p>
+    </div>
+
+    <div class="meeting-avail-grid-wrap">
+      <div id="meeting-avail-grid" aria-label="Weekly availability grid"></div>
+    </div>
+
+    <p class="meeting-avail-status" id="meeting-avail-status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script src="breadcrumb.js"></script>
+  <script src="session.js"></script>
+  <script src="availability-grid.js"></script>
+  <script src="meeting-availability.js"></script>
+</body>
+</html>

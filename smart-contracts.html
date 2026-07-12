@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart contract types — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="smart-contracts.css" />
+</head>
+<body class="smart-contracts-page">
+  <div class="smart-contracts-wrap">
+    <a class="smart-contracts-back" href="priority-whiteboard.html" id="smart-contracts-back">← Back to whiteboard</a>
+
+    <header class="smart-contracts-header">
+      <h1>Smart contract types</h1>
+      <p class="smart-contracts-lead">
+        A plain-language guide to every smart contract on the Starling whiteboard — what each one does,
+        when to use it, and how they compare.
+      </p>
+    </header>
+
+    <section class="smart-contracts-panel" aria-labelledby="smart-contracts-picker-title">
+      <h2 id="smart-contracts-picker-title">Quick picker — match your use case</h2>
+      <div class="smart-contracts-picker" id="smart-contracts-picker"></div>
+    </section>
+
+    <section class="smart-contracts-panel" aria-labelledby="smart-contracts-detail-title">
+      <h2 id="smart-contracts-detail-title">Full comparison</h2>
+      <div class="smart-contracts-grid" id="smart-contracts-grid"></div>
+    </section>
+  </div>
+
+  <script src="smart-contracts-data.js"></script>
+  <script src="smart-contracts.js"></script>
+</body>
+</html>

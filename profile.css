@@ -1,0 +1,1334 @@
+/* Member profile — Yahoo Fantasy Sports profile style */
+
+.profile-page {
+  --pf-purple: #6001d2;
+  --pf-purple-dark: #4f01ad;
+  --pf-purple-banner: linear-gradient(135deg, #4f01ad 0%, #6001d2 45%, #7c3aed 100%);
+  --pf-border: #d8dce3;
+  --pf-bg: #f5f6f8;
+  --pf-text: #1a1a1a;
+  --pf-muted: #5c6570;
+  --pf-link: #0066cc;
+  --pf-success: #15803d;
+  --pf-warn: #b45309;
+  --pf-danger: #b91c1c;
+  --pf-max: 960px;
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--pf-text);
+  background: var(--pf-bg);
+  min-height: 100vh;
+}
+
+.profile-page .profile-top-bar {
+  background: var(--pf-purple-dark);
+  border-bottom: none;
+}
+
+.profile-page .top-bar-tab {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.profile-page .top-bar-tab:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.profile-page .top-bar-link {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.profile-page .top-bar-link:hover,
+.profile-page .top-bar-user-trigger {
+  color: #fff;
+}
+
+.profile-main {
+  max-width: var(--pf-max);
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+
+/* Banner */
+.profile-banner {
+  margin: 0 -1.25rem 0;
+  padding: 1.75rem 1.25rem 1.5rem;
+  background: var(--pf-purple-banner);
+  color: #fff;
+}
+
+.profile-banner-inner {
+  max-width: var(--pf-max);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 1.75rem;
+}
+
+.profile-banner-avatar-wrap {
+  flex-shrink: 0;
+}
+
+.profile-banner-avatar {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: #7c3aed;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.profile-banner-meta {
+  flex: 1;
+  min-width: 220px;
+}
+
+.profile-banner-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.profile-banner-name {
+  margin: 0 0 0.15rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.profile-rank-tier {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 0.35rem;
+  padding-bottom: 2px;
+  cursor: help;
+  border-radius: 6px;
+  outline: none;
+}
+
+.profile-rank-tier:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.65);
+  outline-offset: 3px;
+}
+
+.profile-rank-tier:hover .profile-banner-rank,
+.profile-rank-tier:focus-within .profile-banner-rank {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.profile-banner-rank {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.profile-banner-cred {
+  margin-bottom: 0;
+}
+
+.profile-credibility-popover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 30;
+  min-width: min(320px, calc(100vw - 2.5rem));
+  max-width: 360px;
+  padding: 1rem 1.1rem;
+  background: #fff;
+  color: var(--pf-text);
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s ease,
+    transform 0.15s ease;
+}
+
+.profile-rank-tier:hover .profile-credibility-popover,
+.profile-rank-tier:focus-within .profile-credibility-popover {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.profile-credibility-popover-summary {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--pf-text);
+}
+
+.profile-credibility-popover-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--pf-muted);
+}
+
+.profile-banner-cred .credibility-badge {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.profile-banner-cred .credibility-badge-tier {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.profile-credibility-popover .credibility-badge {
+  display: none;
+}
+
+.profile-credibility-popover .profile-tier-step {
+  background: #fafbfc;
+  border-color: var(--pf-border);
+}
+
+.profile-credibility-popover .profile-tier-step.is-current {
+  border-color: var(--pf-purple);
+  background: #f5f0ff;
+}
+
+.profile-credibility-popover .profile-tier-label {
+  color: var(--pf-text);
+}
+
+.profile-banner-joined {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.88;
+}
+
+/* Stats strip */
+.profile-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: -1.25rem auto 1.25rem;
+  max-width: var(--pf-max);
+  background: #fff;
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.profile-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  text-align: center;
+  border-right: 1px solid var(--pf-border);
+}
+
+.profile-stat:last-child {
+  border-right: none;
+}
+
+.profile-stat-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--pf-purple-dark);
+}
+
+.profile-stat-value--cred {
+  font-size: 1.1rem;
+  display: flex;
+  gap: 0.1rem;
+  justify-content: center;
+}
+
+.profile-stat-label {
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-muted);
+}
+
+/* Tabs */
+.profile-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+  border-bottom: 2px solid var(--pf-border);
+  background: #fff;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid var(--pf-border);
+  border-bottom: 2px solid var(--pf-border);
+  overflow: hidden;
+}
+
+.profile-tab {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--pf-muted);
+  background: #eef0f3;
+  border: none;
+  border-right: 1px solid var(--pf-border);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.profile-tab:last-child {
+  border-right: none;
+}
+
+.profile-tab:hover {
+  color: var(--pf-text);
+  background: #e4e7ec;
+}
+
+.profile-tab.is-active {
+  color: var(--pf-purple-dark);
+  background: #fff;
+  box-shadow: inset 0 3px 0 var(--pf-purple);
+}
+
+.profile-panels {
+  background: #fff;
+  border: 1px solid var(--pf-border);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  margin-bottom: 1.5rem;
+}
+
+.profile-panel {
+  display: none;
+  padding: 0;
+}
+
+.profile-panel.is-active {
+  display: block;
+}
+
+.profile-panel-block {
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.profile-panel-block:last-child {
+  border-bottom: none;
+}
+
+.profile-panel-heading {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pf-text);
+}
+
+.profile-panel-lead {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--pf-muted);
+  line-height: 1.5;
+}
+
+.profile-panel-note {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--pf-muted);
+  line-height: 1.55;
+}
+
+/* Teams table */
+.profile-teams-table-wrap {
+  overflow-x: auto;
+}
+
+.profile-teams-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.profile-teams-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-muted);
+  background: #f8f9fb;
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.profile-teams-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #eef0f3;
+  vertical-align: middle;
+}
+
+.profile-teams-table tr:last-child td {
+  border-bottom: none;
+}
+
+.profile-team-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.profile-team-emoji {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.profile-team-link {
+  color: var(--pf-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-team-link:hover {
+  text-decoration: underline;
+}
+
+.profile-empty {
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  color: var(--pf-muted);
+  font-size: 0.9rem;
+}
+
+.profile-empty a {
+  color: var(--pf-link);
+  font-weight: 600;
+}
+
+/* Tier ladder */
+.profile-tier-ladder {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.profile-tier-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--pf-border);
+  background: #fafbfc;
+}
+
+.profile-tier-step.is-current {
+  border-color: var(--pf-purple);
+  background: #f5f0ff;
+}
+
+.profile-tier-dots {
+  display: flex;
+  gap: 0.12rem;
+  font-size: 0.95rem;
+  min-width: 5rem;
+}
+
+.profile-tier-label {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.profile-tier-note {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--pf-muted);
+}
+
+/* Deal list */
+.profile-deal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-deal-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #eef0f3;
+  align-items: start;
+}
+
+.profile-deal-item:last-child {
+  border-bottom: none;
+}
+
+.profile-deal-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.profile-deal-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--pf-muted);
+}
+
+.profile-deal-badge {
+  justify-self: end;
+  align-self: start;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.profile-deal-badge--success {
+  background: #dcfce7;
+  color: var(--pf-success);
+}
+
+.profile-deal-badge--partial {
+  background: #fef3c7;
+  color: var(--pf-warn);
+}
+
+.profile-deal-badge--unsuccessful {
+  background: #fee2e2;
+  color: var(--pf-danger);
+}
+
+.profile-deal-points {
+  grid-column: 1 / -1;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.profile-deal-points--pos {
+  color: var(--pf-success);
+}
+
+.profile-deal-points--neg {
+  color: var(--pf-danger);
+}
+
+/* Vault financials */
+.profile-financials-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.profile-financials-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  text-align: center;
+  border-right: 1px solid var(--pf-border);
+}
+
+.profile-financials-stat:last-child {
+  border-right: none;
+}
+
+.profile-financials-stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--pf-purple-dark);
+}
+
+.profile-financials-stat-label {
+  margin-top: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-muted);
+}
+
+.profile-financials-table-wrap {
+  overflow-x: auto;
+}
+
+.profile-financials-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.profile-financials-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-muted);
+  background: #f8f9fb;
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.profile-financials-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #eef0f3;
+  vertical-align: top;
+}
+
+.profile-financials-table tr:last-child td {
+  border-bottom: none;
+}
+
+.profile-financials-team {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.profile-financials-team-emoji {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.profile-financials-team-link {
+  color: var(--pf-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-financials-team-link:hover {
+  text-decoration: underline;
+}
+
+.profile-financials-kas {
+  display: block;
+  font-weight: 700;
+  color: var(--pf-text);
+}
+
+.profile-financials-usd {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--pf-muted);
+}
+
+.profile-financials-medallions {
+  display: block;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--pf-purple-dark);
+}
+
+.profile-financials-projects,
+.profile-financials-activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-financials-project,
+.profile-financials-activity-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.profile-financials-project:last-child,
+.profile-financials-activity-item:last-child {
+  border-bottom: none;
+}
+
+.profile-financials-project-title,
+.profile-financials-activity-label {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.profile-financials-project-meta,
+.profile-financials-activity-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--pf-muted);
+}
+
+.profile-financials-project-amount,
+.profile-financials-activity-amount {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.profile-financials-activity--in .profile-financials-activity-amount {
+  color: var(--pf-success);
+}
+
+.profile-financials-activity--out .profile-financials-activity-amount {
+  color: var(--pf-danger);
+}
+
+/* Chart */
+.profile-chart-card {
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fafbfc;
+}
+
+.profile-chart-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid var(--pf-border);
+}
+
+.profile-chart-current-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-muted);
+}
+
+.profile-chart-current-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--pf-purple-dark);
+}
+
+.profile-chart-trend {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.profile-chart-trend--up {
+  color: var(--pf-success);
+}
+
+.profile-chart-trend--down {
+  color: var(--pf-danger);
+}
+
+.profile-chart-figure {
+  margin: 0;
+  padding: 0.75rem 0.5rem 0.25rem;
+}
+
+.profile-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.profile-chart-caption {
+  margin: 0;
+  padding: 0.5rem 1rem 0.75rem;
+  font-size: 0.78rem;
+  color: var(--pf-muted);
+  text-align: center;
+}
+
+.profile-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.profile-analytics-card {
+  padding: 0.85rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 6px;
+  background: #fafbfc;
+  text-align: center;
+}
+
+.profile-analytics-card strong {
+  display: block;
+  font-size: 1.35rem;
+  color: var(--pf-purple-dark);
+}
+
+.profile-analytics-card span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--pf-muted);
+}
+
+.profile-back {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.profile-back a {
+  color: var(--pf-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profile-back a:hover {
+  text-decoration: underline;
+}
+
+.profile-signed-out {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background: #fff;
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  margin-top: 2rem;
+}
+
+.profile-signed-out h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.profile-signed-out p {
+  color: var(--pf-muted);
+}
+
+.profile-signed-out a {
+  color: var(--pf-link);
+  font-weight: 700;
+}
+
+/* Meeting availability */
+.profile-availability-block {
+  background: #fff;
+}
+
+.profile-availability-disclosure {
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  background: #fafbfc;
+  overflow: hidden;
+}
+
+.profile-availability-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.profile-availability-summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-availability-summary::marker {
+  content: "";
+}
+
+.profile-availability-summary:hover {
+  background: #f3f4f6;
+}
+
+.profile-availability-summary:focus-visible {
+  outline: 2px solid var(--pf-purple);
+  outline-offset: -2px;
+}
+
+.profile-availability-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.profile-availability-summary-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pf-text);
+}
+
+.profile-availability-summary-lead {
+  font-size: 0.9rem;
+  color: var(--pf-muted);
+  line-height: 1.45;
+}
+
+.profile-availability-chevron {
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--pf-purple-dark);
+  border-bottom: 2px solid var(--pf-purple-dark);
+  transform: rotate(45deg);
+  margin-top: -0.2rem;
+  transition: transform 0.15s ease;
+}
+
+.profile-availability-disclosure[open] .profile-availability-chevron {
+  transform: rotate(-135deg);
+  margin-top: 0.2rem;
+}
+
+.profile-availability-content {
+  padding: 0 1.1rem 1.1rem;
+  border-top: 1px solid var(--pf-border);
+  background: #fff;
+}
+
+.profile-availability-disclosure[open] .profile-availability-content {
+  padding-top: 1rem;
+}
+
+.profile-availability-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.profile-availability-toolbar[hidden] {
+  display: none;
+}
+
+.profile-availability-save {
+  padding: 0.5rem 1rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  background: var(--pf-purple);
+  border: none;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+}
+
+.profile-availability-save:hover {
+  background: var(--pf-purple-dark);
+}
+
+.profile-availability-save:focus-visible {
+  outline: 2px solid var(--pf-purple);
+  outline-offset: 2px;
+}
+
+.profile-availability-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--pf-muted);
+}
+
+.profile-availability-grid-wrap {
+  border: 1px solid var(--pf-border);
+  border-radius: 6px;
+  padding: 0.65rem 0.45rem 0.45rem;
+  background: #fff;
+}
+
+.profile-availability-status {
+  min-height: 1.25rem;
+  margin: 0.65rem 0 0;
+  font-size: 0.875rem;
+  color: var(--pf-success);
+}
+
+.profile-availability-status.is-error {
+  color: var(--pf-danger);
+}
+
+/* Medallions (OpenSea-like NFT grid) */
+.profile-medallions-block {
+  padding: 0;
+}
+
+.profile-medallions-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 1rem 1rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(96, 1, 210, 0.10) 0%, rgba(192, 132, 252, 0.14) 50%, rgba(251, 113, 133, 0.12) 100%);
+  border: 1px solid rgba(96, 1, 210, 0.20);
+}
+
+.profile-medallions-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 6px 18px rgba(96, 1, 210, 0.10);
+  flex-shrink: 0;
+}
+
+.profile-medallions-avatar-img {
+  width: 36px;
+  height: 36px;
+}
+
+.profile-medallions-hero-meta {
+  min-width: 0;
+}
+
+.profile-medallions-hero-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+  font-family: var(--font-display);
+  color: var(--pf-text);
+}
+
+.profile-medallions-hero-lead {
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.profile-medallions-hero-lead a {
+  color: var(--pf-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-medallions-hero-lead a:hover {
+  text-decoration: underline;
+}
+
+.profile-medallions-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.75rem 0 0.75rem;
+}
+
+.profile-medallions-control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: min(420px, 100%);
+}
+
+.profile-medallions-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-muted);
+  white-space: nowrap;
+}
+
+.profile-medallions-input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 2px solid var(--pf-border);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--pf-text);
+}
+
+.profile-medallions-input:focus-visible {
+  outline: 2px solid var(--pf-purple);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.profile-medallions-select {
+  padding: 0.65rem 0.85rem;
+  border: 2px solid var(--pf-border);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--pf-text);
+  min-width: 210px;
+}
+
+.profile-medallions-select:focus-visible {
+  outline: 2px solid var(--pf-purple);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.profile-medallions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem;
+  padding: 0.35rem 0 0;
+}
+
+.profile-medallion-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(96, 1, 210, 0.35);
+  background:
+    linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+  position: relative;
+}
+
+.profile-medallion-card:hover,
+.profile-medallion-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow:
+    0 16px 40px rgba(96, 1, 210, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  border-color: rgba(96, 1, 210, 0.6);
+}
+
+.profile-medallion-card:focus-visible {
+  outline: 2px solid rgba(96, 1, 210, 0.45);
+  outline-offset: 2px;
+}
+
+.profile-medallion-cover {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.12) 0%, rgba(251, 113, 133, 0.10) 55%, rgba(59, 130, 246, 0.08) 100%);
+  overflow: hidden;
+  border-bottom: 1px solid rgba(96, 1, 210, 0.2);
+}
+
+.profile-medallion-starframe {
+  position: absolute;
+  inset: 4% 3%;
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.95) 0%, rgba(251, 113, 133, 0.90) 55%, rgba(96, 165, 250, 0.90) 100%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  padding: 5px;
+  box-shadow: 0 16px 36px rgba(96, 1, 210, 0.24);
+}
+
+.profile-medallion-starframe-clip {
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.profile-medallion-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  display: block;
+  transform: scale(1.12);
+  transition: transform 0.25s ease;
+  filter: saturate(1.04) contrast(1.03);
+}
+
+.profile-medallion-card:hover .profile-medallion-photo,
+.profile-medallion-card:focus-visible .profile-medallion-photo {
+  transform: scale(1.18);
+}
+
+.profile-medallion-badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: var(--pf-purple-dark);
+  backdrop-filter: blur(6px);
+}
+
+.profile-medallion-body {
+  padding: 0.8rem 0.9rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(243, 237, 255, 0.7) 100%);
+}
+
+.profile-medallion-name {
+  font-weight: 900;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  min-height: 2.5em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.profile-medallion-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.profile-medallion-trait {
+  color: var(--pf-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.profile-medallion-price {
+  color: var(--pf-purple-dark);
+  font-weight: 900;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.profile-medallion-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.36) 8%, rgba(255, 255, 255, 0) 32%);
+  mix-blend-mode: screen;
+}
+
+.profile-medallions-empty {
+  padding: 1rem 0;
+}
+
+@media (max-width: 640px) {
+  .profile-stats-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .profile-stat:nth-child(2) {
+    border-right: none;
+  }
+
+  .profile-stat:nth-child(3),
+  .profile-stat:nth-child(4) {
+    border-top: 1px solid var(--pf-border);
+  }
+
+  .profile-stat:nth-child(3) {
+    border-right: 1px solid var(--pf-border);
+  }
+
+  .profile-tabs {
+    flex-direction: column;
+  }
+
+  .profile-tab {
+    border-right: none;
+    border-bottom: 1px solid var(--pf-border);
+  }
+
+  .profile-deal-item {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-deal-badge {
+    justify-self: start;
+  }
+
+  .profile-financials-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .profile-financials-stat:nth-child(2) {
+    border-right: none;
+  }
+
+  .profile-financials-stat:nth-child(3),
+  .profile-financials-stat:nth-child(4) {
+    border-top: 1px solid var(--pf-border);
+  }
+
+  .profile-financials-stat:nth-child(3) {
+    border-right: 1px solid var(--pf-border);
+  }
+
+  .profile-medallions-control {
+    min-width: 100%;
+  }
+
+  .profile-medallions-select {
+    min-width: 100%;
+  }
+
+  .profile-medallions-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}

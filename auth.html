@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-view auth-view--welcome is-active" id="auth-welcome">
+      <div class="auth-hero">
+        <div class="auth-logo-wrap">
+          <img src="assets/starling-logo.svg" alt="Starling" class="auth-logo" width="160" height="160" />
+        </div>
+        <p class="auth-tagline" aria-live="polite">
+          <span class="auth-tagline-text" id="auth-tagline"></span>
+        </p>
+      </div>
+
+      <div class="auth-actions">
+        <button type="button" class="auth-btn auth-btn--primary" id="auth-go-signup">Sign up</button>
+        <button type="button" class="auth-btn auth-btn--secondary" id="auth-go-signin">Sign in</button>
+      </div>
+
+      <p class="auth-legal">
+        By continuing, you agree to our
+        <a href="#">Terms of Service</a>
+        and
+        <a href="#">Privacy Policy</a>.
+      </p>
+    </section>
+
+    <section class="auth-view auth-view--security" id="auth-security" hidden>
+      <header class="auth-form-header">
+        <button type="button" class="auth-back" data-auth-back="welcome" aria-label="Back">&larr; Back</button>
+        <h1>Choose your security</h1>
+        <p>Pick how you want to protect your Starling account. You can change this later in settings.</p>
+      </header>
+
+      <div class="auth-security-grid" role="list">
+        <button type="button" class="auth-security-option" data-security="username-passcode" aria-pressed="false">
+          <span class="auth-security-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="20" width="32" height="22" rx="3" stroke="currentColor" stroke-width="2"/>
+              <path d="M16 20v-4a8 8 0 0 1 16 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="24" cy="31" r="2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="auth-security-label">Username &amp; passcode</span>
+          <span class="auth-security-desc">Create a username and memorable passcode</span>
+        </button>
+
+        <button type="button" class="auth-security-option" data-security="fingerprint" aria-pressed="false">
+          <span class="auth-security-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 8c-6 0-10 5-10 12 0 4 2 7 4 9M24 8c6 0 10 5 10 12 0 4-2 7-4 9M14 28c0 8 4 12 10 12s10-4 10-12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M18 22c0-3 2.5-6 6-6s6 3 6 6M20 32c0 4 1.5 6 4 6s4-2 4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="auth-security-label">Fingerprint</span>
+          <span class="auth-security-desc">Use your device fingerprint sensor</span>
+        </button>
+
+        <button type="button" class="auth-security-option" data-security="face-id" aria-pressed="false">
+          <span class="auth-security-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="12" width="28" height="28" rx="8" stroke="currentColor" stroke-width="2"/>
+              <circle cx="19" cy="24" r="2" fill="currentColor"/>
+              <circle cx="29" cy="24" r="2" fill="currentColor"/>
+              <path d="M20 32c2 2 6 2 8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="auth-security-label">Face ID</span>
+          <span class="auth-security-desc">Unlock with facial recognition</span>
+        </button>
+
+        <button type="button" class="auth-security-option" data-security="pin" aria-pressed="false">
+          <span class="auth-security-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="8" width="28" height="32" rx="4" stroke="currentColor" stroke-width="2"/>
+              <circle cx="18" cy="20" r="2" fill="currentColor"/>
+              <circle cx="24" cy="20" r="2" fill="currentColor"/>
+              <circle cx="30" cy="20" r="2" fill="currentColor"/>
+              <circle cx="18" cy="28" r="2" fill="currentColor"/>
+              <circle cx="24" cy="28" r="2" fill="currentColor"/>
+              <circle cx="30" cy="28" r="2" fill="currentColor"/>
+              <circle cx="24" cy="36" r="2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="auth-security-label">PIN code</span>
+          <span class="auth-security-desc">Set a 4–6 digit PIN you enter each time</span>
+        </button>
+
+        <button type="button" class="auth-security-option" data-security="passkey" aria-pressed="false">
+          <span class="auth-security-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="22" r="8" stroke="currentColor" stroke-width="2"/>
+              <path d="M28 22h12M34 18v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M14 30c-2 2-3 5-3 8v6h18v-6c0-3-1-6-3-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="auth-security-label">Passkey</span>
+          <span class="auth-security-desc">Sign in with a hardware or device passkey</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="auth-view auth-view--form" id="auth-signup" hidden>
+      <header class="auth-form-header">
+        <button type="button" class="auth-back" data-auth-back="security" aria-label="Back">&larr; Back</button>
+        <h1>Create your account</h1>
+        <p>Join Starling to find teammates and build together.</p>
+      </header>
+
+      <form class="auth-form" id="auth-signup-form" novalidate>
+        <div class="auth-field">
+          <label class="auth-label" for="signup-name">Full name</label>
+          <input class="auth-input" type="text" id="signup-name" name="name" autocomplete="name" required />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="signup-email">Email</label>
+          <input class="auth-input" type="email" id="signup-email" name="email" autocomplete="email" required />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="signup-password">Password</label>
+          <input class="auth-input" type="password" id="signup-password" name="password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <div class="auth-form-footer">
+          <button type="submit" class="auth-btn auth-btn--primary">Create account</button>
+          <p class="auth-switch">
+            Already have an account?
+            <button type="button" data-auth-switch="signin">Sign in</button>
+          </p>
+        </div>
+      </form>
+    </section>
+
+    <section class="auth-view auth-view--form" id="auth-signin" hidden>
+      <header class="auth-form-header">
+        <button type="button" class="auth-back" data-auth-back aria-label="Back">&larr; Back</button>
+        <h1>Welcome back</h1>
+        <p>Sign in to your Starling account.</p>
+      </header>
+
+      <form class="auth-form" id="auth-signin-form" novalidate>
+        <div class="auth-field">
+          <label class="auth-label" for="signin-email">Email</label>
+          <input class="auth-input" type="email" id="signin-email" name="email" autocomplete="email" required />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="signin-password">Password</label>
+          <input class="auth-input" type="password" id="signin-password" name="password" autocomplete="current-password" required />
+        </div>
+        <div class="auth-form-footer">
+          <button type="submit" class="auth-btn auth-btn--primary">Sign in</button>
+          <p class="auth-switch">
+            New to Starling?
+            <button type="button" data-auth-switch="signup">Create an account</button>
+          </p>
+        </div>
+      </form>
+    </section>
+  </div>
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

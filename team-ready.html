@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your team is ready — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="team-ready.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body class="team-ready-page">
+  <main class="team-ready-main">
+    <header class="team-ready-header">
+      <h1 id="ready-heading">Your team is ready to go!</h1>
+      <p class="team-ready-subtitle">
+        Everything look good? Next you&rsquo;ll invite members and start strategizing.
+      </p>
+    </header>
+
+    <form class="team-ready-form" id="team-ready-form" novalidate>
+      <section class="team-ready-card" aria-labelledby="team-setup-title">
+        <h2 class="team-ready-card-title" id="team-setup-title">Team Setup</h2>
+        <div class="team-ready-summary">
+          <div class="team-ready-row">
+            <span class="team-ready-row-label">Team Name</span>
+            <span class="team-ready-row-value" id="summary-team-name">—</span>
+          </div>
+          <div class="team-ready-row team-ready-row--mission">
+            <span class="team-ready-row-label">Mission Statement</span>
+            <p class="team-ready-mission" id="summary-mission">—</p>
+          </div>
+          <div class="team-ready-row">
+            <span class="team-ready-row-label">Consensus System</span>
+            <span class="team-ready-row-value" id="summary-consensus">—</span>
+          </div>
+          <div class="team-ready-row">
+            <span class="team-ready-row-label">Minimum Vote Time</span>
+            <span class="team-ready-row-value" id="summary-vote-time">—</span>
+          </div>
+          <div class="team-ready-row">
+            <span class="team-ready-row-label">Launch date</span>
+            <span class="team-ready-row-value" id="summary-launch">—</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="team-ready-footer">
+        <a href="team-mission.html" class="team-ready-back">Back</a>
+        <button type="submit" class="team-ready-continue">Launch Team</button>
+      </footer>
+    </form>
+  </main>
+
+  <script src="breadcrumb.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="team-ready.js"></script>
+</body>
+</html>

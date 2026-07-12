@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team settings — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="my-teams.css" />
+  <link rel="stylesheet" href="team-settings-hub.css" />
+</head>
+<body class="my-teams-page team-settings-hub-page">
+  <div class="top-bar my-teams-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab is-active" href="my-teams.html" aria-current="page">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="my-teams-main">
+    <header class="my-teams-header">
+      <a class="team-settings-hub-back" href="my-teams.html">&larr; Back to My Teams</a>
+      <h1 class="team-settings-hub-title">Team settings</h1>
+      <p class="team-settings-hub-intro">Choose a team to edit its name, mission, ranks, and visibility.</p>
+    </header>
+
+    <section class="my-teams-panel" aria-labelledby="team-settings-hub-section-title">
+      <h2 class="my-teams-panel-label" id="team-settings-hub-section-title">Your teams</h2>
+      <div class="my-teams-grid team-settings-hub-grid" id="team-settings-hub-grid" hidden>
+        <div class="my-teams-list-columns team-settings-hub-list-columns" id="team-settings-hub-list-header" aria-hidden="true">
+          <span class="my-teams-col-team">Team</span>
+          <span class="my-teams-col-rank">Rank</span>
+          <span class="team-settings-hub-col-settings">Settings</span>
+        </div>
+        <ul class="my-teams-list" id="team-settings-hub-list" role="list"></ul>
+      </div>
+      <div class="my-teams-empty" id="team-settings-hub-empty" hidden>
+        <p>You don&rsquo;t have any teams to configure yet.</p>
+        <p class="my-teams-empty-actions">
+          <a href="join-team.html">Browse open teams</a>
+          <span aria-hidden="true">·</span>
+          <a href="create-team.html">Create a team</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="my-teams-footer">
+    <p>
+      <a href="my-teams.html">My Teams</a> · <a href="teams.html">Teams home</a>
+      · <a href="hire.html#offer">Offer services &amp; bid on jobs</a> · <a href="arbitrator.html">Become arbitrator</a>
+    </p>
+    <p class="my-teams-footer-copy">&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="team-settings-hub.js"></script>
+</body>
+</html>

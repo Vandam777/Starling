@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team mission — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="team-mission.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body class="team-mission-page">
+  <main class="team-mission-main">
+    <header class="team-mission-header">
+      <h1>Write your team mission</h1>
+      <p class="team-mission-subtitle">
+        Share a short summary of what your group is about and what you hope to accomplish together.
+      </p>
+    </header>
+
+    <form class="team-mission-form" id="team-mission-form" novalidate>
+      <div class="team-mission-field">
+        <label class="team-mission-label" for="team-mission">Team mission</label>
+        <textarea
+          id="team-mission"
+          name="teamMission"
+          class="team-mission-textarea"
+          rows="6"
+          placeholder="Example: We coordinate neighborhood bulk buys to cut costs for families on our block and build stronger ties with local vendors."
+          required
+        ></textarea>
+        <p class="team-mission-counter" id="team-mission-counter" aria-live="polite">
+          <span id="team-mission-word-count">0</span> / 100 words
+        </p>
+      </div>
+
+      <footer class="team-mission-footer">
+        <a href="vote-time.html" class="team-mission-back">Back</a>
+        <button type="submit" class="team-mission-continue" id="team-mission-continue" disabled>Continue</button>
+      </footer>
+    </form>
+  </main>
+
+  <script src="breadcrumb.js"></script>
+  <script src="team-mission.js"></script>
+</body>
+</html>

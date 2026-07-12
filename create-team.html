@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create a Team — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="create-team.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body class="create-team-page">
+  <main class="create-team-main">
+    <header class="create-team-header">
+      <h1>Enter Your Team&rsquo;s Name</h1>
+      <p class="create-team-subtitle">Every team starts with a name.</p>
+    </header>
+
+    <form class="create-team-form" id="create-team-form" action="#" method="get" novalidate>
+      <div class="create-team-field">
+        <label class="create-team-label" for="team-name">Team Name</label>
+        <div class="create-team-input-wrap">
+          <input
+            type="text"
+            id="team-name"
+            name="teamName"
+            class="create-team-input"
+            value=""
+            placeholder=""
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="80"
+            required
+          />
+          <button
+            type="button"
+            class="create-team-clear is-hidden"
+            id="team-name-clear"
+            aria-label="Clear team name"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.2"/>
+              <path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script src="breadcrumb.js"></script>
+  <script src="create-team.js"></script>
+</body>
+</html>

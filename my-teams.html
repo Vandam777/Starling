@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Teams — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="my-teams.css" />
+</head>
+<body class="my-teams-page">
+  <div class="top-bar my-teams-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab is-active" href="my-teams.html" aria-current="page">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="my-teams-main">
+    <header class="my-teams-header">
+      <div class="my-teams-subhead">
+        <h2 class="my-teams-heading">My Teams and Charities</h2>
+        <a href="team-settings-hub.html" class="my-teams-settings" aria-label="Team settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <section class="my-teams-panel" aria-labelledby="my-teams-section-title">
+      <h3 class="my-teams-panel-label" id="my-teams-section-title">My teams</h3>
+      <div class="my-teams-grid" id="my-teams-grid" hidden>
+        <div class="my-teams-list-columns" id="my-teams-list-header" aria-hidden="true">
+          <span class="my-teams-col-team">Team</span>
+          <span class="my-teams-col-rank">Rank</span>
+          <span class="my-teams-col-notifications">Updates</span>
+        </div>
+        <ul class="my-teams-list" id="my-teams-list" role="list"></ul>
+      </div>
+      <div class="my-teams-empty" id="my-teams-empty" hidden>
+        <p>You haven&rsquo;t joined any teams yet.</p>
+        <p class="my-teams-empty-actions">
+          <a href="join-team.html">Browse open teams</a>
+          <span aria-hidden="true">·</span>
+          <a href="create-team.html">Create a team</a>
+        </p>
+      </div>
+    </section>
+
+    <div class="my-teams-actions-row">
+      <a class="my-teams-action-btn" href="join-team.html">Join a Team</a>
+      <a class="my-teams-action-btn my-teams-action-btn--secondary" href="create-team.html">Create a Team</a>
+    </div>
+  </main>
+
+  <footer class="my-teams-footer">
+    <p>
+      <a href="teams.html">Teams home</a> · <a href="join-team.html">Join a team</a> · <a href="index.html">Community Desk</a>
+      · <a href="hire.html#offer">Offer services &amp; bid on jobs</a> · <a href="arbitrator.html">Become arbitrator</a>
+    </p>
+    <p class="my-teams-footer-copy">&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="my-teams.js"></script>
+</body>
+</html>

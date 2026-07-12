@@ -1,0 +1,390 @@
+.hire-profile-page {
+  --hire-profile-max: 1040px;
+  --hire-profile-folder-width: 320px;
+}
+
+.hire-profile-main {
+  max-width: var(--hire-profile-max);
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 4vw, 2rem) 3rem;
+}
+
+.hire-profile-back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #7c3aed;
+  text-decoration: none;
+}
+
+.hire-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hire-profile-folder-width);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.hire-profile-folder-wrap {
+  position: sticky;
+  top: 1.25rem;
+  min-width: 0;
+}
+
+.hire-profile-back:hover {
+  text-decoration: underline;
+}
+
+.hire-profile-card {
+  display: flex;
+  gap: 1.15rem;
+  align-items: flex-start;
+  padding: 1.25rem 1.35rem;
+  background: #fff;
+  border: 2px solid #e9d5ff;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(124, 58, 237, 0.1);
+}
+
+.hire-profile-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e9d5ff;
+  flex-shrink: 0;
+}
+
+.hire-profile-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hire-profile-name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin: 0 0 0.25rem;
+}
+
+.hire-profile-name-row h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: #1e1b2e;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.hire-profile-name-row .hire-notes-icon-btn {
+  flex: 0 0 auto;
+}
+
+.hire-profile-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+  color: #5c5670;
+  line-height: 1.4;
+}
+
+.hire-profile-bio {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  color: #5c5670;
+  line-height: 1.5;
+}
+
+.hire-profile-stats {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: #5c5670;
+}
+
+.hire-profile-stats strong {
+  color: #1e1b2e;
+}
+
+.hire-profile-body .hire-pro-skills {
+  margin: 0 0 1rem;
+}
+
+.hire-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hire-profile-board-badge {
+  display: inline-flex;
+  margin-bottom: 0.65rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hire-pro-folder {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 7rem);
+  padding: 1rem 1rem 1.15rem;
+  background: linear-gradient(165deg, #fffbeb 0%, #fef3c7 38%, #fff 100%);
+  border: 2px solid #fcd34d;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(180, 83, 9, 0.08);
+}
+
+.hire-pro-folder-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  flex-shrink: 0;
+}
+
+.hire-pro-folder-title-wrap {
+  min-width: 0;
+}
+
+.hire-pro-folder-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.hire-pro-folder-title {
+  display: inline;
+  margin: 0 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #78350f;
+  vertical-align: middle;
+}
+
+.hire-pro-folder-lede {
+  margin: 0.4rem 0 0;
+  font-size: 0.8125rem;
+  color: #92400e;
+  line-height: 1.45;
+}
+
+.hire-pro-folder-add {
+  width: 100%;
+  font-size: 0.8125rem;
+  padding: 0.45rem 0.85rem;
+}
+
+.hire-pro-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.hire-pro-file-item {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  background: #fff;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.hire-pro-file-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hire-pro-file-open:hover {
+  background: #fffbeb;
+}
+
+.hire-pro-file-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #f3f4f6;
+}
+
+.hire-pro-file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: #fef3c7;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.hire-pro-file-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hire-pro-file-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1e1b2e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hire-pro-file-detail {
+  font-size: 0.75rem;
+  color: #78716c;
+}
+
+.hire-pro-file-remove {
+  flex-shrink: 0;
+  width: 2rem;
+  border: none;
+  border-left: 1px solid #fde68a;
+  background: #fff;
+  color: #a8a29e;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hire-pro-file-remove:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.hire-pro-file-empty {
+  margin: 0;
+  padding: 1.25rem 0.75rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #92400e;
+  font-style: italic;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 8px;
+  border: 1px dashed #fcd34d;
+}
+
+@media (max-width: 860px) {
+  .hire-profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hire-profile-folder-wrap {
+    position: static;
+  }
+
+  .hire-pro-folder {
+    max-height: min(22rem, 50vh);
+  }
+}
+
+@media (max-width: 560px) {
+  .hire-profile-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hire-profile-actions {
+    justify-content: center;
+  }
+}
+
+.hire-shop-profile-note {
+  margin: 0 0 1.25rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8125rem;
+  color: #5b21b6;
+  background: #f5f3ff;
+  border: 1px solid #e9d5ff;
+  border-radius: 8px;
+}
+
+.hire-shop-profile-listings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.hire-shop-profile-listing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.85rem;
+  background: #faf5ff;
+  border: 2px solid #e9d5ff;
+  border-radius: 10px;
+}
+
+.hire-shop-profile-listing-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.hire-shop-profile-listing-org {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.hire-shop-profile-listing-name {
+  font-weight: 600;
+  color: #1e1b2e;
+}
+
+.hire-shop-profile-listing-price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #15803d;
+}
+
+.hire-shop-profile-buy-btn,
+.hire-shop-profile-source-btn {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  padding: 0.4rem 0.85rem;
+}
+
+.hire-shop-profile-source-btn.is-sourced {
+  background: #e5e7eb;
+  border-color: #d1d5db;
+  color: #4b5563;
+  cursor: default;
+}
+
+.hire-shop-profile-source-btn.is-just-added {
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.35);
+}

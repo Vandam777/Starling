@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team account — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="team-account.css" />
+</head>
+<body class="account-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+        <a class="top-bar-tab" href="issues.html">Issues</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <a href="team-page.html" class="account-back" id="account-back">← Back to team</a>
+
+  <main class="account-layout">
+    <header class="account-header">
+      <div class="account-header-icon" id="account-team-emoji" aria-hidden="true">🥖</div>
+      <div class="account-header-text">
+        <p class="account-eyebrow">Team account</p>
+        <h1 class="account-title" id="account-team-name">Team</h1>
+        <p class="account-subtitle" id="account-meta">Shared treasury for group purchases and reimbursements.</p>
+      </div>
+      <div class="account-status" id="account-status">
+        <span class="account-status-dot" aria-hidden="true"></span>
+        <span id="account-status-label">Active</span>
+      </div>
+    </header>
+
+    <section class="account-contract" aria-label="Team vault">
+      <button type="button" class="account-contract-link" id="account-vault-contract" title="Team Vault" aria-haspopup="dialog">
+        <div class="account-contract-card">
+          <div class="account-contract-card-hero">
+            <div class="account-contract-card-body">
+              <h2 class="account-contract-title">Team Vault</h2>
+            </div>
+            <img
+              class="account-contract-icon"
+              src="assets/team-vault-icon.png"
+              alt=""
+              width="120"
+              height="120"
+              decoding="async"
+              aria-hidden="true"
+            />
+          </div>
+          <div class="account-contract-holdings">
+            <div class="account-contract-balance">
+              <span class="account-contract-balance-label">Total held in vault</span>
+              <strong class="account-contract-balance-value" id="account-vault-kas">0 KAS</strong>
+              <span class="account-contract-balance-usd" id="account-vault-total">≈ $0</span>
+            </div>
+            <div class="account-contract-medallions">
+              <span class="account-contract-balance-label">Medallions held</span>
+              <strong class="account-contract-medallions-value" id="account-vault-medallions">0</strong>
+              <span class="account-contract-medallions-hint">Kaspa NFTs in vault</span>
+            </div>
+          </div>
+        </div>
+      </button>
+    </section>
+
+    <section class="account-panel account-panel--investments" aria-labelledby="investments-title">
+      <div class="account-panel-head">
+        <div>
+          <h2 id="investments-title">Member investments</h2>
+          <p class="account-panel-lead">
+            How much each member has contributed to the team vault. Voting power uses quadratic funding:
+            <strong>√(deposit ÷ smallest deposit)</strong>, so the smallest contributor holds 1 vote.
+          </p>
+        </div>
+        <p class="account-panel-meta" id="investments-vote-total" aria-live="polite"></p>
+      </div>
+      <div
+        class="account-investments-chart"
+        id="investments-chart"
+        role="img"
+        aria-label="Member investment share by percentage"
+      ></div>
+    </section>
+
+    <section class="account-summary" aria-label="Account overview">
+      <article class="account-stat-card">
+        <span class="account-stat-label">Available balance</span>
+        <strong class="account-stat-value" id="stat-balance">$0</strong>
+        <span class="account-stat-hint" id="stat-balance-hint">Ready to spend</span>
+      </article>
+      <article class="account-stat-card">
+        <span class="account-stat-label">Total invested</span>
+        <strong class="account-stat-value" id="stat-invested">$0</strong>
+        <span class="account-stat-hint" id="stat-invested-hint">All-time contributions</span>
+      </article>
+      <article class="account-stat-card">
+        <span class="account-stat-label">Spent (30 days)</span>
+        <strong class="account-stat-value" id="stat-spent">$0</strong>
+        <span class="account-stat-hint" id="stat-spent-hint">Recent outflows</span>
+      </article>
+      <article class="account-stat-card">
+        <span class="account-stat-label">Pending</span>
+        <strong class="account-stat-value" id="stat-pending">$0</strong>
+        <span class="account-stat-hint" id="stat-pending-hint">Awaiting approval</span>
+      </article>
+    </section>
+
+    <div class="account-grid account-grid--spending">
+      <section class="account-panel account-panel--spending" aria-labelledby="spending-title">
+        <div class="account-panel-head">
+          <div>
+            <h2 id="spending-title">Spending over time</h2>
+            <p class="account-panel-lead">Team outflows by period — ingredients, logistics, and shared costs.</p>
+          </div>
+          <div class="account-period-tabs" role="tablist" aria-label="Spending time period">
+            <button type="button" class="account-period-tab is-active" role="tab" aria-selected="true" data-period="7d">7 days</button>
+            <button type="button" class="account-period-tab" role="tab" aria-selected="false" data-period="30d">30 days</button>
+            <button type="button" class="account-period-tab" role="tab" aria-selected="false" data-period="90d">90 days</button>
+            <button type="button" class="account-period-tab" role="tab" aria-selected="false" data-period="12mo">12 months</button>
+          </div>
+        </div>
+        <figure class="account-chart-wrap">
+          <svg id="spending-chart" viewBox="0 0 720 260" role="img" aria-label="Team spending chart"></svg>
+          <figcaption id="spending-chart-caption"></figcaption>
+        </figure>
+        <div class="account-spending-breakdown" id="spending-breakdown" aria-label="Spending by category"></div>
+      </section>
+    </div>
+
+    <section class="account-panel account-panel--activity" aria-labelledby="activity-title">
+      <div class="account-panel-head">
+        <div>
+          <h2 id="activity-title">Recent transactions</h2>
+          <p class="account-panel-lead">Latest deposits and withdrawals from the team treasury.</p>
+        </div>
+      </div>
+      <ul class="account-activity-list" id="activity-list"></ul>
+    </section>
+  </main>
+
+  <dialog class="vault-modal" id="vault-contract-modal" aria-labelledby="vault-modal-title">
+    <div class="vault-wallet">
+      <header class="vault-wallet-header">
+        <div class="vault-wallet-brand">
+          <span class="vault-wallet-logo" aria-hidden="true">K</span>
+          <span class="vault-wallet-brand-name">Kaspa Wallet</span>
+        </div>
+        <button type="button" class="vault-wallet-close" id="vault-modal-close" aria-label="Close">×</button>
+      </header>
+
+      <div class="vault-wallet-body">
+        <div class="vault-contract-scroll">
+          <div class="vault-contract-card">
+            <p class="vault-contract-eyebrow">Team vault</p>
+            <h2 class="vault-contract-title" id="vault-modal-title">Team Vault</h2>
+            <p class="vault-contract-team" id="vault-modal-team">Team treasury</p>
+
+            <div class="vault-contract-holdings">
+              <nav class="vault-holdings-tabs" role="tablist" aria-label="Contract holdings">
+                <button type="button" class="vault-holdings-tab is-active" role="tab" aria-selected="true" data-holdings-tab="funds" id="vault-holdings-tab-funds">Funds</button>
+                <button type="button" class="vault-holdings-tab" role="tab" aria-selected="false" data-holdings-tab="medallions" id="vault-holdings-tab-medallions">Medallions</button>
+              </nav>
+
+              <div class="vault-holdings-panels">
+                <div class="vault-holdings-panel is-active" id="vault-holdings-panel-funds" role="tabpanel" aria-labelledby="vault-holdings-tab-funds">
+                  <div class="vault-contract-balance">
+                    <span class="vault-contract-balance-label">Total held in vault</span>
+                    <strong class="vault-contract-balance-value" id="vault-modal-balance">0 KAS</strong>
+                    <span class="vault-contract-balance-usd" id="vault-modal-balance-usd">≈ $0</span>
+                    <p class="vault-holdings-note">Kaspa deposited by members and held in the multisig escrow.</p>
+                  </div>
+                </div>
+
+                <div class="vault-holdings-panel" id="vault-holdings-panel-medallions" role="tabpanel" aria-labelledby="vault-holdings-tab-medallions" hidden>
+                  <div class="vault-contract-medallions">
+                    <span class="vault-contract-balance-label">Medallions held</span>
+                    <strong class="vault-contract-medallions-value" id="vault-modal-medallions">0</strong>
+                    <span class="vault-contract-medallions-hint">Kaspa NFTs in vault</span>
+                    <p class="vault-holdings-note">Starling medallions custodied in this contract until released by vote.</p>
+                  </div>
+                  <ul class="vault-medallions-list" id="vault-modal-medallions-list" aria-label="Medallions deposited in contract"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="vault-contract-terms">
+              <h3>Agreement terms</h3>
+              <ol>
+                <li>Team treasury funds are held in a shared multisig contract on Kaspa.</li>
+                <li>Each authorized member holds one signing key for the contract.</li>
+                <li>
+                  Each member&apos;s voting power is <strong>√(deposit ÷ smallest deposit)</strong> (smallest contributor = 1 vote).
+                </li>
+                <li>
+                  Outbound transfers require approval from at least
+                  <strong>2/3 of total available votes</strong>
+                  (<span id="vault-modal-vote-threshold">—</span>) before co-signers release funds.
+                </li>
+                <li>Funds move only after the required signatures are confirmed on-chain.</li>
+              </ol>
+            </div>
+          </div>
+
+          <section class="vault-ledger-window" aria-labelledby="vault-ledger-title">
+            <header class="vault-ledger-window-head">
+              <h3 id="vault-ledger-title">On-chain activity</h3>
+              <p class="vault-ledger-window-lead">Recent transfers moving funds in and out of this contract.</p>
+            </header>
+            <div class="vault-ledger-scroll">
+              <ul class="vault-ledger-list" id="vault-modal-ledger" aria-live="polite"></ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="vault-deposit-panel">
+          <div class="vault-wallet-picker" id="vault-wallet-picker" hidden>
+            <p class="vault-wallet-picker-label">Choose a wallet</p>
+            <div class="vault-wallet-options">
+              <button type="button" class="vault-wallet-option" data-wallet="metamask">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--meta" aria-hidden="true">🦊</span>
+                MetaMask
+              </button>
+              <button type="button" class="vault-wallet-option" data-wallet="trust">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--trust" aria-hidden="true">🛡</span>
+                Trust Wallet
+              </button>
+              <button type="button" class="vault-wallet-option" data-wallet="walletconnect">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--wc" aria-hidden="true">⬡</span>
+                WalletConnect
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="vault-deposit-btn" id="vault-deposit-btn">
+            Deposit to Team Vault
+          </button>
+          <p class="vault-deposit-hint" id="vault-deposit-hint">Connect an external wallet to add funds.</p>
+          <p class="vault-deposit-status" id="vault-deposit-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="breadcrumb.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="team-vault-modal.js"></script>
+  <script src="team-account.js"></script>
+</body>
+</html>

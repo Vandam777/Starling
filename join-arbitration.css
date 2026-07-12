@@ -1,0 +1,480 @@
+/* Join arbitration teams — extends join-team layout with arbitrator theme */
+
+.join-arbitration-page {
+  --join-purple: #6d28d9;
+  --join-purple-dark: #4c1d95;
+  --join-purple-light: #f3ecff;
+  --join-max: 1200px;
+}
+
+.join-arbitration-page .join-top-bar {
+  background: var(--join-purple-dark);
+}
+
+.join-arbitration-page .join-layout {
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.join-arbitration-page .join-table-wrap {
+  overflow: visible;
+}
+
+.join-arbitration-page .join-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+
+.join-arbitration-page .join-table th,
+.join-arbitration-page .join-table td {
+  padding: 0.55rem 0.45rem;
+  vertical-align: top;
+}
+
+.join-arbitration-page .join-table th {
+  font-size: 0.6875rem;
+  letter-spacing: 0.03em;
+}
+
+.join-arbitration-page .join-table th:nth-child(1) {
+  width: 30%;
+}
+
+.join-arbitration-page .join-table th:nth-child(2) {
+  width: 11%;
+}
+
+.join-arbitration-page .join-table th:nth-child(3) {
+  width: 28%;
+}
+
+.join-arbitration-page .join-table th:nth-child(4),
+.join-arbitration-page .join-table th:nth-child(5) {
+  width: 9%;
+  text-align: center;
+}
+
+.join-arbitration-page .join-table th:last-child {
+  width: 13%;
+  text-align: right;
+}
+
+.join-arbitration-page .join-team-cell {
+  min-width: 0;
+}
+
+.join-arbitration-page .join-team-desc {
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.join-arbitration-page .join-tag {
+  padding: 0.15rem 0.35rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+}
+
+.join-arbitration-page .btn-join-action {
+  min-width: 0;
+  width: 100%;
+  max-width: 6.75rem;
+  padding: 0.4rem 0.45rem;
+  font-size: 0.75rem;
+}
+
+.join-arbitration-published {
+  max-width: var(--join-max);
+  margin: 0 auto 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #166534;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.join-arbitration-published.is-hidden {
+  display: none;
+}
+
+.join-tag--business {
+  color: #1e40af;
+  background: #dbeafe;
+}
+
+.join-tag--software {
+  color: #5b21b6;
+  background: #ede9fe;
+}
+
+.join-tag--labor {
+  color: #9a3412;
+  background: #ffedd5;
+}
+
+.join-tag--consumer {
+  color: #0f766e;
+  background: #ccfbf1;
+}
+
+.join-tag--other {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.join-arbitration-page .join-members {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--join-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.join-arbitration-page .join-action-cell {
+  text-align: right;
+}
+
+.join-arb-cases {
+  font-weight: 700;
+  text-align: center;
+  color: var(--join-text, #1a1a1a);
+  white-space: nowrap;
+}
+
+.join-arb-rating-cell {
+  min-width: 0;
+}
+
+.join-arb-rating {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.join-arb-rating-stars {
+  display: inline-flex;
+  gap: 0.05rem;
+  line-height: 1;
+}
+
+.join-arb-star {
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.join-arb-star--full {
+  color: #eab308;
+}
+
+.join-arb-star--empty {
+  color: #d1d5db;
+}
+
+.join-arb-rating-value {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--join-text, #1a1a1a);
+}
+
+.join-arb-review-count {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--join-muted, #5c6570);
+}
+
+.join-arb-rank-cell {
+  text-align: center;
+}
+
+.join-arb-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: #5b21b6;
+  background: #f3ecff;
+}
+
+.join-arb-rank--lg {
+  min-width: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.9375rem;
+}
+
+.join-arb-history-link {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--join-purple, #6d28d9);
+  text-decoration: none;
+}
+
+.join-arb-history-link:hover {
+  text-decoration: underline;
+}
+
+.join-arb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .join-arbitration-page .join-table-wrap {
+    overflow-x: auto;
+  }
+
+  .join-arbitration-page .join-table {
+    min-width: 0;
+    table-layout: auto;
+  }
+}
+
+.arb-history-meta .join-arb-tags {
+  flex: 1 1 auto;
+}
+
+.join-arbitration-page .join-access--permissioned {
+  color: #6d28d9;
+}
+
+.join-arbitration-page .join-row--interactive {
+  cursor: pointer;
+}
+
+.join-arbitration-page .join-row--interactive:hover {
+  background: #faf8ff;
+}
+
+.join-arbitration-page .join-row--interactive:focus-visible {
+  outline: 2px solid var(--join-purple, #6d28d9);
+  outline-offset: -2px;
+}
+
+.arb-team-dialog {
+  max-width: 520px;
+  width: calc(100% - 2rem);
+  padding: 0;
+  border: 2px solid #e9d5ff;
+  border-radius: 10px;
+  box-shadow: 0 16px 48px rgba(76, 29, 149, 0.22);
+}
+
+.arb-team-dialog::backdrop {
+  background: rgba(30, 27, 46, 0.45);
+}
+
+.arb-team-dialog-inner {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  max-height: min(85vh, 720px);
+  overflow-y: auto;
+}
+
+.arb-team-dialog-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  float: right;
+  margin: 0.65rem 0.75rem 0 0;
+  border: none;
+  background: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.arb-team-dialog-body {
+  clear: both;
+  padding: 0 1.35rem 1.35rem;
+}
+
+.arb-team-dialog-header {
+  margin-bottom: 1rem;
+}
+
+.arb-team-dialog-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.arb-team-dialog-header h2 {
+  margin: 0;
+  font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
+  font-size: 1.25rem;
+  color: var(--join-text, #1a1a1a);
+}
+
+.arb-team-dialog-desc {
+  margin: 0 0 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-team-dialog-section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--join-border, #e2e5e9);
+}
+
+.arb-team-dialog-section h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5b21b6;
+}
+
+.arb-team-dialog-principles,
+.arb-team-dialog-approach {
+  margin: 0 0 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #374151;
+}
+
+.arb-team-dialog-approach {
+  margin-bottom: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+  background: #f3ecff;
+  color: #4c1d95;
+  font-weight: 600;
+}
+
+.arb-team-dialog-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.arb-team-dialog-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.55rem;
+  border: 1px solid var(--join-border, #e2e5e9);
+  border-radius: 6px;
+  background: #fafafa;
+  text-align: center;
+}
+
+.arb-team-dialog-stat strong {
+  font-size: 1rem;
+  color: var(--join-text, #1a1a1a);
+}
+
+.arb-team-dialog-stat-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-team-dialog-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.arb-team-dialog-review-count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-team-dialog-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.arb-team-dialog-comment {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #ede9fe;
+  border-radius: 6px;
+  background: #fcfbff;
+}
+
+.arb-team-dialog-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.arb-team-dialog-comment-client {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--join-text, #1a1a1a);
+}
+
+.arb-team-dialog-comment-date {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--join-muted, #5c6570);
+}
+
+.arb-team-dialog-comment-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #374151;
+}
+
+.arb-team-dialog-empty {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--join-muted, #5c6570);
+  font-style: italic;
+}
+
+.arb-team-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--join-border, #e2e5e9);
+}
+
+.arb-team-dialog-history-link {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--join-purple, #6d28d9);
+  text-decoration: none;
+}
+
+.arb-team-dialog-history-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .arb-team-dialog-stats {
+    grid-template-columns: 1fr;
+  }
+}

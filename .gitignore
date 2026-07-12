@@ -1,0 +1,9 @@
+﻿.cursor/
+agent-tools/
+agent-transcripts/
+terminals/
+mcps/
+canvases/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,127 @@
+.arb-profile-page {
+  --arb-ink: #1e1b2e;
+  --arb-ink-muted: #5c5670;
+  --arb-border: #e9d5ff;
+  --arb-max: 640px;
+}
+
+.arb-profile-header {
+  padding: 2rem clamp(1.25rem, 4vw, 2rem) 1.75rem;
+  background: linear-gradient(145deg, #4c1d95 0%, #6d28d9 45%, #7c3aed 100%);
+  border-bottom: 3px solid #a78bfa;
+  color: #fff;
+}
+
+.arb-profile-header-inner {
+  max-width: var(--arb-max);
+  margin: 0 auto;
+}
+
+.arb-profile-back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ddd6fe;
+  text-decoration: none;
+}
+
+.arb-profile-back:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.arb-profile-header h1 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  line-height: 1.2;
+}
+
+.arb-profile-lede {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #ede9fe;
+}
+
+.arb-profile-main {
+  max-width: var(--arb-max);
+  margin: 0 auto;
+  padding: 2rem clamp(1.25rem, 4vw, 2rem) 3rem;
+}
+
+.arb-profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.arb-profile-section h2 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #5b21b6;
+}
+
+.arb-profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.arb-profile-field span {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--arb-ink);
+}
+
+.arb-profile-textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.arb-profile-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.arb-profile-fieldset legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--arb-ink);
+}
+
+.arb-profile-field-hint {
+  font-weight: 600;
+  color: var(--arb-ink-muted);
+}
+
+.arb-profile-field--checkbox {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--arb-ink-muted);
+}
+
+.arb-profile-field--checkbox input {
+  margin-top: 0.2rem;
+}
+
+.arb-profile-actions {
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--arb-border);
+}
+
+.arb-profile-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #15803d;
+}

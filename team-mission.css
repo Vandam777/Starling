@@ -1,0 +1,150 @@
+/* Team mission — onboarding step */
+
+.team-mission-page {
+  --mission-bg: #0b0e11;
+  --mission-input-bg: #161b22;
+  --mission-border: #30363d;
+  --mission-text: #ffffff;
+  --mission-text-muted: rgba(255, 255, 255, 0.85);
+  --mission-purple: #7c3aed;
+  --mission-purple-bright: #a855f7;
+  --mission-max: 520px;
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  color: var(--mission-text);
+  background: var(--mission-bg);
+}
+
+.team-mission-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: clamp(3rem, 12vh, 6rem) 1.5rem 2rem;
+}
+
+.team-mission-header {
+  text-align: center;
+  max-width: 36rem;
+  margin-bottom: clamp(2.5rem, 6vh, 4rem);
+}
+
+.team-mission-header h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.team-mission-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--mission-text-muted);
+}
+
+.team-mission-form {
+  width: 100%;
+  max-width: var(--mission-max);
+}
+
+.team-mission-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.team-mission-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.team-mission-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 10rem;
+  padding: 0.875rem 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--mission-text);
+  resize: vertical;
+  background: var(--mission-input-bg);
+  border: 1px solid var(--mission-border);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.team-mission-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.team-mission-textarea:hover {
+  border-color: #484f58;
+}
+
+.team-mission-textarea:focus {
+  border-color: var(--mission-purple-bright);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+}
+
+.team-mission-counter {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: right;
+}
+
+.team-mission-counter.is-at-limit {
+  color: #f0abfc;
+}
+
+.team-mission-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2.5rem;
+}
+
+.team-mission-back {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: none;
+}
+
+.team-mission-back:hover {
+  color: var(--mission-text);
+}
+
+.team-mission-continue {
+  padding: 0.75rem 2rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: var(--mission-purple);
+  border: none;
+  border-radius: 6px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.team-mission-continue:hover:not(:disabled) {
+  background: #6d28d9;
+}
+
+.team-mission-continue:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.team-mission-continue:focus-visible {
+  outline: 2px solid var(--mission-purple-bright);
+  outline-offset: 2px;
+}

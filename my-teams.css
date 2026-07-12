@@ -1,0 +1,391 @@
+/* My Teams dashboard — Yahoo Fantasy “My Teams and Leagues” style */
+
+.my-teams-page {
+  --mt-purple: #6001d2;
+  --mt-purple-dark: #4f01ad;
+  --mt-purple-grad: linear-gradient(90deg, #6001d2 0%, #c026d3 100%);
+  --mt-border: #d8dce3;
+  --mt-bg: #f5f6f8;
+  --mt-text: #1a1a1a;
+  --mt-muted: #5c6570;
+  --mt-link: #0066cc;
+  --mt-max: 920px;
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--mt-text);
+  background: var(--mt-bg);
+}
+
+.my-teams-page .my-teams-top-bar {
+  background: var(--mt-purple-dark);
+  border-bottom: none;
+}
+
+.my-teams-page .top-bar-tab {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.my-teams-page .top-bar-tab:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.my-teams-page .top-bar-tab.is-active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  box-shadow: none;
+}
+
+.my-teams-page .top-bar-link {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.my-teams-page .top-bar-link:hover {
+  color: #fff;
+}
+
+.my-teams-page .top-bar-link--sign-in,
+.my-teams-page .top-bar-user-trigger {
+  color: #fff;
+}
+
+.my-teams-main {
+  max-width: var(--mt-max);
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+
+.my-teams-header {
+  margin-bottom: 1.25rem;
+}
+
+.my-teams-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.my-teams-heading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--mt-text);
+}
+
+.my-teams-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--mt-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mt-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.my-teams-settings:hover {
+  border-color: #b8bec8;
+  color: var(--mt-text);
+}
+
+/* Team list panel */
+.my-teams-panel {
+  background: #fff;
+  border: 1px solid var(--mt-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.my-teams-panel-label {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mt-muted);
+  background: #eef0f3;
+  border-bottom: 1px solid var(--mt-border);
+}
+
+.my-teams-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem minmax(11rem, 1fr);
+  column-gap: 1.25rem;
+}
+
+.my-teams-list-columns {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mt-muted);
+  background: #f8f9fb;
+  border-bottom: 1px solid var(--mt-border);
+}
+
+.my-teams-col-rank {
+  justify-self: center;
+  text-align: center;
+}
+
+.my-teams-col-notifications {
+  text-align: right;
+}
+
+.my-teams-list {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-teams-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: start;
+  column-gap: 1.25rem;
+  padding: 1rem 1rem 1.1rem;
+  border-bottom: 1px solid var(--mt-border);
+}
+
+.my-teams-row:last-child {
+  border-bottom: none;
+}
+
+.my-teams-row-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.my-teams-row-rank {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.15rem;
+  padding-top: 0.35rem;
+  text-align: center;
+  width: 100%;
+  max-width: 8.5rem;
+}
+
+.my-teams-rank-label {
+  display: none;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mt-muted);
+}
+
+.my-teams-rank-value {
+  display: block;
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--mt-text);
+  line-height: 1.3;
+}
+
+.my-teams-avatar {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.my-teams-row-info {
+  min-width: 0;
+}
+
+.my-teams-row-name {
+  display: inline-block;
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mt-link);
+  text-decoration: none;
+}
+
+.my-teams-row-name:hover {
+  text-decoration: underline;
+}
+
+.my-teams-row-meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--mt-muted);
+  line-height: 1.4;
+}
+
+.my-teams-row-right {
+  text-align: right;
+  min-width: 0;
+}
+
+.my-teams-notifications {
+  margin: 0 0 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mt-muted);
+  line-height: 1.35;
+}
+
+.my-teams-notifications.is-pending {
+  font-weight: 700;
+  color: var(--mt-purple);
+}
+
+.my-teams-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.my-teams-empty p {
+  margin: 0 0 0.5rem;
+  color: var(--mt-muted);
+}
+
+.my-teams-empty-actions {
+  font-size: 0.9375rem;
+}
+
+.my-teams-empty-actions a {
+  color: var(--mt-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.my-teams-empty-actions a:hover {
+  text-decoration: underline;
+}
+
+.my-teams-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.my-teams-action-btn {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0.35rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: var(--mt-purple);
+  border: 1px solid var(--mt-purple);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.my-teams-action-btn:hover {
+  background: var(--mt-purple-dark);
+  border-color: var(--mt-purple-dark);
+  transform: translateY(-1px);
+}
+
+.my-teams-action-btn--secondary {
+  color: var(--mt-purple);
+  background: #fff;
+  border-color: var(--mt-border);
+}
+
+.my-teams-action-btn--secondary:hover {
+  color: var(--mt-purple-dark);
+  background: #faf5ff;
+  border-color: #c4b5fd;
+}
+
+.my-teams-footer {
+  max-width: var(--mt-max);
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--mt-muted);
+}
+
+.my-teams-footer a {
+  color: var(--mt-link);
+  text-decoration: none;
+}
+
+.my-teams-footer a:hover {
+  text-decoration: underline;
+}
+
+.my-teams-footer-copy {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+@media (max-width: 640px) {
+  .my-teams-grid {
+    display: block;
+  }
+
+  .my-teams-list-columns {
+    display: none;
+  }
+
+  .my-teams-list {
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .my-teams-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-column: auto;
+    gap: 0.65rem;
+  }
+
+  .my-teams-rank-label {
+    display: block;
+  }
+
+  .my-teams-row-rank {
+    align-items: flex-start;
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .my-teams-row-right {
+    width: 100%;
+    text-align: left;
+  }
+}

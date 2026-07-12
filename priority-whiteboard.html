@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda whiteboard — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Pacifico&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="priority-whiteboard.css" />
+  <link rel="stylesheet" href="team-account.css" />
+  <link rel="stylesheet" href="hire-notes.css" />
+</head>
+<body class="wb-page">
+  <header class="wb-toolbar" role="toolbar" aria-label="Whiteboard tools">
+    <div class="wb-toolbar-start">
+      <a href="team-priorities.html" class="wb-back" id="wb-back">← Agenda Items</a>
+      <div class="wb-title-wrap">
+        <span class="wb-thumb" id="wb-thumb" aria-hidden="true">📋</span>
+        <div>
+          <h1 class="wb-title" id="wb-title">Agenda whiteboard</h1>
+          <p class="wb-subtitle" id="wb-subtitle">Team workspace</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wb-tools" role="group" aria-label="Drawing tools">
+      <button type="button" class="wb-tool" data-tool="text" aria-pressed="false" title="Text (T)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+        <span class="wb-tool-label">Text</span>
+      </button>
+      <button type="button" class="wb-tool is-active" data-tool="pan" aria-pressed="true" title="Pan (Space + drag)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0M10 10V3a2 2 0 0 0-4 0v13l8.5 8.5a2.12 2.12 0 0 0 3 0l4.5-4.5a2.12 2.12 0 0 0 0-3L10 10Z"/></svg>
+        <span class="wb-tool-label">Pan</span>
+      </button>
+    </div>
+
+    <div class="wb-toolbar-end">
+      <label class="wb-font-wrap" for="wb-font">
+        <span class="wb-font-label">Font</span>
+        <select id="wb-font" class="wb-font-select" aria-label="Text font">
+          <option value='"Source Sans 3", system-ui, sans-serif'>Source Sans 3</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="Arial, Helvetica, sans-serif">Arial</option>
+          <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+          <option value='"Courier New", Courier, monospace'>Courier New</option>
+          <option value="Verdana, Geneva, sans-serif">Verdana</option>
+        </select>
+      </label>
+      <div class="wb-colors" role="group" aria-label="Colors">
+        <button type="button" class="wb-color is-active" data-color="#111827" style="--swatch:#111827" aria-label="Black"></button>
+        <button type="button" class="wb-color" data-color="#7c3aed" style="--swatch:#7c3aed" aria-label="Purple"></button>
+        <button type="button" class="wb-color" data-color="#2563eb" style="--swatch:#2563eb" aria-label="Blue"></button>
+        <button type="button" class="wb-color" data-color="#059669" style="--swatch:#059669" aria-label="Green"></button>
+        <button type="button" class="wb-color" data-color="#dc2626" style="--swatch:#dc2626" aria-label="Red"></button>
+      </div>
+      <div class="wb-zoom" aria-label="Zoom">
+        <button type="button" class="wb-zoom-btn" id="wb-zoom-out" aria-label="Zoom out">−</button>
+        <span class="wb-zoom-label" id="wb-zoom-label">100%</span>
+        <button type="button" class="wb-zoom-btn" id="wb-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="wb-zoom-reset" id="wb-zoom-reset">Fit</button>
+      </div>
+      <div class="wb-history-actions" aria-label="History">
+        <button type="button" class="wb-action wb-action-icon" id="wb-undo" title="Undo (Ctrl+Z)" aria-label="Undo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 7H4v5"/>
+            <path d="M4 12a8 8 0 1 0 2 2"/>
+          </svg>
+        </button>
+        <button type="button" class="wb-action wb-action-icon" id="wb-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 7h5v5"/>
+            <path d="M20 12a8 8 0 1 1-2-2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wb-viewport" id="wb-viewport">
+    <aside class="wb-float-sidebar" aria-label="Whiteboard sidebar">
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-contract-btn"
+          data-shape="contract"
+          aria-pressed="false"
+          aria-expanded="false"
+          aria-controls="wb-contract-popover"
+          title="Contract types"
+        >
+          <span class="wb-contract-btn-icon" id="wb-contract-btn-icon" aria-hidden="true"></span>
+          <span class="wb-float-icon-label">Contract</span>
+        </button>
+        <div class="wb-contract-popover" id="wb-contract-popover" hidden role="menu" aria-label="Contract types">
+          <ul class="wb-contract-types wb-contract-types--vault" id="wb-contract-vault-list"></ul>
+          <div class="wb-contract-popover-divider" role="separator" aria-hidden="true"></div>
+          <p class="wb-contract-popover-title">Smart contract types</p>
+          <ul class="wb-contract-types" id="wb-contract-types"></ul>
+        </div>
+      </div>
+      <button type="button" class="wb-float-icon" data-shape="circle" aria-pressed="false" title="Circle">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/>
+        </svg>
+        <span class="wb-float-icon-label">Circle</span>
+      </button>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-connector-btn"
+          data-shape="connector"
+          aria-pressed="false"
+          aria-expanded="false"
+          aria-controls="wb-connector-popover"
+          title="Connect objects"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.5"/>
+            <path d="M8.5 12h6.5"/>
+            <path d="M15 12h3.5" stroke="currentColor"/>
+            <path d="M18.5 8.5 L22.5 12 L18.5 15.5 Z" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="wb-float-icon-label">Connect</span>
+        </button>
+        <div class="wb-connector-popover" id="wb-connector-popover" hidden role="menu" aria-label="Connector style">
+          <p class="wb-connector-popover-title">Connect objects</p>
+          <p class="wb-connector-flow-legend" aria-hidden="true">
+            <span class="wb-connector-flow-start" title="Start">○</span>
+            <span class="wb-connector-flow-line">——</span>
+            <span class="wb-connector-flow-end" title="Flow direction">▶</span>
+          </p>
+          <p class="wb-connector-flow-note">Circle marks the start; arrow shows flow to the end point.</p>
+          <div class="wb-connector-path-styles" role="group" aria-label="Line shape">
+            <button type="button" class="wb-connector-path-btn is-selected" data-connector-path="straight" aria-pressed="true">
+              Straight
+            </button>
+            <button type="button" class="wb-connector-path-btn" data-connector-path="pencil" aria-pressed="false">
+              Pencil
+            </button>
+          </div>
+          <label class="wb-connector-width-wrap" for="wb-connector-width">
+            <span class="wb-connector-width-label">Thickness</span>
+            <span class="wb-connector-width-value" id="wb-connector-width-value">2px</span>
+          </label>
+          <input
+            type="range"
+            class="wb-connector-width-input"
+            id="wb-connector-width"
+            min="1"
+            max="8"
+            step="1"
+            value="2"
+            aria-label="Connector line thickness"
+          />
+          <p class="wb-connector-popover-hint" id="wb-connector-popover-hint">Straight: click start, drag to end; click a line&apos;s arrow end to continue in a new direction. Pencil: click start, draw freehand to end.</p>
+        </div>
+      </div>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-consensus-btn"
+          data-shape="consensus"
+          aria-pressed="false"
+          aria-expanded="false"
+          aria-controls="wb-consensus-popover"
+          title="Consensus voting"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="m8 12 3 3 5-5"/>
+          </svg>
+          <span class="wb-float-icon-label">Vote</span>
+        </button>
+        <div class="wb-consensus-popover" id="wb-consensus-popover" hidden role="dialog" aria-label="Create vote">
+          <div class="wb-consensus-step" id="wb-consensus-step-aim">
+            <p class="wb-consensus-popover-title">Vote</p>
+            <form class="wb-consensus-aim-form" id="wb-consensus-aim-form">
+              <label class="wb-consensus-field-label" for="wb-consensus-aim">What will this vote be about?</label>
+              <input
+                type="text"
+                class="wb-consensus-field-input"
+                id="wb-consensus-aim"
+                placeholder="e.g. Approve the spring menu, elect a treasurer"
+                maxlength="120"
+                required
+              />
+              <label class="wb-consensus-field-label" for="wb-consensus-duration">How long should voting stay open?</label>
+              <select class="wb-consensus-field-input wb-consensus-duration-select" id="wb-consensus-duration" required>
+                <option value="900000">15 minutes</option>
+                <option value="1800000">30 minutes</option>
+                <option value="3600000">1 hour</option>
+                <option value="10800000">3 hours</option>
+                <option value="21600000">6 hours</option>
+                <option value="43200000">12 hours</option>
+                <option value="86400000" selected>1 day</option>
+                <option value="172800000">2 days</option>
+                <option value="259200000">3 days</option>
+                <option value="604800000">7 days</option>
+              </select>
+              <p class="wb-consensus-field-hint">When time expires, the leading result is approved and no one else can vote.</p>
+              <button type="submit" class="wb-consensus-continue-btn" id="wb-consensus-continue-btn">Continue</button>
+            </form>
+          </div>
+          <div class="wb-consensus-step" id="wb-consensus-step-subject" hidden>
+            <div class="wb-consensus-step-system-head">
+              <button type="button" class="wb-consensus-back-btn" id="wb-consensus-subject-back-btn">← Back</button>
+              <p class="wb-consensus-popover-title">Vote</p>
+            </div>
+            <p class="wb-consensus-aim-preview" id="wb-consensus-subject-aim-preview" hidden></p>
+            <p class="wb-consensus-field-label">What are you voting for?</p>
+            <div class="wb-consensus-subject-options" id="wb-consensus-subject-options" role="radiogroup" aria-label="Vote subject">
+              <button type="button" class="wb-consensus-subject-btn" data-subject="people" role="radio" aria-checked="false">
+                <span class="wb-consensus-subject-label">People</span>
+                <span class="wb-consensus-subject-hint">Members sign up as candidates</span>
+              </button>
+              <button type="button" class="wb-consensus-subject-btn" data-subject="other" role="radio" aria-checked="false">
+                <span class="wb-consensus-subject-label">Other</span>
+                <span class="wb-consensus-subject-hint">Custom options with pictures</span>
+              </button>
+            </div>
+            <button type="button" class="wb-consensus-continue-btn" id="wb-consensus-subject-continue" disabled>Continue</button>
+          </div>
+          <div class="wb-consensus-step" id="wb-consensus-step-options" hidden>
+            <div class="wb-consensus-step-system-head">
+              <button type="button" class="wb-consensus-back-btn" id="wb-consensus-options-back-btn">← Back</button>
+              <p class="wb-consensus-popover-title">Vote options</p>
+            </div>
+            <p class="wb-consensus-aim-preview" id="wb-consensus-options-aim-preview" hidden></p>
+            <form class="wb-consensus-options-form" id="wb-consensus-options-form">
+              <p class="wb-consensus-field-label wb-poll-options-heading">Options to vote on</p>
+              <ul class="wb-poll-options-editor" id="wb-consensus-options-editor" aria-label="Vote options"></ul>
+              <button type="button" class="wb-poll-add-option" id="wb-consensus-add-option">+ Add option</button>
+              <button type="submit" class="wb-consensus-continue-btn">Continue</button>
+            </form>
+          </div>
+          <div class="wb-consensus-step" id="wb-consensus-step-system" hidden>
+            <div class="wb-consensus-step-system-head">
+              <button type="button" class="wb-consensus-back-btn" id="wb-consensus-back-btn">← Back</button>
+              <p class="wb-consensus-popover-title">Choose consensus system</p>
+            </div>
+            <p class="wb-consensus-aim-preview" id="wb-consensus-aim-preview" hidden></p>
+            <ul class="wb-consensus-systems" id="wb-consensus-systems" role="menu" aria-label="Consensus systems"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-video-btn"
+          data-shape="video-call"
+          aria-pressed="false"
+          aria-expanded="false"
+          aria-controls="wb-meeting-popover"
+          title="Schedule video meeting"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="13" height="10" rx="2"/>
+            <path d="m15 10 7-4v8l-7-4z"/>
+          </svg>
+          <span class="wb-float-icon-label">Video</span>
+        </button>
+        <div class="wb-meeting-popover" id="wb-meeting-popover" hidden role="dialog" aria-label="Schedule video meeting">
+          <p class="wb-meeting-popover-title">Video meeting</p>
+          <form class="wb-meeting-form" id="wb-meeting-form">
+            <label class="wb-meeting-field-label" for="wb-meeting-title">Title</label>
+            <input
+              type="text"
+              class="wb-meeting-field-input"
+              id="wb-meeting-title"
+              placeholder="Team sync"
+              maxlength="120"
+            />
+            <label class="wb-meeting-field-label" for="wb-meeting-start">Start</label>
+            <input
+              type="datetime-local"
+              class="wb-meeting-field-input"
+              id="wb-meeting-start"
+              required
+            />
+            <label class="wb-meeting-field-label" for="wb-meeting-end">End</label>
+            <input
+              type="datetime-local"
+              class="wb-meeting-field-input"
+              id="wb-meeting-end"
+            />
+            <label class="wb-meeting-field-label" for="wb-meeting-link">Meeting link</label>
+            <input
+              type="url"
+              class="wb-meeting-field-input"
+              id="wb-meeting-link"
+              placeholder="https://meet.google.com/..."
+              required
+            />
+            <button type="submit" class="wb-meeting-place-btn" id="wb-meeting-place-btn">Place on board</button>
+          </form>
+        </div>
+      </div>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-poll-btn"
+          data-shape="poll"
+          aria-pressed="false"
+          aria-expanded="false"
+          aria-controls="wb-poll-popover"
+          title="Ranker poll"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19V5M10 19V11M16 19V8M22 19V3"/>
+          </svg>
+          <span class="wb-float-icon-label">Poll</span>
+        </button>
+        <div class="wb-poll-popover" id="wb-poll-popover" hidden role="dialog" aria-label="Create ranker poll">
+          <p class="wb-poll-popover-title">Ranker poll</p>
+          <form class="wb-poll-form" id="wb-poll-form">
+            <label class="wb-poll-field-label" for="wb-poll-title">Question</label>
+            <input
+              type="text"
+              class="wb-poll-field-input"
+              id="wb-poll-title"
+              placeholder="What should we decide?"
+              required
+            />
+            <div class="wb-poll-selection-mode">
+              <label class="wb-poll-switch-label" for="wb-poll-select-all-qualifying">
+                <span class="wb-poll-switch-text">Select all who reach vote threshold</span>
+                <span class="wb-poll-switch">
+                  <input
+                    type="checkbox"
+                    class="wb-poll-switch-input"
+                    id="wb-poll-select-all-qualifying"
+                    role="switch"
+                    aria-label="Select all who reach vote threshold"
+                  />
+                  <span class="wb-poll-switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+            <div class="wb-poll-selection-count-wrap" id="wb-poll-selection-count-wrap">
+              <label class="wb-poll-field-label" for="wb-poll-selection-count">How many options will be selected?</label>
+              <input
+                type="number"
+                class="wb-poll-field-input"
+                id="wb-poll-selection-count"
+                min="1"
+                step="1"
+                value="1"
+                required
+              />
+            </div>
+            <p class="wb-poll-field-label wb-poll-options-heading">Options</p>
+            <ul class="wb-poll-options-editor" id="wb-poll-options-editor" aria-label="Poll options"></ul>
+            <button type="button" class="wb-poll-add-option" id="wb-poll-add-option">+ Add option</button>
+            <button type="submit" class="wb-poll-place-btn" id="wb-poll-place-btn">Place on board</button>
+          </form>
+        </div>
+      </div>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-heatmap-btn"
+          data-shape="heat-map"
+          aria-pressed="false"
+          title="Heat map"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <rect x="6" y="6" width="3" height="3" fill="currentColor" stroke="none"/>
+            <rect x="10.5" y="6" width="3" height="3" fill="currentColor" stroke="none" opacity="0.5"/>
+            <rect x="15" y="6" width="3" height="3" fill="currentColor" stroke="none" opacity="0.25"/>
+            <rect x="6" y="10.5" width="3" height="3" fill="currentColor" stroke="none" opacity="0.75"/>
+            <rect x="10.5" y="10.5" width="3" height="3" fill="currentColor" stroke="none"/>
+            <rect x="15" y="10.5" width="3" height="3" fill="currentColor" stroke="none" opacity="0.5"/>
+            <rect x="6" y="15" width="3" height="3" fill="currentColor" stroke="none" opacity="0.35"/>
+            <rect x="10.5" y="15" width="3" height="3" fill="currentColor" stroke="none" opacity="0.65"/>
+            <rect x="15" y="15" width="3" height="3" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="wb-float-icon-label">Heat map</span>
+        </button>
+      </div>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-photo-btn"
+          data-shape="photo"
+          aria-pressed="false"
+          title="Add photo"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>
+            <path d="m21 15-5-5L5 21"/>
+          </svg>
+          <span class="wb-float-icon-label">Photo</span>
+        </button>
+        <input
+          type="file"
+          class="wb-photo-file-input"
+          id="wb-photo-file-input"
+          accept="image/*"
+          hidden
+          aria-hidden="true"
+        />
+      </div>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-hire-btn"
+          data-shape="hire"
+          aria-pressed="false"
+          aria-expanded="false"
+          aria-controls="wb-hire-popover"
+          title="Create hiring tile"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="13" rx="2"/>
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            <path d="M12 12v3"/>
+            <circle cx="12" cy="11" r="1.25" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="wb-float-icon-label">Hire</span>
+        </button>
+        <div class="wb-hire-popover" id="wb-hire-popover" hidden role="dialog" aria-label="Create hiring tile">
+          <p class="wb-hire-popover-title">Hiring tile</p>
+
+          <div class="wb-hire-step" id="wb-hire-step-type" data-hire-step="type">
+            <p class="wb-hire-field-label">Are you looking for a service or a good?</p>
+            <div class="wb-hire-type-options" id="wb-hire-type-options" role="radiogroup" aria-label="Hire type">
+              <button type="button" class="wb-hire-type-btn" data-hire-type="service" role="radio" aria-checked="false">
+                <span class="wb-hire-type-label">Service</span>
+                <span class="wb-hire-type-hint">Hire a professional to perform work</span>
+              </button>
+              <button type="button" class="wb-hire-type-btn" data-hire-type="good" role="radio" aria-checked="false">
+                <span class="wb-hire-type-label">Good</span>
+                <span class="wb-hire-type-hint">Source a product, material, or equipment</span>
+              </button>
+            </div>
+            <button type="button" class="wb-hire-continue-btn" id="wb-hire-type-continue" disabled>Continue</button>
+          </div>
+
+          <form class="wb-hire-form" id="wb-hire-form-service" data-hire-step="service" hidden>
+            <button type="button" class="wb-hire-back-btn" id="wb-hire-service-back">← Back</button>
+            <label class="wb-hire-field-label" for="wb-hire-role">What type of professional are you searching for?</label>
+            <input
+              type="text"
+              class="wb-hire-field-input"
+              id="wb-hire-role"
+              placeholder="e.g. UX designer, mediator, developer"
+              maxlength="120"
+              required
+            />
+            <div class="wb-hire-selection-mode">
+              <label class="wb-hire-switch-label" for="wb-hire-select-all-qualifying">
+                <span class="wb-hire-switch-text">Select all who reach vote threshold</span>
+                <span class="wb-hire-switch">
+                  <input
+                    type="checkbox"
+                    class="wb-hire-switch-input"
+                    id="wb-hire-select-all-qualifying"
+                    role="switch"
+                    aria-label="Select all who reach vote threshold"
+                  />
+                  <span class="wb-hire-switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+            <div class="wb-hire-selection-count-wrap" id="wb-hire-selection-count-wrap">
+              <label class="wb-hire-field-label" for="wb-hire-selection-count">How many applicants will be selected?</label>
+              <input
+                type="number"
+                class="wb-hire-field-input"
+                id="wb-hire-selection-count"
+                min="1"
+                step="1"
+                value="1"
+                required
+              />
+            </div>
+            <button type="submit" class="wb-hire-create-btn" id="wb-hire-create-btn">Create</button>
+          </form>
+
+          <form class="wb-hire-form" id="wb-hire-form-good" data-hire-step="good" hidden>
+            <button type="button" class="wb-hire-back-btn" id="wb-hire-good-back">← Back</button>
+            <label class="wb-hire-field-label" for="wb-hire-good-query">What good are you searching for?</label>
+            <input
+              type="text"
+              class="wb-hire-field-input"
+              id="wb-hire-good-query"
+              placeholder="e.g. Hagie STS16 sprayer, bulk flour, EV charger"
+              maxlength="120"
+              required
+            />
+            <div class="wb-hire-selection-mode">
+              <label class="wb-hire-switch-label" for="wb-hire-good-select-all-qualifying">
+                <span class="wb-hire-switch-text">Select all who reach vote threshold</span>
+                <span class="wb-hire-switch">
+                  <input
+                    type="checkbox"
+                    class="wb-hire-switch-input"
+                    id="wb-hire-good-select-all-qualifying"
+                    role="switch"
+                    aria-label="Select all who reach vote threshold"
+                  />
+                  <span class="wb-hire-switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+            <div class="wb-hire-selection-count-wrap" id="wb-hire-good-selection-count-wrap">
+              <label class="wb-hire-field-label" for="wb-hire-good-selection-count">How many sources do you want to arrange?</label>
+              <input
+                type="number"
+                class="wb-hire-field-input"
+                id="wb-hire-good-selection-count"
+                min="1"
+                step="1"
+                value="1"
+                required
+              />
+            </div>
+            <button type="submit" class="wb-hire-create-btn" id="wb-hire-good-create-btn">Create</button>
+          </form>
+        </div>
+      </div>
+      <div class="wb-float-sidebar-item">
+        <button
+          type="button"
+          class="wb-float-icon"
+          id="wb-staff-btn"
+          aria-pressed="false"
+          aria-expanded="false"
+          aria-controls="wb-staff-roster-popover"
+          title="View team partners"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span class="wb-float-icon-label">Partners</span>
+        </button>
+        <div class="wb-staff-roster-popover" id="wb-staff-roster-popover" hidden role="dialog" aria-label="Team partners">
+          <p class="wb-staff-roster-popover-title">Team partners</p>
+          <p class="wb-staff-roster-popover-lead">Organizations and professionals selected to receive payment, with goods or services noted from each board.</p>
+          <ol class="wb-staff-roster-list" id="wb-staff-roster-list" aria-label="Selected partners"></ol>
+          <p class="wb-staff-roster-empty" id="wb-staff-roster-empty" hidden>No payment partners selected yet — vote on hiring or sourcing boards to select organizations and products.</p>
+        </div>
+      </div>
+    </aside>
+    <canvas id="wb-canvas" aria-label="Infinite whiteboard canvas"></canvas>
+    <svg class="wb-strokes-layer" id="wb-strokes-layer" aria-hidden="true">
+      <g id="wb-strokes-root"></g>
+    </svg>
+    <svg class="wb-connectors-layer" id="wb-connectors-layer" aria-hidden="true">
+      <defs>
+        <marker
+          id="wb-connector-circle"
+          viewBox="0 0 10 10"
+          refX="5"
+          refY="5"
+          markerWidth="10"
+          markerHeight="10"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <circle cx="5" cy="5" r="3.25" fill="none" stroke="context-stroke" stroke-width="1.75"/>
+        </marker>
+        <marker
+          id="wb-connector-arrowhead"
+          viewBox="0 0 14 14"
+          refX="13"
+          refY="7"
+          markerWidth="14"
+          markerHeight="14"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M 0 1.5 L 12 7 L 0 12.5 Z" fill="context-stroke"/>
+        </marker>
+      </defs>
+      <g id="wb-connectors-root"></g>
+    </svg>
+    <div class="wb-text-layer" id="wb-text-layer" aria-hidden="true"></div>
+    <div class="wb-agreements-layer" id="wb-agreements-layer" aria-hidden="true"></div>
+    <div class="wb-contracts-layer" id="wb-contracts-layer" aria-hidden="true"></div>
+    <div class="wb-consensus-layer" id="wb-consensus-layer" aria-hidden="true"></div>
+    <div class="wb-polls-layer" id="wb-polls-layer" aria-hidden="true"></div>
+    <div class="wb-heatmaps-layer" id="wb-heatmaps-layer" aria-hidden="true"></div>
+    <div class="wb-images-layer" id="wb-images-layer" aria-hidden="true"></div>
+    <div class="wb-hires-layer" id="wb-hires-layer" aria-hidden="true"></div>
+    <div class="wb-staff-layer" id="wb-staff-layer" aria-hidden="true"></div>
+    <div class="wb-meetings-layer" id="wb-meetings-layer" aria-hidden="true"></div>
+    <div class="wb-folders-layer" id="wb-folders-layer" aria-hidden="true"></div>
+    <p class="wb-hint" id="wb-hint">Scroll to zoom · Space + drag to pan · Connect: drag between object edges</p>
+  </div>
+
+  <div
+    class="wb-context-menu"
+    id="wb-context-menu"
+    hidden
+    role="menu"
+    aria-label="Board actions"
+  >
+    <button
+      type="button"
+      class="wb-context-menu-item wb-context-menu-item--action"
+      id="wb-context-new-folder"
+      role="menuitem"
+      hidden
+    >
+      New folder
+    </button>
+    <button
+      type="button"
+      class="wb-context-menu-item wb-context-menu-item--action"
+      id="wb-context-rename-folder"
+      role="menuitem"
+      hidden
+    >
+      Rename
+    </button>
+    <button type="button" class="wb-context-menu-item" id="wb-context-delete" role="menuitem" hidden>
+      Delete
+    </button>
+  </div>
+
+  <dialog class="wb-contract-doc-dialog" id="wb-contract-doc-dialog" aria-labelledby="wb-contract-doc-title">
+    <form class="wb-contract-doc-form" id="wb-contract-doc-form">
+      <header class="wb-contract-doc-header">
+        <div class="wb-contract-doc-heading">
+          <p class="wb-contract-doc-eyebrow">Smart contract agreement</p>
+          <h2 class="wb-contract-doc-title" id="wb-contract-doc-title">Contract</h2>
+          <p class="wb-contract-doc-summary" id="wb-contract-doc-summary"></p>
+        </div>
+        <button type="button" class="wb-contract-doc-close" id="wb-contract-doc-close" aria-label="Close">×</button>
+      </header>
+
+      <div class="wb-contract-doc-body">
+        <section class="wb-contract-doc-parties" aria-label="Agreement parties">
+          <article class="wb-contract-doc-party">
+            <p class="wb-contract-doc-party-label">Party A — Organizing team</p>
+            <p class="wb-contract-doc-party-name" id="wb-contract-doc-team">Team</p>
+            <p class="wb-contract-doc-party-note">This team prepared and offers this agreement.</p>
+            <div class="wb-contract-doc-party-a-payment">
+              <p class="wb-contract-doc-party-a-payment-label">Payment source</p>
+              <a
+                class="wb-contract-doc-party-a-wallet-link"
+                id="wb-contract-doc-party-a-wallet-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Team treasury multisig wallet"
+              ></a>
+              <p class="wb-contract-doc-party-a-wallet-note">Team treasury multisig wallet used to fund this agreement.</p>
+            </div>
+          </article>
+          <article class="wb-contract-doc-party wb-contract-doc-party--b">
+            <p class="wb-contract-doc-party-label">Party B — Counterparty</p>
+            <div class="wb-contract-doc-party-b-head" id="wb-contract-doc-party-b-profile">
+              <a
+                class="wb-contract-doc-party-b-avatar"
+                id="wb-contract-doc-party-b-avatar"
+                href="#"
+                aria-label="View professional profile"
+              ></a>
+              <p class="wb-contract-doc-party-name" id="wb-contract-doc-party-b-name">Counterparty</p>
+            </div>
+            <p class="wb-contract-doc-party-note">The person or organization entering into this agreement with the team.</p>
+            <div class="wb-contract-doc-party-b-payment">
+              <p class="wb-contract-doc-party-b-payment-label">Payment Address</p>
+              <a
+                class="wb-contract-doc-party-b-wallet-link"
+                id="wb-contract-doc-party-b-wallet-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Kaspa payment wallet"
+              ></a>
+              <p class="wb-contract-doc-party-b-wallet-note">Kaspa wallet for receiving payment</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="wb-contract-doc-terms">
+          <label class="wb-contract-doc-terms-label" for="wb-contract-doc-terms">Agreement terms</label>
+          <textarea
+            class="wb-contract-doc-terms-input"
+            id="wb-contract-doc-terms"
+            rows="5"
+            maxlength="4000"
+            placeholder="Describe the terms of this contract — schedule, obligations, payment, vesting rules, and any other details the team wants included."
+          ></textarea>
+        </section>
+
+        <section class="wb-contract-doc-arbitration" aria-labelledby="wb-contract-doc-arbitration-title">
+          <h3 class="wb-contract-doc-arbitration-title" id="wb-contract-doc-arbitration-title">Dispute resolution</h3>
+          <p class="wb-contract-doc-arbitration-lede">
+            Slide toward auto-assign to skip manual picks, or choose trusted teams for each party below.
+          </p>
+
+          <div class="wb-contract-doc-arb-mode">
+            <div class="wb-contract-doc-arb-mode-labels">
+              <span class="wb-contract-doc-arb-mode-label wb-contract-doc-arb-mode-label--manual">Choose manually</span>
+              <span class="wb-contract-doc-arb-mode-label wb-contract-doc-arb-mode-label--auto">Auto by expertise</span>
+            </div>
+            <input
+              type="range"
+              class="wb-contract-doc-arb-slider"
+              id="wb-contract-doc-arb-slider"
+              min="0"
+              max="100"
+              value="0"
+              step="1"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              aria-describedby="wb-contract-doc-arb-mode-hint"
+            />
+            <p class="wb-contract-doc-arb-mode-hint" id="wb-contract-doc-arb-mode-hint">
+              Both parties choose trusted arbitration teams from the lists below.
+            </p>
+            <p class="wb-contract-doc-arb-expertise" id="wb-contract-doc-arb-expertise" hidden></p>
+          </div>
+
+          <div class="wb-contract-doc-arbitration-manual" id="wb-contract-doc-arbitration-manual">
+            <div class="wb-contract-doc-arbitration-parties">
+              <div class="wb-contract-doc-arbitration-col">
+                <p class="wb-contract-doc-arbitration-col-label">Party A — trusted teams</p>
+                <div class="wb-contract-doc-arb-list" id="wb-contract-doc-arb-party-a" role="group" aria-label="Party A trusted arbitration teams"></div>
+              </div>
+              <div class="wb-contract-doc-arbitration-col">
+                <p class="wb-contract-doc-arbitration-col-label">Party B — trusted teams</p>
+                <div class="wb-contract-doc-arb-list" id="wb-contract-doc-arb-party-b" role="group" aria-label="Party B trusted arbitration teams"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-contract-doc-arb-resolved" id="wb-contract-doc-arb-resolved" hidden>
+            <span class="wb-contract-doc-arb-resolved-label">Assigned arbitrator</span>
+            <strong class="wb-contract-doc-arb-resolved-name" id="wb-contract-doc-arb-resolved-name"></strong>
+            <span class="wb-contract-doc-arb-resolved-method" id="wb-contract-doc-arb-resolved-method"></span>
+          </div>
+        </section>
+
+        <section class="wb-contract-doc-footer" aria-label="Agreement signatures and actions">
+          <div class="wb-contract-doc-signatures">
+            <article class="wb-contract-doc-signature wb-contract-doc-signature--party-a">
+              <div class="wb-contract-doc-party-a-head">
+                <p class="wb-contract-doc-signature-label">Party A — team approval</p>
+                <p class="wb-contract-doc-party-a-lede">
+                  Multiple members may sign this contract. Each signer contributes their vote weight until
+                  <strong>2/3 of the group&apos;s total votes</strong> approve the transaction.
+                </p>
+                <div class="wb-contract-doc-vote-track" id="wb-contract-doc-vote-track" aria-live="polite">
+                  <div class="wb-contract-doc-vote-track-bar" aria-hidden="true">
+                    <div class="wb-contract-doc-vote-track-fill" id="wb-contract-doc-vote-fill"></div>
+                  </div>
+                  <p class="wb-contract-doc-vote-track-text" id="wb-contract-doc-vote-text"></p>
+                </div>
+              </div>
+              <div class="wb-contract-doc-sign-prepared" id="wb-contract-doc-sign-prepared">
+                <p class="wb-contract-doc-sign-hint" id="wb-contract-doc-sign-hint">
+                  Design your digital signature before you can use Sign Now.
+                </p>
+                <a href="#" class="wb-contract-doc-edit-signature" id="wb-contract-doc-edit-signature">
+                  Edit signature
+                </a>
+              </div>
+              <div
+                class="wb-contract-doc-party-a-slots"
+                id="wb-contract-doc-party-a-slots"
+                aria-label="Party A signatures"
+              ></div>
+            </article>
+            <article class="wb-contract-doc-signature wb-contract-doc-signature--party-b" id="wb-contract-doc-signature-b">
+              <p class="wb-contract-doc-signature-label">Party B — digital signature</p>
+              <p class="wb-contract-doc-signature-party" id="wb-contract-doc-sig-b-name">Counterparty</p>
+              <p class="wb-contract-doc-party-b-lock" id="wb-contract-doc-party-b-lock" hidden>
+                Awaiting 2/3 Party A approval before Party B can sign.
+              </p>
+              <div class="wb-contract-doc-signature-pad-wrap wb-contract-doc-signature-pad-wrap--display" id="wb-contract-doc-sig-b-wrap">
+                <canvas
+                  class="wb-contract-doc-signature-pad"
+                  id="wb-contract-doc-sig-b"
+                  aria-label="Party B signature"
+                ></canvas>
+                <p class="wb-contract-doc-signature-placeholder" id="wb-contract-doc-sig-b-placeholder">Awaiting signature</p>
+              </div>
+              <div class="wb-contract-doc-sign-controls">
+                <button type="button" class="wb-contract-doc-sign-now" id="wb-contract-doc-sign-now-b" disabled>
+                  Sign Now
+                </button>
+              </div>
+              <div class="wb-contract-doc-signature-actions">
+                <button type="button" class="wb-contract-doc-signature-clear" data-signature-party="b">Clear</button>
+                <p class="wb-contract-doc-signature-status" id="wb-contract-doc-sig-b-status"></p>
+              </div>
+            </article>
+          </div>
+          <button
+            type="button"
+            class="wb-contract-doc-add-signature"
+            id="wb-contract-doc-add-signature"
+            hidden
+          >
+            Add another signature
+          </button>
+          <div class="wb-contract-doc-footer-actions">
+            <p class="wb-contract-doc-blockchain-status" id="wb-contract-doc-blockchain-status" role="status" aria-live="polite"></p>
+            <button type="button" class="wb-contract-doc-blockchain-btn" id="wb-contract-doc-blockchain-btn" hidden>
+              Push to blockchain
+            </button>
+            <button type="button" class="wb-contract-doc-cancel" id="wb-contract-doc-cancel">Close</button>
+          </div>
+        </section>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="wb-signature-editor-dialog" id="wb-signature-editor-dialog" aria-labelledby="wb-signature-editor-title">
+    <form class="wb-signature-editor-form" id="wb-signature-editor-form">
+      <header class="wb-signature-editor-header">
+        <div>
+          <h2 class="wb-signature-editor-title" id="wb-signature-editor-title">Design your digital signature</h2>
+          <p class="wb-signature-editor-lede">
+            Your signature uses your profile name and picture. Choose a font style, then save to use Sign Now on contracts.
+          </p>
+        </div>
+        <button type="button" class="wb-signature-editor-close" id="wb-signature-editor-close" aria-label="Close">×</button>
+      </header>
+
+      <label class="wb-signature-editor-font-label" for="wb-signature-editor-font">Signature font</label>
+      <select class="wb-signature-editor-font" id="wb-signature-editor-font" aria-label="Signature font"></select>
+
+      <div class="wb-signature-editor-preview-wrap">
+        <canvas
+          class="wb-signature-editor-preview"
+          id="wb-signature-editor-preview"
+          aria-label="Signature preview"
+        ></canvas>
+      </div>
+
+      <div class="wb-signature-editor-actions">
+        <div class="wb-signature-editor-actions-end">
+          <button type="button" class="wb-signature-editor-cancel" id="wb-signature-editor-cancel">Cancel</button>
+          <button type="submit" class="wb-signature-editor-save" id="wb-signature-editor-save">Save signature</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="wb-folder-rename-dialog" id="wb-folder-rename-dialog" aria-labelledby="wb-folder-rename-title">
+    <form class="wb-folder-rename-form" id="wb-folder-rename-form">
+      <h2 class="wb-folder-rename-title" id="wb-folder-rename-title">Rename folder</h2>
+      <label class="wb-folder-rename-label" for="wb-folder-rename-input">Folder name</label>
+      <input
+        type="text"
+        class="wb-folder-rename-input"
+        id="wb-folder-rename-input"
+        autocomplete="off"
+        maxlength="80"
+        required
+      />
+      <div class="wb-folder-rename-actions">
+        <button type="button" class="wb-folder-rename-cancel" id="wb-folder-rename-cancel">Cancel</button>
+        <button type="submit" class="wb-folder-rename-submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="vault-modal" id="vault-contract-modal" aria-labelledby="vault-modal-title">
+    <div class="vault-wallet">
+      <header class="vault-wallet-header">
+        <div class="vault-wallet-brand">
+          <span class="vault-wallet-logo" aria-hidden="true">K</span>
+          <span class="vault-wallet-brand-name">Kaspa Wallet</span>
+        </div>
+        <button type="button" class="vault-wallet-close" id="vault-modal-close" aria-label="Close">×</button>
+      </header>
+
+      <div class="vault-wallet-body">
+        <div class="vault-contract-scroll">
+          <div class="vault-contract-card">
+            <p class="vault-contract-eyebrow">Team vault</p>
+            <h2 class="vault-contract-title" id="vault-modal-title">Team Vault</h2>
+            <p class="vault-contract-team" id="vault-modal-team">Team treasury</p>
+
+            <div class="vault-contract-holdings">
+              <nav class="vault-holdings-tabs" role="tablist" aria-label="Contract holdings">
+                <button type="button" class="vault-holdings-tab is-active" role="tab" aria-selected="true" data-holdings-tab="funds" id="vault-holdings-tab-funds">Funds</button>
+                <button type="button" class="vault-holdings-tab" role="tab" aria-selected="false" data-holdings-tab="medallions" id="vault-holdings-tab-medallions">Medallions</button>
+              </nav>
+
+              <div class="vault-holdings-panels">
+                <div class="vault-holdings-panel is-active" id="vault-holdings-panel-funds" role="tabpanel" aria-labelledby="vault-holdings-tab-funds">
+                  <div class="vault-contract-balance">
+                    <span class="vault-contract-balance-label">Total held in vault</span>
+                    <strong class="vault-contract-balance-value" id="vault-modal-balance">0 KAS</strong>
+                    <span class="vault-contract-balance-usd" id="vault-modal-balance-usd">≈ $0</span>
+                    <p class="vault-holdings-note">Kaspa deposited by members and held in the multisig escrow.</p>
+                  </div>
+                </div>
+
+                <div class="vault-holdings-panel" id="vault-holdings-panel-medallions" role="tabpanel" aria-labelledby="vault-holdings-tab-medallions" hidden>
+                  <div class="vault-contract-medallions">
+                    <span class="vault-contract-balance-label">Medallions held</span>
+                    <strong class="vault-contract-medallions-value" id="vault-modal-medallions">0</strong>
+                    <span class="vault-contract-medallions-hint">Kaspa NFTs in vault</span>
+                    <p class="vault-holdings-note">Starling medallions custodied in this contract until released by vote.</p>
+                  </div>
+                  <ul class="vault-medallions-list" id="vault-modal-medallions-list" aria-label="Medallions deposited in contract"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="vault-contract-terms">
+              <h3>Agreement terms</h3>
+              <ol>
+                <li>Team treasury funds are held in a shared multisig contract on Kaspa.</li>
+                <li>Each authorized member holds one signing key for the contract.</li>
+                <li>
+                  Each member&apos;s voting power is <strong>√(deposit ÷ smallest deposit)</strong> (smallest contributor = 1 vote).
+                </li>
+                <li>
+                  Outbound transfers require approval from at least
+                  <strong>2/3 of total available votes</strong>
+                  (<span id="vault-modal-vote-threshold">—</span>) before co-signers release funds.
+                </li>
+                <li>Funds move only after the required signatures are confirmed on-chain.</li>
+              </ol>
+            </div>
+          </div>
+
+          <section class="vault-ledger-window" aria-labelledby="vault-ledger-title">
+            <header class="vault-ledger-window-head">
+              <h3 id="vault-ledger-title">On-chain activity</h3>
+              <p class="vault-ledger-window-lead">Recent transfers moving funds in and out of this contract.</p>
+            </header>
+            <div class="vault-ledger-scroll">
+              <ul class="vault-ledger-list" id="vault-modal-ledger" aria-live="polite"></ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="vault-deposit-panel">
+          <div class="vault-wallet-picker" id="vault-wallet-picker" hidden>
+            <p class="vault-wallet-picker-label">Choose a wallet</p>
+            <div class="vault-wallet-options">
+              <button type="button" class="vault-wallet-option" data-wallet="metamask">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--meta" aria-hidden="true">🦊</span>
+                MetaMask
+              </button>
+              <button type="button" class="vault-wallet-option" data-wallet="trust">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--trust" aria-hidden="true">🛡</span>
+                Trust Wallet
+              </button>
+              <button type="button" class="vault-wallet-option" data-wallet="walletconnect">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--wc" aria-hidden="true">⬡</span>
+                WalletConnect
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="vault-deposit-btn" id="vault-deposit-btn">
+            Deposit to Team Vault
+          </button>
+          <p class="vault-deposit-hint" id="vault-deposit-hint">Connect an external wallet to add funds.</p>
+          <p class="vault-deposit-status" id="vault-deposit-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="breadcrumb.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js"></script>
+  <script src="team-priorities-data.js"></script>
+  <script src="hire-nominations.js"></script>
+  <script src="hire-sources.js"></script>
+  <script src="hire.js"></script>
+  <script src="hire-notes.js"></script>
+  <script src="hire-pro-files.js"></script>
+  <script src="smart-contracts-data.js"></script>
+  <script src="arbitration-teams-data.js"></script>
+  <script src="availability-grid.js"></script>
+  <script src="team-vault-modal.js"></script>
+  <script src="priority-whiteboard.js"></script>
+</body>
+</html>

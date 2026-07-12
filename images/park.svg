@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Neighborhood pocket park with trees">
+  <rect width="800" height="500" fill="#cffafe"/>
+  <rect y="280" width="800" height="220" fill="#bbf7d0"/>
+  <ellipse cx="150" cy="220" rx="70" ry="100" fill="#4ade80"/>
+  <ellipse cx="350" cy="200" rx="90" ry="120" fill="#22c55e"/>
+  <ellipse cx="600" cy="230" rx="80" ry="110" fill="#86efac"/>
+  <rect x="320" y="350" width="160" height="12" fill="#a8a29e" rx="4"/>
+  <rect x="300" y="362" width="20" height="50" fill="#78716c"/>
+  <rect x="480" y="362" width="20" height="50" fill="#78716c"/>
+  <circle cx="400" cy="400" r="25" fill="#fde68a"/>
+</svg>

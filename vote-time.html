@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimum vote time — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vote-time.css" />
+  <link rel="stylesheet" href="breadcrumb.css" />
+</head>
+<body class="vote-time-page">
+  <main class="vote-time-main">
+    <header class="vote-time-header">
+      <h1>Set minimum vote time</h1>
+      <p class="vote-time-subtitle">
+        Choose how many days members have to cast a vote on team decisions.
+      </p>
+    </header>
+
+    <form class="vote-time-form" id="vote-time-form" novalidate>
+      <div class="vote-time-field">
+        <label class="vote-time-label" for="vote-min-days">Minimum time to vote</label>
+        <select id="vote-min-days" name="voteMinDays" class="vote-time-select" required>
+          <!-- options 1–30 filled by vote-time.js -->
+        </select>
+      </div>
+
+      <footer class="vote-time-footer">
+        <a href="consensus-system.html" class="vote-time-back">Back</a>
+        <button type="submit" class="vote-time-continue">Continue</button>
+      </footer>
+    </form>
+  </main>
+
+  <script src="breadcrumb.js"></script>
+  <script src="vote-time.js"></script>
+</body>
+</html>
