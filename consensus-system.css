@@ -1,20 +1,20 @@
 /* Choose consensus system — dark onboarding step */
 
 .consensus-page {
-  --consensus-bg: #0b0e11;
-  --consensus-card-bg: #161b22;
-  --consensus-card-selected-bg: #1a1428;
-  --consensus-border: #30363d;
-  --consensus-purple: #7c3aed;
-  --consensus-purple-bright: #a855f7;
-  --consensus-purple-muted: rgba(168, 85, 247, 0.15);
-  --consensus-text: #ffffff;
-  --consensus-text-muted: rgba(255, 255, 255, 0.65);
-  --consensus-text-desc: rgba(255, 255, 255, 0.85);
-  --consensus-max: 920px;
+  --consensus-bg: #ffffff;
+  --consensus-card-bg: #ffffff;
+  --consensus-card-selected-bg: #f5f5f5;
+  --consensus-border: #d5d5d5;
+  --consensus-purple: #000000;
+  --consensus-purple-bright: #000000;
+  --consensus-purple-muted: rgba(0, 0, 0, 0.08);
+  --consensus-text: #111111;
+  --consensus-text-muted: #6b6b6b;
+  --consensus-text-desc: #111111;
+  --consensus-max: 1180px;
   margin: 0;
   min-height: 100vh;
-  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--consensus-text);
   background: var(--consensus-bg);
 }
@@ -80,7 +80,7 @@
 .consensus-learn-link:focus-visible {
   outline: 2px solid var(--consensus-purple-bright);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .consensus-form {
@@ -101,7 +101,7 @@
 
 .consensus-options-panel::-webkit-scrollbar-thumb {
   background: #484f58;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .consensus-options {
@@ -139,7 +139,7 @@
   cursor: pointer;
   background: var(--consensus-card-bg);
   border: 1px solid var(--consensus-border);
-  border-radius: 8px;
+  border-radius: 0;
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -213,7 +213,7 @@
   text-transform: uppercase;
   color: #fff;
   background: var(--consensus-purple);
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .consensus-card-tagline {
@@ -306,7 +306,39 @@
 .consensus-submit-link:focus-visible {
   outline: 2px solid var(--consensus-purple-bright);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 0;
+}
+
+.consensus-custom-form {
+  width: min(32rem, 100%);
+}
+
+.consensus-custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.consensus-custom-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.consensus-custom-input,
+.consensus-custom-textarea {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--consensus-border);
+  border-radius: 0;
+}
+
+.consensus-custom-textarea {
+  min-height: 7rem;
+  resize: vertical;
 }
 
 .consensus-footer {
@@ -337,12 +369,13 @@
   cursor: pointer;
   background: var(--consensus-purple);
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   transition: background 0.15s ease, transform 0.1s ease;
 }
 
 .consensus-continue:hover {
-  background: #6d28d9;
+  background: #49eacb;
+  color: #000;
 }
 
 .consensus-continue:focus-visible {
@@ -360,7 +393,7 @@
   color: var(--consensus-text);
   background: #161b22;
   border: 1px solid var(--consensus-border);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
 }
 
@@ -402,7 +435,7 @@
   cursor: pointer;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .consensus-dialog-close:hover {

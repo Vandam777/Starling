@@ -270,7 +270,7 @@
     card.className = "team-settings-card";
     card.setAttribute("role", "listitem");
 
-    var color = team.color || "#7c3aed";
+    var color = team.color || "#000000";
     var emoji = team.emoji || "🐦";
     var teamUrl = "team-page.html?id=" + encodeURIComponent(team.id);
 

@@ -1,13 +1,13 @@
 .team-participation-page {
-  --tp-purple: #6001d2;
-  --tp-purple-dark: #4f01ad;
-  --tp-border: #d8dce3;
-  --tp-bg: #f5f6f8;
-  --tp-text: #1a1a1a;
-  --tp-muted: #5c6570;
-  --tp-link: #0066cc;
-  --tp-success: #15803d;
-  --tp-danger: #b91c1c;
+  --tp-purple: #000000;
+  --tp-purple-dark: #000000;
+  --tp-border: #d5d5d5;
+  --tp-bg: #ffffff;
+  --tp-text: #111111;
+  --tp-muted: #6b6b6b;
+  --tp-link: #000000;
+  --tp-success: #111111;
+  --tp-danger: #000000;
   margin: 0;
   font-family: var(--font-sans);
   color: var(--tp-text);
@@ -35,7 +35,7 @@
 .tp-structure-panel {
   background: #fff;
   border: 1px solid var(--tp-border);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 1rem 1.1rem 0.85rem;
   margin-bottom: 1rem;
 }
@@ -78,7 +78,7 @@
   height: 2.25rem;
   padding: 0 0.45rem;
   border: 1px solid var(--tp-border);
-  border-radius: 6px;
+  border-radius: 0;
   background: #fff;
   color: var(--tp-text);
   font-size: 0.82rem;
@@ -89,7 +89,7 @@
   min-width: 2.25rem;
   height: 2.25rem;
   border: 1px solid var(--tp-border);
-  border-radius: 6px;
+  border-radius: 0;
   background: #fff;
   color: var(--tp-text);
   font-size: 1rem;
@@ -116,7 +116,7 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
   padding: 0.2rem 0.45rem;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid transparent;
 }
 
@@ -128,14 +128,14 @@
 
 .tp-legend-item--rep {
   background: #dbeafe;
-  border-color: #2563eb;
-  color: #1d4ed8;
+  border-color: #000000;
+  color: #000000;
 }
 
 .tp-legend-item--community {
-  background: #ede9fe;
-  border-color: #7c3aed;
-  color: #6d28d9;
+  background: #f5f5f5;
+  border-color: #000000;
+  color: #000000;
 }
 
 .tp-legend-item--senior {
@@ -160,7 +160,7 @@
   min-height: 280px;
   overflow: hidden;
   border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border-radius: 0;
   background:
     linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 24px 24px,
@@ -196,7 +196,7 @@
   gap: 1rem;
   align-items: center;
   border: 1px solid var(--tp-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   padding: 1rem 1.1rem;
 }
@@ -204,7 +204,7 @@
 .tp-hero-icon {
   width: 3rem;
   height: 3rem;
-  border-radius: 8px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -238,7 +238,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--tp-border);
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   background: #fff;
 }
@@ -271,7 +271,7 @@
   margin-top: 1rem;
   background: #fff;
   border: 1px solid var(--tp-border);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 1rem 1.1rem;
 }
 
@@ -359,7 +359,7 @@
   text-align: center;
   background: #fff;
   border: 1px solid var(--tp-border);
-  border-radius: 8px;
+  border-radius: 0;
   margin-top: 1.1rem;
   padding: 2rem 1rem;
 }

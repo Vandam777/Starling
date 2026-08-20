@@ -1,12 +1,12 @@
 /* Team settings — per-team edit forms */
 
 .team-settings-page {
-  --ts-purple-dark: #4f01ad;
-  --ts-border: #d8dce3;
-  --ts-bg: #f5f6f8;
-  --ts-text: #1a1a1a;
-  --ts-muted: #5c6570;
-  --ts-link: #0066cc;
+  --ts-purple-dark: #000000;
+  --ts-border: #d5d5d5;
+  --ts-bg: #ffffff;
+  --ts-text: #111111;
+  --ts-muted: #6b6b6b;
+  --ts-link: #000000;
   --ts-max: 720px;
   margin: 0;
   font-family: var(--font-sans);
@@ -86,7 +86,7 @@
   text-align: center;
   background: #fff;
   border: 1px solid var(--ts-border);
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--ts-muted);
 }
 
@@ -111,7 +111,7 @@
 .team-settings-card {
   background: #fff;
   border: 1px solid var(--ts-border);
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -130,7 +130,7 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -164,6 +164,13 @@
   color: var(--ts-muted);
 }
 
+.team-settings-static {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ts-text);
+  line-height: 1.4;
+}
+
 .team-settings-field input,
 .team-settings-field textarea,
 .team-settings-field select {
@@ -171,7 +178,7 @@
   box-sizing: border-box;
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--ts-border);
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   color: var(--ts-text);
   background: #fff;
@@ -185,9 +192,9 @@
 .team-settings-field input:focus,
 .team-settings-field textarea:focus,
 .team-settings-field select:focus {
-  outline: 2px solid #6001d2;
+  outline: 2px solid #000000;
   outline-offset: 1px;
-  border-color: #6001d2;
+  border-color: #000000;
 }
 
 .team-settings-row {
@@ -261,7 +268,7 @@
   box-sizing: border-box;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--ts-border);
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.875rem;
   color: var(--ts-text);
@@ -269,9 +276,9 @@
 }
 
 .team-settings-rank-group-input:focus {
-  outline: 2px solid #6001d2;
+  outline: 2px solid #000000;
   outline-offset: 1px;
-  border-color: #6001d2;
+  border-color: #000000;
 }
 
 .team-settings-member-ranks {
@@ -314,7 +321,7 @@
   min-width: 11rem;
   padding: 0.4rem 0.55rem;
   border: 1px solid var(--ts-border);
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.875rem;
   color: var(--ts-text);
@@ -332,16 +339,17 @@
 .team-settings-save {
   padding: 0.5rem 1rem;
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-weight: 600;
   color: #fff;
-  background: #6001d2;
+  background: #000000;
   cursor: pointer;
 }
 
 .team-settings-save:hover {
-  background: #4f01ad;
+  background: #49eacb;
+  color: #000;
 }
 
 .team-settings-open {
@@ -386,7 +394,7 @@
 .team-settings-delete {
   padding: 0.45rem 0.85rem;
   border: 1px solid #fecaca;
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;

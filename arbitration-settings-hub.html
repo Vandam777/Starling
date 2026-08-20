@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arbitration settings — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="my-teams.css" />
+  <link rel="stylesheet" href="team-settings-hub.css" />
+</head>
+<body class="my-teams-page team-settings-hub-page">
+  <div class="top-bar my-teams-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">The Commons</a>
+        <a class="top-bar-tab is-active" href="my-teams.html" aria-current="page">Teams</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="my-teams-main">
+    <header class="my-teams-header">
+      <a class="team-settings-hub-back" href="my-teams.html#arbitration">&larr; Back to My Teams</a>
+      <h1 class="team-settings-hub-title">Arbitration settings</h1>
+      <p class="team-settings-hub-intro">Choose an arbitration group to manage membership or leave the panel.</p>
+    </header>
+
+    <section class="my-teams-panel" aria-labelledby="arb-settings-hub-section-title">
+      <h2 class="my-teams-panel-label" id="arb-settings-hub-section-title">Your arbitration groups</h2>
+      <div class="my-teams-grid team-settings-hub-grid" id="arb-settings-hub-grid" hidden>
+        <div class="my-teams-list-columns team-settings-hub-list-columns" id="arb-settings-hub-list-header" aria-hidden="true">
+          <span class="my-teams-col-team">Group</span>
+          <span class="my-teams-col-rank">Rating</span>
+          <span class="team-settings-hub-col-settings">Settings</span>
+        </div>
+        <ul class="my-teams-list" id="arb-settings-hub-list" role="list"></ul>
+      </div>
+      <div class="my-teams-empty" id="arb-settings-hub-empty" hidden>
+        <p>You don&rsquo;t have any arbitration groups to configure yet.</p>
+        <p class="my-teams-empty-actions">
+          <a href="join-arbitration.html">Browse arbitration groups</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="my-teams-footer">
+    <p>
+      <a href="my-teams.html#arbitration">My Teams</a> · <a href="join-arbitration.html">Join arbitration</a>
+      · <a href="arbitrator.html">Arbitration home</a>
+    </p>
+    <p class="my-teams-footer-copy">&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="arbitration-teams-data.js"></script>
+  <script src="arbitration-settings-hub.js"></script>
+</body>
+</html>

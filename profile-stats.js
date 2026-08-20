@@ -80,7 +80,7 @@
         id: team.id,
         name: team.name || team.groupName || "Team",
         emoji: team.emoji || "🐦",
-        color: team.color || "#7c3aed",
+        color: team.color || "#000000",
         rankLabel: getTeamRankLabel(team, memberId),
         memberCount: team.memberCount || (team.members || []).length,
         joinedAt: team.joinedAt || team.launchDate,
@@ -93,7 +93,7 @@
     var list = teams && teams.length ? teams.slice() : [];
     if (!list.length) {
       return [
-        { id: "demo", name: "Community Desk", emoji: "🐦", color: "#7c3aed" },
+        { id: "demo", name: "The Commons", emoji: "🐦", color: "#000000" },
       ];
     }
     var out = [];
@@ -253,7 +253,7 @@
         id: team.id,
         name: teamName,
         emoji: teamEmoji,
-        color: team.color || "#7c3aed",
+        color: team.color || "#000000",
         depositedKas: depositedKas,
         depositedUsd: depositedUsd,
         teamSpentKas: teamSpentKas,

@@ -103,7 +103,8 @@
       data.renderCategoryTagsHtml(team) +
       "</div>" +
       "</header>" +
-      '<section class="arb-team-dialog-section" aria-labelledby="arb-dialog-principles-title">' +
+      '<div class="arb-team-dialog-grid">' +
+      '<section class="arb-team-dialog-section arb-team-dialog-section--principles" aria-labelledby="arb-dialog-principles-title">' +
       '<h3 id="arb-dialog-principles-title">Principles &amp; how we decide</h3>' +
       '<p class="arb-team-dialog-principles">' +
       escapeHtml(data.getPrinciples(team)) +
@@ -112,7 +113,7 @@
       escapeHtml(data.getDecisionApproach(team)) +
       "</p>" +
       "</section>" +
-      '<section class="arb-team-dialog-section" aria-labelledby="arb-dialog-track-record-title">' +
+      '<section class="arb-team-dialog-section arb-team-dialog-section--track" aria-labelledby="arb-dialog-track-record-title">' +
       '<h3 id="arb-dialog-track-record-title">Track record</h3>' +
       '<div class="arb-team-dialog-stats">' +
       '<div class="arb-team-dialog-stat">' +
@@ -133,9 +134,21 @@
       "</strong>" +
       '<span class="arb-team-dialog-stat-label">Panel size</span>' +
       "</div>" +
+      '<div class="arb-team-dialog-stat">' +
+      "<strong>" +
+      escapeHtml(data.getNeverOverturnedLabel(team)) +
+      "</strong>" +
+      '<span class="arb-team-dialog-stat-label">Rulings never overturned</span>' +
+      "</div>" +
+      '<div class="arb-team-dialog-stat">' +
+      "<strong>" +
+      escapeHtml(data.getSignOffLabel(team)) +
+      "</strong>" +
+      '<span class="arb-team-dialog-stat-label">Arbitrators who sign off each case</span>' +
+      "</div>" +
       "</div>" +
       "</section>" +
-      '<section class="arb-team-dialog-section" aria-labelledby="arb-dialog-reviews-title">' +
+      '<section class="arb-team-dialog-section arb-team-dialog-section--reviews" aria-labelledby="arb-dialog-reviews-title">' +
       '<h3 id="arb-dialog-reviews-title">Rating &amp; client reviews</h3>' +
       '<div class="arb-team-dialog-rating">' +
       data.renderFiveStarHtml(team.rating) +
@@ -149,13 +162,16 @@
           "</div>"
         : '<p class="arb-team-dialog-empty">No client reviews published yet.</p>') +
       "</section>" +
+      "</div>" +
       '<footer class="arb-team-dialog-footer">' +
       '<a class="arb-team-dialog-history-link" href="arbitration-team-history.html?id=' +
       encodeURIComponent(team.id) +
       '">View full history &amp; reviews</a>' +
-      '<button type="button" class="btn-join-action btn-join-action--request arb-team-dialog-join" data-team-name="' +
-      escapeHtml(team.name) +
-      '">Request to Join</button>' +
+      (data.isJoined && data.isJoined(team.id)
+        ? '<span class="btn-join-action btn-join-action--joined">Joined</span>'
+        : '<button type="button" class="btn-join-action btn-join-action--request arb-team-dialog-join" data-team-name="' +
+          escapeHtml(team.name) +
+          '">Request to Join</button>') +
       "</footer>" +
       "</div>";
 
@@ -163,7 +179,7 @@
     if (joinBtn) {
       joinBtn.addEventListener("click", function (event) {
         event.stopPropagation();
-        handleJoinRequest(joinBtn.getAttribute("data-team-name") || team.name);
+        handleJoinRequest(team.id || joinBtn.getAttribute("data-team-name") || team.name);
       });
     }
   }
@@ -185,12 +201,33 @@
     }
   }
 
-  function handleJoinRequest(teamName) {
+  function handleJoinRequest(teamIdOrName) {
     if (!window.StarlingSession || !window.StarlingSession.getUser()) {
       window.location.href = "auth.html#signin";
       return;
     }
-    window.alert("Request sent to join: " + teamName + " (preview)");
+
+    var team = null;
+    if (teamIdOrName) {
+      team = data.getById(teamIdOrName);
+      if (!team) {
+        team = TEAMS.find(function (entry) {
+          return entry && entry.name === teamIdOrName;
+        });
+      }
+    }
+
+    if (team && data.joinTeam) {
+      var joined = data.joinTeam(team);
+      if (!joined) {
+        window.alert("Could not save this join. Please try again.");
+        return;
+      }
+      window.location.href = "my-teams.html#arbitration";
+      return;
+    }
+
+    window.alert("Request sent to join: " + (teamIdOrName || "this team") + " (preview)");
   }
 
   function bindTeamDialog() {
@@ -234,8 +271,9 @@
       button.addEventListener("click", function (event) {
         event.stopPropagation();
         var row = button.closest(".join-row");
+        var teamId = row ? row.getAttribute("data-team-id") : null;
         var teamName = row ? row.querySelector(".join-team-name").textContent : "this team";
-        handleJoinRequest(teamName);
+        handleJoinRequest(teamId || teamName);
       });
     });
   }
@@ -285,6 +323,7 @@
     rowsEl.innerHTML = TEAMS.map(function (team) {
       var categories = data.getCategories(team);
       var memberLabel = team.members === 1 ? "1 person" : team.members + " people";
+      var alreadyJoined = data.isJoined && data.isJoined(team.id);
       return (
         '<tr class="join-row join-row--interactive" tabindex="0" role="button" aria-label="View details for ' +
         escapeHtml(team.name) +
@@ -322,7 +361,9 @@
         team.casesResolved +
         "</td>" +
         '<td class="join-action-cell">' +
-        '<button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>' +
+        (alreadyJoined
+          ? '<span class="btn-join-action btn-join-action--joined" aria-label="Already joined">Joined</span>'
+          : '<button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>') +
         "</td>" +
         "</tr>"
       );

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Pacifico&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Sacramento&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
   <link rel="stylesheet" href="priority-whiteboard.css" />
   <link rel="stylesheet" href="team-account.css" />
   <link rel="stylesheet" href="hire-notes.css" />
@@ -52,7 +52,7 @@
       </label>
       <div class="wb-colors" role="group" aria-label="Colors">
         <button type="button" class="wb-color is-active" data-color="#111827" style="--swatch:#111827" aria-label="Black"></button>
-        <button type="button" class="wb-color" data-color="#7c3aed" style="--swatch:#7c3aed" aria-label="Purple"></button>
+        <button type="button" class="wb-color" data-color="#000000" style="--swatch:#000000" aria-label="Purple"></button>
         <button type="button" class="wb-color" data-color="#2563eb" style="--swatch:#2563eb" aria-label="Blue"></button>
         <button type="button" class="wb-color" data-color="#059669" style="--swatch:#059669" aria-label="Green"></button>
         <button type="button" class="wb-color" data-color="#dc2626" style="--swatch:#dc2626" aria-label="Red"></button>
@@ -640,7 +640,7 @@
     <form class="wb-contract-doc-form" id="wb-contract-doc-form">
       <header class="wb-contract-doc-header">
         <div class="wb-contract-doc-heading">
-          <p class="wb-contract-doc-eyebrow">Smart contract agreement</p>
+          <p class="wb-contract-doc-eyebrow">Agreement</p>
           <h2 class="wb-contract-doc-title" id="wb-contract-doc-title">Contract</h2>
           <p class="wb-contract-doc-summary" id="wb-contract-doc-summary"></p>
         </div>
@@ -650,9 +650,9 @@
       <div class="wb-contract-doc-body">
         <section class="wb-contract-doc-parties" aria-label="Agreement parties">
           <article class="wb-contract-doc-party">
-            <p class="wb-contract-doc-party-label">Party A — Organizing team</p>
+            <p class="wb-contract-doc-party-label">Party A</p>
             <p class="wb-contract-doc-party-name" id="wb-contract-doc-team">Team</p>
-            <p class="wb-contract-doc-party-note">This team prepared and offers this agreement.</p>
+            <p class="wb-contract-doc-party-note">Organizing team</p>
             <div class="wb-contract-doc-party-a-payment">
               <p class="wb-contract-doc-party-a-payment-label">Payment source</p>
               <a
@@ -663,11 +663,11 @@
                 rel="noopener noreferrer"
                 title="Team treasury multisig wallet"
               ></a>
-              <p class="wb-contract-doc-party-a-wallet-note">Team treasury multisig wallet used to fund this agreement.</p>
+              <p class="wb-contract-doc-party-a-wallet-note">Team treasury multisig</p>
             </div>
           </article>
           <article class="wb-contract-doc-party wb-contract-doc-party--b">
-            <p class="wb-contract-doc-party-label">Party B — Counterparty</p>
+            <p class="wb-contract-doc-party-label">Party B</p>
             <div class="wb-contract-doc-party-b-head" id="wb-contract-doc-party-b-profile">
               <a
                 class="wb-contract-doc-party-b-avatar"
@@ -677,9 +677,9 @@
               ></a>
               <p class="wb-contract-doc-party-name" id="wb-contract-doc-party-b-name">Counterparty</p>
             </div>
-            <p class="wb-contract-doc-party-note">The person or organization entering into this agreement with the team.</p>
+            <p class="wb-contract-doc-party-note">Counterparty</p>
             <div class="wb-contract-doc-party-b-payment">
-              <p class="wb-contract-doc-party-b-payment-label">Payment Address</p>
+              <p class="wb-contract-doc-party-b-payment-label">Payment address</p>
               <a
                 class="wb-contract-doc-party-b-wallet-link"
                 id="wb-contract-doc-party-b-wallet-link"
@@ -688,9 +688,43 @@
                 rel="noopener noreferrer"
                 title="Kaspa payment wallet"
               ></a>
-              <p class="wb-contract-doc-party-b-wallet-note">Kaspa wallet for receiving payment</p>
+              <p class="wb-contract-doc-party-b-wallet-note">Receiving wallet</p>
             </div>
           </article>
+        </section>
+
+        <section class="wb-contract-doc-chat" aria-labelledby="wb-contract-doc-chat-title">
+          <div class="wb-contract-doc-chat-head">
+            <h3 class="wb-contract-doc-chat-title" id="wb-contract-doc-chat-title">Chat</h3>
+            <p class="wb-contract-doc-chat-lede">Negotiate before finalizing terms.</p>
+          </div>
+          <div class="wb-contract-doc-chat-thread">
+            <div
+              class="wb-contract-doc-chat-log"
+              id="wb-contract-doc-chat-log"
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+            ></div>
+            <p class="wb-contract-doc-chat-empty" id="wb-contract-doc-chat-empty">
+              No messages yet.
+            </p>
+            <div class="wb-contract-doc-chat-compose">
+              <label class="visually-hidden" for="wb-contract-doc-chat-input">Message</label>
+              <textarea
+                class="wb-contract-doc-chat-input"
+                id="wb-contract-doc-chat-input"
+                rows="1"
+                maxlength="1000"
+                placeholder="Type a message"
+              ></textarea>
+              <button type="button" class="wb-contract-doc-chat-send" id="wb-contract-doc-chat-send" aria-label="Send message">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </section>
 
         <section class="wb-contract-doc-terms">
@@ -698,21 +732,21 @@
           <textarea
             class="wb-contract-doc-terms-input"
             id="wb-contract-doc-terms"
-            rows="5"
+            rows="4"
             maxlength="4000"
-            placeholder="Describe the terms of this contract — schedule, obligations, payment, vesting rules, and any other details the team wants included."
+            placeholder="Schedule, obligations, payment, vesting, and other binding terms…"
           ></textarea>
         </section>
 
         <section class="wb-contract-doc-arbitration" aria-labelledby="wb-contract-doc-arbitration-title">
           <h3 class="wb-contract-doc-arbitration-title" id="wb-contract-doc-arbitration-title">Dispute resolution</h3>
           <p class="wb-contract-doc-arbitration-lede">
-            Slide toward auto-assign to skip manual picks, or choose trusted teams for each party below.
+            Choose trusted panels, or auto-assign by expertise.
           </p>
 
           <div class="wb-contract-doc-arb-mode">
             <div class="wb-contract-doc-arb-mode-labels">
-              <span class="wb-contract-doc-arb-mode-label wb-contract-doc-arb-mode-label--manual">Choose manually</span>
+              <span class="wb-contract-doc-arb-mode-label wb-contract-doc-arb-mode-label--manual">Manual</span>
               <span class="wb-contract-doc-arb-mode-label wb-contract-doc-arb-mode-label--auto">Auto by expertise</span>
             </div>
             <input
@@ -729,7 +763,7 @@
               aria-describedby="wb-contract-doc-arb-mode-hint"
             />
             <p class="wb-contract-doc-arb-mode-hint" id="wb-contract-doc-arb-mode-hint">
-              Both parties choose trusted arbitration teams from the lists below.
+              Select trusted arbitration teams below.
             </p>
             <p class="wb-contract-doc-arb-expertise" id="wb-contract-doc-arb-expertise" hidden></p>
           </div>
@@ -737,11 +771,11 @@
           <div class="wb-contract-doc-arbitration-manual" id="wb-contract-doc-arbitration-manual">
             <div class="wb-contract-doc-arbitration-parties">
               <div class="wb-contract-doc-arbitration-col">
-                <p class="wb-contract-doc-arbitration-col-label">Party A — trusted teams</p>
+                <p class="wb-contract-doc-arbitration-col-label">Party A panels</p>
                 <div class="wb-contract-doc-arb-list" id="wb-contract-doc-arb-party-a" role="group" aria-label="Party A trusted arbitration teams"></div>
               </div>
               <div class="wb-contract-doc-arbitration-col">
-                <p class="wb-contract-doc-arbitration-col-label">Party B — trusted teams</p>
+                <p class="wb-contract-doc-arbitration-col-label">Party B panels</p>
                 <div class="wb-contract-doc-arb-list" id="wb-contract-doc-arb-party-b" role="group" aria-label="Party B trusted arbitration teams"></div>
               </div>
             </div>
@@ -758,10 +792,9 @@
           <div class="wb-contract-doc-signatures">
             <article class="wb-contract-doc-signature wb-contract-doc-signature--party-a">
               <div class="wb-contract-doc-party-a-head">
-                <p class="wb-contract-doc-signature-label">Party A — team approval</p>
+                <p class="wb-contract-doc-signature-label">Party A — approval</p>
                 <p class="wb-contract-doc-party-a-lede">
-                  Multiple members may sign this contract. Each signer contributes their vote weight until
-                  <strong>2/3 of the group&apos;s total votes</strong> approve the transaction.
+                  Requires <strong>2/3 of team vote weight</strong> to approve.
                 </p>
                 <div class="wb-contract-doc-vote-track" id="wb-contract-doc-vote-track" aria-live="polite">
                   <div class="wb-contract-doc-vote-track-bar" aria-hidden="true">
@@ -772,7 +805,7 @@
               </div>
               <div class="wb-contract-doc-sign-prepared" id="wb-contract-doc-sign-prepared">
                 <p class="wb-contract-doc-sign-hint" id="wb-contract-doc-sign-hint">
-                  Design your digital signature before you can use Sign Now.
+                  Prepare a digital signature to sign.
                 </p>
                 <a href="#" class="wb-contract-doc-edit-signature" id="wb-contract-doc-edit-signature">
                   Edit signature
@@ -785,10 +818,10 @@
               ></div>
             </article>
             <article class="wb-contract-doc-signature wb-contract-doc-signature--party-b" id="wb-contract-doc-signature-b">
-              <p class="wb-contract-doc-signature-label">Party B — digital signature</p>
+              <p class="wb-contract-doc-signature-label">Party B — signature</p>
               <p class="wb-contract-doc-signature-party" id="wb-contract-doc-sig-b-name">Counterparty</p>
               <p class="wb-contract-doc-party-b-lock" id="wb-contract-doc-party-b-lock" hidden>
-                Awaiting 2/3 Party A approval before Party B can sign.
+                Awaiting Party A approval.
               </p>
               <div class="wb-contract-doc-signature-pad-wrap wb-contract-doc-signature-pad-wrap--display" id="wb-contract-doc-sig-b-wrap">
                 <canvas
@@ -983,7 +1016,8 @@
     </div>
   </dialog>
 
-  <script src="breadcrumb.js"></script>
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
   <script src="user-teams.js"></script>

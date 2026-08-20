@@ -2930,6 +2930,7 @@
       var active = window.StarlingUserTeams.getActiveTeam();
       if (active && active.id) return active.id;
     }
+    if (window.StarlingUserTeams) return null;
     try {
       var raw = localStorage.getItem("starling-active-team");
       if (!raw) return null;
@@ -3128,13 +3129,6 @@
     var board = boardId || ctx.board;
     if (board) url += "&board=" + encodeURIComponent(board);
     return appendWhiteboardContext(url);
-  }
-
-  function updateHireBackNavigation() {
-    var backUrl = whiteboardBackUrlFromQuery(location.search);
-    if (!backUrl) return;
-    var trailBack = document.querySelector(".page-trail-back");
-    if (trailBack) trailBack.href = backUrl;
   }
 
   function updateHireSignInReturnUrl() {
@@ -4901,9 +4895,7 @@
     var toggle = els.mapCollapseToggle;
     if (!panel || panel.hidden || !toggle) return;
 
-    if (!hasSearchAreaChosen()) {
-      state.mapAreaExpanded = true;
-    } else if (state.mapAreaExpanded === null) {
+    if (state.mapAreaExpanded === null) {
       state.mapAreaExpanded = false;
     }
 
@@ -4926,9 +4918,6 @@
     var key = mapHomeKey(home);
     if (key && key !== lastMapHomeKey) {
       state.mapAreaExpanded = false;
-    }
-    if (!key) {
-      state.mapAreaExpanded = true;
     }
     lastMapHomeKey = key;
     updateMapPanelCollapseUI();
@@ -5058,7 +5047,7 @@
         : null;
       lastMapHomeKey = mapHomeKey(initialHome);
       if (state.mapAreaExpanded === null) {
-        state.mapAreaExpanded = !hasSearchAreaChosen();
+        state.mapAreaExpanded = false;
       }
     }
 
@@ -5799,7 +5788,6 @@
 
     if (els.mapCollapseToggle) {
       els.mapCollapseToggle.addEventListener("click", function () {
-        if (!hasSearchAreaChosen()) return;
         state.mapAreaExpanded = !state.mapAreaExpanded;
         updateMapPanelCollapseUI();
         if (state.mapAreaExpanded && window.StarlingBusinessMap) {
@@ -6300,7 +6288,6 @@
       maybeRefreshBidTitleFromSearch();
     }
 
-    updateHireBackNavigation();
     updateHireSignInReturnUrl();
 
     window.addEventListener("focus", function () {

@@ -9,16 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
   <link rel="stylesheet" href="team-publish.css" />
 </head>
 <body class="publish-page">
   <div class="top-bar publish-top-bar">
     <div class="top-bar-inner">
       <nav class="top-bar-tabs" aria-label="Site sections">
-        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="index.html">The Commons</a>
         <a class="top-bar-tab is-active" href="my-teams.html">Teams</a>
-        <a class="top-bar-tab" href="issues.html">Issues</a>
       </nav>
       <div class="top-bar-actions">
         <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
@@ -32,7 +31,7 @@
     <header class="publish-header">
       <div class="publish-header-emoji" id="publish-team-emoji" aria-hidden="true">🐦</div>
       <div class="publish-header-text">
-        <p class="publish-eyebrow">Publish to Community Desk</p>
+        <p class="publish-eyebrow">Publish to The Commons</p>
         <h1 class="publish-title-main" id="publish-team-name">Team</h1>
         <p class="publish-intro">
           Write articles for the community Desk section. Share news, highlight team achievements and motivate others to do good work. After you finish, your team votes —
@@ -97,7 +96,7 @@
           <h3 id="publish-vote-title">Community vote in progress</h3>
           <p class="publish-vote-lead">
             Team members vote with their treasury vote weight. When yes votes reach
-            <strong>51% of total vote weight</strong>, this article is published on the Community Desk.
+            <strong>51% of total vote weight</strong>, this article is published on The Commons.
           </p>
           <div class="publish-vote-bar-wrap">
             <div class="publish-vote-bar-label">
@@ -113,7 +112,7 @@
         </section>
 
         <div class="publish-status-banner publish-status-banner--success" id="publish-published-banner" hidden role="status">
-          This article is live on the <a href="index.html#community-team-news">Community Desk news section</a>.
+          This article is live on the <a href="index.html#community-team-news">The Commons news section</a>.
         </div>
       </div>
 
@@ -123,7 +122,8 @@
 
   <p class="publish-status-toast" id="publish-status-toast" role="status" aria-live="polite" hidden></p>
 
-  <script src="breadcrumb.js"></script>
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
   <script src="session.js"></script>
   <script src="user-teams.js"></script>
   <script src="community-news-data.js"></script>

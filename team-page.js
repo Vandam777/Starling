@@ -11,7 +11,7 @@
   }
 
   var AVATAR_COLORS = [
-    "#7c3aed",
+    "#000000",
     "#db2777",
     "#2563eb",
     "#059669",
@@ -142,6 +142,9 @@
       if (active) return active;
     }
 
+    // Account-scoped teams live in StarlingUserTeams; do not fall back to the shared key.
+    if (window.StarlingUserTeams) return null;
+
     var raw = readStorage(STORAGE_KEY);
     if (!raw) return null;
     try {
@@ -153,10 +156,11 @@
 
   function saveTeam() {
     if (!team) return;
-    writeStorage(STORAGE_KEY, JSON.stringify(team));
     if (window.StarlingUserTeams) {
       window.StarlingUserTeams.upsertTeam(team);
+      return;
     }
+    writeStorage(STORAGE_KEY, JSON.stringify(team));
   }
 
   function slugify(name) {
@@ -1590,7 +1594,7 @@
       var li = document.createElement("li");
       li.className = "feed-post";
 
-      var author = findMember(post.authorId) || { name: "Member", color: "#7c3aed", emoji: "?" };
+      var author = findMember(post.authorId) || { name: "Member", color: "#000000", emoji: "?" };
 
       var header = document.createElement("div");
       header.className = "feed-post-header";
@@ -1702,6 +1706,9 @@
     profilePreviewEl.setAttribute("role", "dialog");
     profilePreviewEl.hidden = true;
     document.body.appendChild(profilePreviewEl);
+    if (window.StarlingProfileBadges) {
+      window.StarlingProfileBadges.bindTooltips(profilePreviewEl);
+    }
     profilePreviewEl.addEventListener("mouseenter", function () {
       clearTimeout(profilePreviewHideTimer);
     });
@@ -1722,7 +1729,34 @@
     clearTimeout(profilePreviewHideTimer);
     profilePreviewHideTimer = setTimeout(function () {
       if (profilePreviewEl) profilePreviewEl.hidden = true;
+      if (window.StarlingProfileBadges) window.StarlingProfileBadges.hideTooltip();
     }, 120);
+  }
+
+  function profileBadgeSectionsHtml(member) {
+    if (!window.StarlingProfileBadges) return "";
+    return window.StarlingProfileBadges.sectionsHtml(member);
+  }
+
+  function positionProfilePreview(card, trigger) {
+    var margin = 12;
+    var gap = 10;
+    var rect = trigger.getBoundingClientRect();
+    var cardRect = card.getBoundingClientRect();
+    var left = Math.min(
+      Math.max(margin, rect.left),
+      Math.max(margin, window.innerWidth - cardRect.width - margin)
+    );
+    var top = rect.bottom + gap;
+    if (top + cardRect.height > window.innerHeight - margin) {
+      var above = rect.top - cardRect.height - gap;
+      top =
+        above >= margin
+          ? above
+          : Math.max(margin, window.innerHeight - cardRect.height - margin);
+    }
+    card.style.left = left + window.scrollX + "px";
+    card.style.top = top + window.scrollY + "px";
   }
 
   function showProfilePreview(trigger) {
@@ -1736,7 +1770,6 @@
     var joinedLabel = trigger.getAttribute("data-member-joined-label") || "Unknown";
     var profileUrl = trigger.getAttribute("href") || "profile.html";
     var memberId = trigger.getAttribute("data-member-id") || "";
-    var shortName = String(name).split(/\s+/)[0] || name;
 
     card.innerHTML =
       '<div class="profile-hover-card-cover" style="background:' +
@@ -1756,14 +1789,11 @@
       "</a>" +
       '<p class="profile-hover-card-rank">' +
       escapeHtml(rank) +
-      "</p>" +
-      '<p class="profile-hover-card-joined">Joined ' +
+      '<span class="profile-hover-card-joined"> · Joined ' +
       escapeHtml(joinedLabel) +
-      "</p>" +
+      "</span></p>" +
       "</div></div>" +
-      '<p class="profile-hover-card-note">Say hi to ' +
-      escapeHtml(shortName) +
-      " or open the full profile.</p>" +
+      profileBadgeSectionsHtml({ id: memberId, name: name, rank: rank }) +
       '<div class="profile-hover-card-actions">' +
       '<a class="profile-hover-card-btn profile-hover-card-btn--primary" href="' +
       escapeAttr(profileUrl) +
@@ -1775,12 +1805,8 @@
       '">Message</a>' +
       "</div>";
 
-    var rect = trigger.getBoundingClientRect();
-    var left = Math.max(12, rect.left + window.scrollX);
-    var top = rect.bottom + window.scrollY + 10;
-    card.style.left = left + "px";
-    card.style.top = top + "px";
     card.hidden = false;
+    positionProfilePreview(card, trigger);
   }
 
   function startDirectMessageFromPreview(memberId, memberName) {
@@ -2321,17 +2347,16 @@
   function showNoTeamState() {
     document.body.innerHTML =
       '<div class="top-bar"><div class="top-bar-inner">' +
-      '<nav class="top-bar-tabs"><a class="top-bar-tab" href="index.html">Community Desk</a>' +
+      '<nav class="top-bar-tabs"><a class="top-bar-tab" href="index.html">The Commons</a>' +
       '<a class="top-bar-tab is-active" href="team-page.html">My Team</a>' +
-      '<a class="top-bar-tab" href="issues.html">Issues</a>' +
       '</nav>' +
       '<div class="top-bar-actions"><a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a></div></div></div>' +
       '<main style="max-width:480px;margin:4rem auto;padding:2rem;text-align:center;font-family:Source Sans 3,sans-serif">' +
       "<h1>No team yet</h1>" +
       "<p style=\"color:#6b6280\">Launch a team from onboarding, or join an existing one.</p>" +
-      '<p style="margin-top:1.5rem"><a href="my-teams.html" style="color:#7c3aed;font-weight:700">My teams</a> · ' +
-      '<a href="create-team.html" style="color:#7c3aed;font-weight:700">Create a team</a> · ' +
-      '<a href="join-team.html" style="color:#7c3aed;font-weight:700">Join a team</a></p></main>';
+      '<p style="margin-top:1.5rem"><a href="my-teams.html" style="color:#000000;font-weight:700">My teams</a> · ' +
+      '<a href="create-team.html" style="color:#000000;font-weight:700">Create a team</a> · ' +
+      '<a href="join-team.html" style="color:#000000;font-weight:700">Join a team</a></p></main>';
   }
 
   function init() {

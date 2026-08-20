@@ -15,7 +15,7 @@
     crossorigin=""
   />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
   <link rel="stylesheet" href="hire.css" />
   <link rel="stylesheet" href="hire-notes.css" />
   <link rel="stylesheet" href="business-map.css" />
@@ -24,9 +24,8 @@
   <div class="top-bar">
     <div class="top-bar-inner">
       <nav class="top-bar-tabs" aria-label="Site sections">
-        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="index.html">The Commons</a>
         <a class="top-bar-tab" href="my-teams.html">Teams</a>
-        <a class="top-bar-tab" href="issues.html">Issues</a>
       </nav>
       <div class="top-bar-actions">
         <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
@@ -227,14 +226,14 @@
 
     </section>
 
-    <section class="bizmap-panel" id="hireMapPanel" aria-label="Find services and businesses near you">
+    <section class="bizmap-panel is-collapsed" id="hireMapPanel" aria-label="Find services and businesses near you">
       <div class="hire-bid-step hire-bid-step--inline" id="hireBidStep3Wrap" hidden aria-labelledby="hireBidStep3Title">
         <p class="hire-bid-step-eyebrow">Step 3</p>
         <h2 class="hire-bid-step-title" id="hireBidStep3Title">Where should we search?</h2>
         <p class="hire-bid-step-lede">Set your search area on the map below, then post when you are ready.</p>
       </div>
 
-      <button type="button" class="bizmap-collapse-toggle" id="hireMapCollapseToggle" aria-expanded="true" aria-controls="hireMapCollapseBody">
+      <button type="button" class="bizmap-collapse-toggle" id="hireMapCollapseToggle" aria-expanded="false" aria-controls="hireMapCollapseBody">
         <span class="bizmap-collapse-toggle-main">
           <span class="bizmap-collapse-title">Search area</span>
           <span class="bizmap-collapse-summary" id="hireMapCollapseSummary">Set your home location and search radius</span>
@@ -493,7 +492,8 @@
     crossorigin=""
   ></script>
   <script src="business-map.js"></script>
-  <script src="breadcrumb.js"></script>
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
   <script src="session.js"></script>
   <script src="user-teams.js"></script>
   <script src="credibility-stars.js"></script>

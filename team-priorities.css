@@ -1,7 +1,7 @@
 /* Ranker-inspired priorities management */
 
 .priorities-page {
-  background: #f0f2f5;
+  background: #ffffff;
   min-height: 100vh;
 }
 
@@ -23,7 +23,7 @@
   padding: 0.75rem clamp(1rem, 3vw, 2rem) 0;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #7c3aed;
+  color: #000000;
   text-decoration: none;
   text-align: left;
 }
@@ -72,7 +72,7 @@
   gap: 0.35rem;
   padding: 0.4rem 0.75rem;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border-radius: 0;
   background: #fff;
   color: #374151;
   font: inherit;
@@ -82,9 +82,9 @@
 }
 
 .priorities-history-btn:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #c084fc;
-  color: #7c3aed;
+  background: #000000;
+  border-color: #000000;
+  color: #49eacb;
 }
 
 .priorities-history-btn:disabled {
@@ -95,7 +95,7 @@
 .priorities-main {
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }
@@ -138,7 +138,7 @@
 
 .ranker-complete-btn,
 .ranker-delete-btn {
-  border-radius: 6px;
+  border-radius: 0;
   background: #fff;
   font: inherit;
   font-weight: 600;
@@ -154,7 +154,7 @@
 }
 
 .ranker-complete-btn:hover {
-  background: #f0fdf4;
+  background: #fafafa;
   border-color: #4ade80;
 }
 
@@ -171,7 +171,7 @@
   font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.2;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid transparent;
   background: transparent;
   color: #9ca3af;
@@ -198,7 +198,8 @@
 
 .ranker-item--completed .ranker-rank,
 .ranker-item--completed .ranker-title,
-.ranker-item--completed .ranker-desc {
+.ranker-item--completed .ranker-desc,
+.ranker-item--completed .ranker-meta {
   color: #6b7280;
   font-weight: 500;
   text-decoration: line-through;
@@ -225,22 +226,22 @@
   color: #9ca3af;
   text-align: center;
   line-height: 1;
+  min-width: 3.25rem;
 }
 
-.ranker-item:nth-child(1) .ranker-rank {
+.ranker-item--pending .ranker-rank {
   color: #d97706;
 }
 
-.ranker-item:nth-child(2) .ranker-rank,
-.ranker-item:nth-child(3) .ranker-rank {
+.ranker-item--case:not(.ranker-item--completed):not(.ranker-item--pending) .ranker-rank {
   color: #6b7280;
 }
 
 .ranker-thumb {
   width: 4rem;
   height: 4rem;
-  border-radius: 6px;
-  background: linear-gradient(145deg, #ede9fe, #f3e8ff);
+  border-radius: 0;
+  background: linear-gradient(145deg, #f5f5f5, #f5f5f5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -248,8 +249,26 @@
   flex-shrink: 0;
 }
 
+.ranker-thumb--file {
+  color: #334155;
+}
+
+.ranker-item--pending .ranker-thumb--file {
+  color: #0f172a;
+}
+
+.ranker-item--completed .ranker-thumb--file {
+  color: #94a3b8;
+}
+
 .ranker-body {
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.ranker-body:hover .ranker-title {
+  text-decoration: underline;
 }
 
 .ranker-title {
@@ -258,6 +277,54 @@
   font-weight: 700;
   color: #111827;
   line-height: 1.35;
+}
+
+.ranker-pending-badge {
+  display: inline-flex;
+  margin: 0 0 0.35rem;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid #f59e0b;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.ranker-meta {
+  margin: 0 0 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.ranker-item--pending {
+  background: #fffbeb;
+}
+
+.ranker-item--pending:hover {
+  background: #fff7ed;
+}
+
+.ranker-section-label {
+  list-style: none;
+  margin: 1rem 0 0.35rem;
+  padding: 0.45rem 0.15rem 0.2rem;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.ranker-section-label:first-child {
+  margin-top: 0;
+  border-top: none;
+  padding-top: 0;
 }
 
 .ranker-desc {
@@ -283,7 +350,7 @@
   height: 2rem;
   padding: 0;
   border: 1px solid #e5e7eb;
-  border-radius: 4px;
+  border-radius: 0;
   background: #fff;
   color: #6b7280;
   cursor: pointer;
@@ -291,13 +358,13 @@
 }
 
 .ranker-vote-btn:hover {
-  background: #f3e8ff;
-  border-color: #c084fc;
-  color: #7c3aed;
+  background: #f5f5f5;
+  border-color: #000000;
+  color: #000000;
 }
 
 .ranker-vote-btn:active {
-  background: #ede9fe;
+  background: #f5f5f5;
 }
 
 .ranker-vote-score {
@@ -332,7 +399,7 @@
   width: 100%;
   padding: 0.6rem 0.75rem;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.9rem;
   box-sizing: border-box;
@@ -340,17 +407,17 @@
 
 .priorities-add-input:focus,
 .priorities-add-textarea:focus {
-  outline: 2px solid #c084fc;
+  outline: 2px solid #000000;
   outline-offset: 1px;
-  border-color: #c084fc;
+  border-color: #000000;
 }
 
 .priorities-add-btn {
   align-self: flex-start;
   padding: 0.55rem 1.25rem;
   border: none;
-  border-radius: 6px;
-  background: #7c3aed;
+  border-radius: 0;
+  background: #000000;
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -359,7 +426,8 @@
 }
 
 .priorities-add-btn:hover {
-  background: #6d28d9;
+  background: #49eacb;
+  color: #000;
 }
 
 @media (max-width: 640px) {
@@ -395,10 +463,10 @@
 /* Sidebar preview on team page */
 .team-priorities-panel {
   background: #fff;
-  border: 1px solid #e9d5ff;
+  border: 1px solid #e5e5e5;
   border-radius: var(--radius, 12px);
   padding: 1rem;
-  box-shadow: var(--shadow, 0 4px 20px rgba(167, 139, 250, 0.12));
+  box-shadow: var(--shadow, 0 4px 20px rgba(0, 0, 0, 0.12));
   position: sticky;
   top: 1rem;
   box-sizing: border-box;
@@ -426,12 +494,12 @@
 }
 
 .team-priorities-heading-link {
-  color: #5b21b6;
+  color: #111111;
   text-decoration: none;
 }
 
 .team-priorities-heading-link:hover {
-  color: #7c3aed;
+  color: #000000;
   text-decoration: underline;
 }
 
@@ -450,7 +518,7 @@
 }
 
 .priorities-preview-list:focus-visible {
-  outline: 2px solid #a78bfa;
+  outline: 2px solid #404040;
   outline-offset: 2px;
 }
 
@@ -459,16 +527,16 @@
 }
 
 .priorities-preview-list::-webkit-scrollbar-thumb {
-  background: #ddd6fe;
-  border-radius: 3px;
+  background: #e5e5e5;
+  border-radius: 0;
 }
 
 .priorities-preview-list::-webkit-scrollbar-thumb:hover {
-  background: #c4b5fd;
+  background: #d4d4d4;
 }
 
 .priorities-preview-item {
-  border-bottom: 1px solid #f3e8ff;
+  border-bottom: 1px solid #f5f5f5;
   font-size: 0.85rem;
   line-height: 1.4;
 }
@@ -483,17 +551,17 @@
   gap: 0.5rem;
   padding: 0.5rem 0.35rem;
   margin: 0 -0.35rem;
-  border-radius: 6px;
+  border-radius: 0;
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .priorities-preview-item--active .priorities-preview-link {
-  background: #f3e8ff;
+  background: #f5f5f5;
 }
 
 .priorities-preview-item--active .priorities-preview-link:hover {
-  background: #ede9fe;
+  background: #f5f5f5;
 }
 
 .priorities-preview-item--inactive .priorities-preview-link {
@@ -507,7 +575,7 @@
 .priorities-preview-num {
   flex-shrink: 0;
   font-weight: 800;
-  min-width: 1.25rem;
+  min-width: 2.5rem;
 }
 
 .priorities-preview-item--active .priorities-preview-num {
@@ -587,6 +655,89 @@
   margin: 0;
 }
 
+.priorities-preview-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.priorities-preview-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.priorities-preview-file-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  margin-top: 0.1rem;
+  color: #334155;
+}
+
+.priorities-preview-item--active .priorities-preview-file-icon {
+  color: #0f172a;
+}
+
+.priorities-preview-item--inactive .priorities-preview-file-icon,
+.priorities-preview-item--completed .priorities-preview-file-icon {
+  color: #94a3b8;
+}
+
+.priorities-preview-pending-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid #f59e0b;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.priorities-preview-item--pending.priorities-preview-item--active {
+  outline: 1px solid rgba(245, 158, 11, 0.45);
+  background: #fffbeb;
+}
+
+.priorities-preview-item--pending.priorities-preview-item--active .priorities-preview-link {
+  background: #fffbeb;
+}
+
+.priorities-preview-section-label {
+  list-style: none;
+  margin: 0.65rem 0 0.2rem;
+  padding: 0.35rem 0.1rem 0.15rem;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.priorities-preview-meta {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.25;
+}
+
+.priorities-preview-item--active .priorities-preview-meta {
+  color: #475569;
+}
+
+.priorities-preview-item--inactive .priorities-preview-meta {
+  color: #94a3b8;
+}
+
 .priorities-preview-item--empty {
   list-style: none;
   margin: 0;
@@ -602,7 +753,7 @@
 }
 
 .priorities-preview-empty a {
-  color: #7c3aed;
+  color: #000000;
   font-weight: 700;
   text-decoration: none;
 }
@@ -616,10 +767,10 @@
   flex-shrink: 0;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #f3e8ff;
+  border-top: 1px solid #f5f5f5;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #7c3aed;
+  color: #000000;
   text-align: center;
   text-decoration: none;
 }
@@ -629,7 +780,7 @@
 }
 
 .ranker-item--context {
-  background: #f5f3ff;
+  background: #fafafa;
 }
 
 .ranker-context-menu {
@@ -640,7 +791,7 @@
   padding: 0.35rem 0;
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
@@ -678,7 +829,7 @@
 
 .ranker-context-menu-item--complete:hover,
 .ranker-context-menu-item--complete:focus {
-  background: #f0fdf4;
+  background: #fafafa;
 }
 
 .ranker-context-menu-item[hidden] {
@@ -707,10 +858,79 @@
   min-height: 0;
   height: auto;
   max-height: none;
+  padding: 0.65rem 0.7rem 0.7rem;
+}
+
+.team-sidebar-column .team-priorities-heading {
+  margin: 0 0 0.35rem;
+  font-size: 0.8125rem;
+}
+
+.team-sidebar-column .priorities-preview-item {
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+
+.team-sidebar-column .priorities-preview-link {
+  gap: 0.35rem;
+  padding: 0.28rem 0.25rem;
+  margin: 0 -0.25rem;
+}
+
+.team-sidebar-column .priorities-preview-num {
+  min-width: 2rem;
+  font-size: 0.7rem;
+}
+
+.team-sidebar-column .priorities-preview-copy {
+  gap: 0.06rem;
+}
+
+.team-sidebar-column .priorities-preview-title-row {
+  gap: 0.25rem;
+}
+
+.team-sidebar-column .priorities-preview-file-icon {
+  margin-top: 0.05rem;
+}
+
+.team-sidebar-column .priorities-preview-file-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.team-sidebar-column .priorities-preview-pending-badge {
+  margin-top: 0.08rem;
+  padding: 0.06rem 0.28rem;
+  font-size: 0.5625rem;
+  letter-spacing: 0.03em;
+}
+
+.team-sidebar-column .priorities-preview-section-label {
+  margin: 0.4rem 0 0.1rem;
+  padding: 0.22rem 0.1rem 0.08rem;
+  font-size: 0.5625rem;
+}
+
+.team-sidebar-column .priorities-preview-meta {
+  font-size: 0.6rem;
+  line-height: 1.2;
+}
+
+.team-sidebar-column .priorities-preview-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.team-sidebar-column .priorities-preview-item--completed .priorities-preview-link {
+  padding-right: 1.35rem;
 }
 
 .team-sidebar-column .priorities-show-more {
   flex-shrink: 0;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  font-size: 0.75rem;
 }
 
 .team-sidebar-column .team-schedule {
@@ -720,9 +940,9 @@
 
 .team-schedule-card {
   background: var(--card, #fff);
-  border: 1px solid var(--border, #e9d5ff);
+  border: 1px solid var(--border, #e5e5e5);
   border-radius: var(--radius, 12px);
-  box-shadow: var(--shadow, 0 4px 20px rgba(167, 139, 250, 0.12));
+  box-shadow: var(--shadow, 0 4px 20px rgba(0, 0, 0, 0.12));
   overflow: hidden;
 }
 
@@ -744,7 +964,7 @@
   font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
   font-size: 1rem;
   font-weight: 700;
-  color: #5b21b6;
+  color: #111111;
   text-align: center;
   letter-spacing: 0.01em;
 }
@@ -756,19 +976,19 @@
   width: 2rem;
   height: 2rem;
   padding: 0;
-  border: 1px solid var(--border, #e9d5ff);
+  border: 1px solid var(--border, #e5e5e5);
   border-radius: var(--radius-sm, 8px);
   background: #fff;
-  color: #7c3aed;
+  color: #000000;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .team-schedule-cal-nav:hover,
 .team-schedule-cal-nav:focus {
-  background: var(--accent-soft, #f3e8ff);
-  border-color: var(--border-strong, #c4b5fd);
-  color: #6d28d9;
+  background: var(--accent-soft, #f5f5f5);
+  border-color: var(--border-strong, #d4d4d4);
+  color: #000000;
   outline: none;
 }
 
@@ -818,12 +1038,12 @@
 }
 
 .team-schedule-day:hover:not(:disabled) {
-  background: var(--accent-soft, #f3e8ff);
-  border-color: #ede9fe;
+  background: var(--accent-soft, #f5f5f5);
+  border-color: #f5f5f5;
 }
 
 .team-schedule-day:focus-visible {
-  outline: 2px solid var(--accent, #c084fc);
+  outline: 2px solid var(--accent, #000000);
   outline-offset: 1px;
 }
 
@@ -832,20 +1052,20 @@
 }
 
 .team-schedule-day--outside.team-schedule-day--selected {
-  color: #5b21b6;
+  color: #111111;
 }
 
 .team-schedule-day--selected {
-  background: linear-gradient(180deg, #f3e8ff 0%, #ede9fe 100%);
-  border-color: var(--border-strong, #c4b5fd);
-  color: #5b21b6;
-  box-shadow: 0 1px 4px rgba(124, 58, 237, 0.12);
+  background: linear-gradient(180deg, #f5f5f5 0%, #f5f5f5 100%);
+  border-color: var(--border-strong, #d4d4d4);
+  color: #111111;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
 .team-schedule-day--today:not(.team-schedule-day--selected) {
-  border-color: var(--accent, #c084fc);
-  color: #6d28d9;
-  background: #faf5ff;
+  border-color: var(--accent, #000000);
+  color: #000000;
+  background: #fafafa;
 }
 
 .team-schedule-day-dot {
@@ -856,10 +1076,10 @@
   height: 5px;
   margin-left: -2.5px;
   border-radius: 50%;
-  background: #7c3aed;
+  background: #000000;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
 
 .team-schedule-day--selected .team-schedule-day-dot {
-  background: #6d28d9;
+  background: #000000;
 }

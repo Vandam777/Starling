@@ -319,7 +319,7 @@
             vote
           );
           if (currentArticle && currentArticle.status === "published") {
-            showToast("Approved! Article published to Community Desk.");
+            showToast("Approved! Article published to The Commons.");
           } else {
             showToast("Vote recorded.");
           }
@@ -380,7 +380,7 @@
             vote
           );
           if (currentArticle && currentArticle.status === "published") {
-            showToast("Approved! Article published to Community Desk.");
+            showToast("Approved! Article published to The Commons.");
           } else {
             showToast("Vote recorded for " + memberId + ".");
           }
@@ -422,7 +422,7 @@
         }
         if (
           !window.confirm(
-            "Submit this article for a team vote?\n\nIt will appear on the Community Desk only after yes votes reach 51% of total vote weight."
+            "Submit this article for a team vote?\n\nIt will appear on The Commons only after yes votes reach 51% of total vote weight."
           )
         ) {
           return;

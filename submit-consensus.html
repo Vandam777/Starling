@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customize consensus — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="consensus-system.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+</head>
+<body class="consensus-page">
+  <main class="consensus-main">
+    <header class="consensus-header">
+      <h1>Customize a consensus system</h1>
+      <p class="consensus-subtitle">
+        Name how your team will decide together. You can refine the rules later in team settings.
+      </p>
+    </header>
+
+    <form class="consensus-form consensus-custom-form" id="submit-consensus-form" novalidate>
+      <div class="consensus-custom-field">
+        <label class="consensus-custom-label" for="custom-consensus-name">System name</label>
+        <input
+          type="text"
+          class="consensus-custom-input"
+          id="custom-consensus-name"
+          name="consensusName"
+          maxlength="80"
+          required
+          placeholder="e.g. Consent with a fallback vote"
+        />
+      </div>
+      <div class="consensus-custom-field">
+        <label class="consensus-custom-label" for="custom-consensus-desc">How it works (optional)</label>
+        <textarea
+          class="consensus-custom-textarea"
+          id="custom-consensus-desc"
+          name="consensusDescription"
+          maxlength="500"
+          placeholder="Describe who can propose, how people vote or object, and what happens if you cannot agree."
+        ></textarea>
+      </div>
+
+      <footer class="consensus-footer">
+        <a href="consensus-system.html" class="consensus-back">Back</a>
+        <button type="submit" class="consensus-continue">Continue</button>
+      </footer>
+    </form>
+  </main>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="submit-consensus.js"></script>
+</body>
+</html>

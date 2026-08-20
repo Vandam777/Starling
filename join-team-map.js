@@ -116,6 +116,9 @@
     var toggle = $("joinMapCollapseToggle");
     if (!panel || !toggle) return;
 
+    panel.classList.add("is-collapsed");
+    toggle.setAttribute("aria-expanded", "false");
+
     toggle.addEventListener("click", function () {
       var collapsed = panel.classList.toggle("is-collapsed");
       toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");

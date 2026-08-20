@@ -1,18 +1,18 @@
 /* Member profile — Yahoo Fantasy Sports profile style */
 
 .profile-page {
-  --pf-purple: #6001d2;
-  --pf-purple-dark: #4f01ad;
-  --pf-purple-banner: linear-gradient(135deg, #4f01ad 0%, #6001d2 45%, #7c3aed 100%);
-  --pf-border: #d8dce3;
-  --pf-bg: #f5f6f8;
-  --pf-text: #1a1a1a;
-  --pf-muted: #5c6570;
-  --pf-link: #0066cc;
-  --pf-success: #15803d;
-  --pf-warn: #b45309;
-  --pf-danger: #b91c1c;
-  --pf-max: 960px;
+  --pf-purple: #000000;
+  --pf-purple-dark: #000000;
+  --pf-purple-banner: #000000;
+  --pf-border: #d5d5d5;
+  --pf-bg: #ffffff;
+  --pf-text: #111111;
+  --pf-muted: #6b6b6b;
+  --pf-link: #000000;
+  --pf-success: #111111;
+  --pf-warn: #6b6b6b;
+  --pf-danger: #000000;
+  --pf-max: 1180px;
   margin: 0;
   font-family: var(--font-sans);
   color: var(--pf-text);
@@ -80,7 +80,7 @@
   font-size: 2.75rem;
   font-weight: 700;
   color: #fff;
-  background: #7c3aed;
+  background: #000000;
   border: 3px solid rgba(255, 255, 255, 0.35);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
@@ -114,7 +114,7 @@
   margin-bottom: 0.35rem;
   padding-bottom: 2px;
   cursor: help;
-  border-radius: 6px;
+  border-radius: 0;
   outline: none;
 }
 
@@ -152,7 +152,7 @@
   background: #fff;
   color: var(--pf-text);
   border: 1px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
   opacity: 0;
   visibility: hidden;
@@ -207,7 +207,7 @@
 
 .profile-credibility-popover .profile-tier-step.is-current {
   border-color: var(--pf-purple);
-  background: #f5f0ff;
+  background: #f5f5f5;
 }
 
 .profile-credibility-popover .profile-tier-label {
@@ -229,7 +229,7 @@
   max-width: var(--pf-max);
   background: #fff;
   border: 1px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   position: relative;
   z-index: 1;
@@ -280,7 +280,7 @@
   margin-bottom: 0;
   border-bottom: 2px solid var(--pf-border);
   background: #fff;
-  border-radius: 8px 8px 0 0;
+  border-radius: 0;
   border: 1px solid var(--pf-border);
   border-bottom: 2px solid var(--pf-border);
   overflow: hidden;
@@ -319,7 +319,7 @@
   background: #fff;
   border: 1px solid var(--pf-border);
   border-top: none;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0;
   margin-bottom: 1.5rem;
 }
 
@@ -404,7 +404,7 @@
 .profile-team-emoji {
   width: 2rem;
   height: 2rem;
-  border-radius: 6px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -446,14 +446,14 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.55rem 0.75rem;
-  border-radius: 6px;
+  border-radius: 0;
   border: 1px solid var(--pf-border);
   background: #fafbfc;
 }
 
 .profile-tier-step.is-current {
   border-color: var(--pf-purple);
-  background: #f5f0ff;
+  background: #f5f5f5;
 }
 
 .profile-tier-dots {
@@ -510,7 +510,7 @@
   justify-self: end;
   align-self: start;
   padding: 0.2rem 0.55rem;
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -552,7 +552,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   border: 1px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   background: #fff;
 }
@@ -628,7 +628,7 @@
 .profile-financials-team-emoji {
   width: 2rem;
   height: 2rem;
-  border-radius: 6px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -721,7 +721,7 @@
 /* Chart */
 .profile-chart-card {
   border: 1px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   background: #fafbfc;
 }
@@ -792,7 +792,7 @@
 .profile-analytics-card {
   padding: 0.85rem;
   border: 1px solid var(--pf-border);
-  border-radius: 6px;
+  border-radius: 0;
   background: #fafbfc;
   text-align: center;
 }
@@ -831,7 +831,7 @@
   padding: 4rem 1.5rem;
   background: #fff;
   border: 1px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   margin-top: 2rem;
 }
 
@@ -856,7 +856,7 @@
 
 .profile-availability-disclosure {
   border: 1px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fafbfc;
   overflow: hidden;
 }
@@ -955,12 +955,13 @@
   cursor: pointer;
   background: var(--pf-purple);
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   transition: background 0.15s ease;
 }
 
 .profile-availability-save:hover {
-  background: var(--pf-purple-dark);
+  background: #49eacb;
+  color: #000;
 }
 
 .profile-availability-save:focus-visible {
@@ -976,7 +977,7 @@
 
 .profile-availability-grid-wrap {
   border: 1px solid var(--pf-border);
-  border-radius: 6px;
+  border-radius: 0;
   padding: 0.65rem 0.45rem 0.45rem;
   background: #fff;
 }
@@ -1003,21 +1004,21 @@
   gap: 1rem;
   margin: 0 0 1rem;
   padding: 1rem 1rem;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(96, 1, 210, 0.10) 0%, rgba(192, 132, 252, 0.14) 50%, rgba(251, 113, 133, 0.12) 100%);
+  border-radius: 0;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.05) 50%, rgba(0, 0, 0, 0.04) 100%);
   border: 1px solid rgba(96, 1, 210, 0.20);
 }
 
 .profile-medallions-avatar {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 6px 18px rgba(96, 1, 210, 0.10);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
   flex-shrink: 0;
 }
 
@@ -1084,7 +1085,7 @@
   width: 100%;
   padding: 0.65rem 0.85rem;
   border: 2px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   font: inherit;
   color: var(--pf-text);
@@ -1099,7 +1100,7 @@
 .profile-medallions-select {
   padding: 0.65rem 0.85rem;
   border: 2px solid var(--pf-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   font: inherit;
   color: var(--pf-text);
@@ -1124,7 +1125,7 @@
   flex-direction: column;
   text-decoration: none;
   color: inherit;
-  border-radius: 14px;
+  border-radius: 0;
   overflow: hidden;
   border: 1px solid rgba(96, 1, 210, 0.35);
   background:
@@ -1156,7 +1157,7 @@
 .profile-medallion-cover {
   position: relative;
   aspect-ratio: 1 / 1;
-  background: linear-gradient(135deg, rgba(192, 132, 252, 0.12) 0%, rgba(251, 113, 133, 0.10) 55%, rgba(59, 130, 246, 0.08) 100%);
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.04) 55%, rgba(0, 0, 0, 0.04) 100%);
   overflow: hidden;
   border-bottom: 1px solid rgba(96, 1, 210, 0.2);
 }
@@ -1164,7 +1165,7 @@
 .profile-medallion-starframe {
   position: absolute;
   inset: 4% 3%;
-  background: linear-gradient(135deg, rgba(192, 132, 252, 0.95) 0%, rgba(251, 113, 133, 0.90) 55%, rgba(96, 165, 250, 0.90) 100%);
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.92) 0%, rgba(38, 38, 38, 0.9) 55%, rgba(0, 0, 0, 0.85) 100%);
   clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
   padding: 5px;
   box-shadow: 0 16px 36px rgba(96, 1, 210, 0.24);
@@ -1175,7 +1176,7 @@
   height: 100%;
   clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 0;
 }
 
 .profile-medallion-photo {
@@ -1199,7 +1200,7 @@
   top: 0.6rem;
   left: 0.6rem;
   padding: 0.25rem 0.55rem;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.7rem;
   font-weight: 900;
   text-transform: uppercase;

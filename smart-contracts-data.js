@@ -144,7 +144,14 @@
       return null;
     },
     guideLink: function (typeId) {
-      return typeId ? "smart-contracts.html#" + encodeURIComponent(typeId) : "smart-contracts.html";
+      var url = "smart-contracts.html";
+      try {
+        if (window.location.search) url += window.location.search;
+      } catch (err) {
+        /* ignore */
+      }
+      if (typeId) url += "#" + encodeURIComponent(typeId);
+      return url;
     },
   };
 })();

@@ -144,7 +144,22 @@
       requirements.push("Agree to the team constitution and participation norms on join.");
     }
 
-    requirements.push("Be 18+ or join with a parent/guardian sponsor where required.");
+    var minRanks = [
+      { id: "voter", label: "Voter" },
+      { id: "representative", label: "Representative" },
+      { id: "community-representative", label: "Community Representative" },
+      { id: "senior-representative", label: "Senior representative" },
+    ];
+    var minRank = minRanks[seed % minRanks.length];
+    if (/permissioned/i.test(access) && seed % 2 === 0) {
+      minRank = minRanks[Math.min(minRanks.length - 1, 1 + (seed % 3))];
+    }
+    requirements.push(
+      "Hold at least " + minRank.label + " rank on Starling before your join is accepted."
+    );
+    requirements.push(
+      "Keep an adequate credibility standing for that rank (teams may pause joins if standing drops)."
+    );
     return requirements;
   }
 

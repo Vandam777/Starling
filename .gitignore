@@ -4,6 +4,7 @@ agent-transcripts/
 terminals/
 mcps/
 canvases/
+.tools/
 *.log
 .DS_Store
 Thumbs.db

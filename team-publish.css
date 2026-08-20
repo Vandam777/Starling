@@ -1,21 +1,21 @@
 /* Team publish — Medium / Substack-style article editor */
 
 .publish-page {
-  --pub-max: 1120px;
+  --pub-max: 1180px;
   --pub-editor: 720px;
-  --pub-border: #e4e4e7;
-  --pub-muted: #6b7280;
-  --pub-text: #1a1a1a;
-  --pub-purple: #6001d2;
-  --pub-purple-soft: #f5f0ff;
+  --pub-border: #d5d5d5;
+  --pub-muted: #6b6b6b;
+  --pub-text: #111111;
+  --pub-purple: #000000;
+  --pub-purple-soft: #f5f5f5;
   margin: 0;
   font-family: var(--font-sans);
   color: var(--pub-text);
-  background: #fafafa;
+  background: #ffffff;
 }
 
 .publish-page .publish-top-bar {
-  background: #4f01ad;
+  background: #000000;
   border-bottom: none;
 }
 
@@ -54,7 +54,7 @@
   margin-bottom: 1rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #0066cc;
+  color: #000000;
   text-decoration: none;
 }
 
@@ -75,9 +75,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: 0;
   font-size: 1.5rem;
-  background: #f3e8ff;
+  background: #f5f5f5;
   flex-shrink: 0;
 }
 
@@ -127,7 +127,7 @@
   top: 1rem;
   background: #fff;
   border: 1px solid var(--pub-border);
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -153,7 +153,7 @@
 .publish-new-btn {
   padding: 0.25rem 0.55rem;
   border: 1px solid var(--pub-border);
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.72rem;
   font-weight: 700;
@@ -164,7 +164,7 @@
 
 .publish-new-btn:hover {
   background: var(--pub-purple-soft);
-  border-color: #c4b5fd;
+  border-color: #d4d4d4;
 }
 
 .publish-draft-list {
@@ -214,7 +214,7 @@
   display: inline-block;
   margin-top: 0.25rem;
   padding: 0.1rem 0.4rem;
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -245,7 +245,7 @@
 .publish-templates {
   background: #fff;
   border: 1px solid var(--pub-border);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 1rem;
 }
 
@@ -267,7 +267,7 @@
 .publish-template-btn {
   padding: 0.65rem 0.7rem;
   border: 1px solid var(--pub-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   text-align: left;
   font: inherit;
@@ -276,8 +276,8 @@
 }
 
 .publish-template-btn:hover {
-  border-color: #c4b5fd;
-  background: #faf5ff;
+  border-color: #d4d4d4;
+  background: #fafafa;
 }
 
 .publish-template-btn.is-active {
@@ -301,7 +301,7 @@
 .publish-editor-card {
   background: #fff;
   border: 1px solid var(--pub-border);
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -332,7 +332,7 @@
 .publish-category-select {
   padding: 0.35rem 0.55rem;
   border: 1px solid var(--pub-border);
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.82rem;
   background: #fff;
@@ -346,7 +346,7 @@
 
 .publish-btn {
   padding: 0.4rem 0.85rem;
-  border-radius: 6px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.82rem;
   font-weight: 700;
@@ -361,7 +361,9 @@
 }
 
 .publish-btn--ghost:hover {
-  background: #f8f9fb;
+  background: #000000;
+  border-color: #000000;
+  color: #49eacb;
 }
 
 .publish-btn--primary {
@@ -371,7 +373,9 @@
 }
 
 .publish-btn--primary:hover {
-  background: #4f01ad;
+  background: #49eacb;
+  border-color: #49eacb;
+  color: #000;
 }
 
 .publish-btn--primary:disabled {
@@ -460,7 +464,7 @@
 .publish-vote-panel {
   background: #fff;
   border: 1px solid var(--pub-border);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 1rem 1.1rem;
 }
 
@@ -491,15 +495,15 @@
 
 .publish-vote-bar {
   height: 8px;
-  border-radius: 999px;
+  border-radius: 0;
   background: #f3f4f6;
   overflow: hidden;
 }
 
 .publish-vote-bar-fill {
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #7c3aed, #6001d2);
+  border-radius: 0;
+  background: linear-gradient(90deg, #000000, #000000);
   transition: width 0.25s ease;
 }
 
@@ -562,7 +566,7 @@
 .publish-member-vote-btn {
   padding: 0.15rem 0.45rem;
   border: 1px solid var(--pub-border);
-  border-radius: 4px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.68rem;
   font-weight: 700;
@@ -580,7 +584,7 @@
 
 .publish-status-banner {
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.88rem;
   line-height: 1.45;
 }
@@ -611,7 +615,7 @@
   transform: translateX(-50%);
   margin: 0;
   padding: 0.65rem 1rem;
-  border-radius: 8px;
+  border-radius: 0;
   background: #1a1a1a;
   color: #fff;
   font-size: 0.85rem;

@@ -79,6 +79,9 @@
       if (active) return active;
     }
 
+    // Account-scoped teams live in StarlingUserTeams; do not fall back to the shared key.
+    if (window.StarlingUserTeams) return null;
+
     var raw = readStorage(STORAGE_KEY);
     if (!raw) return null;
     try {
@@ -90,10 +93,11 @@
 
   function saveTeam() {
     if (!team) return;
-    writeStorage(STORAGE_KEY, JSON.stringify(team));
     if (window.StarlingUserTeams) {
       window.StarlingUserTeams.upsertTeam(team);
+      return;
     }
+    writeStorage(STORAGE_KEY, JSON.stringify(team));
   }
 
   function ensureFolders() {

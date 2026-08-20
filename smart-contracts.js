@@ -5,6 +5,18 @@
     return div.innerHTML;
   }
 
+  function restoreBackLink() {
+    var back = document.getElementById("smart-contracts-back");
+    if (!back) return;
+    var url = "priority-whiteboard.html";
+    try {
+      if (window.location.search) url += window.location.search;
+    } catch (err) {
+      /* ignore */
+    }
+    back.href = url;
+  }
+
   function renderGuide() {
     var data = window.StarlingSmartContracts;
     if (!data) return;
@@ -64,8 +76,12 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderGuide);
+    document.addEventListener("DOMContentLoaded", function () {
+      restoreBackLink();
+      renderGuide();
+    });
   } else {
+    restoreBackLink();
     renderGuide();
   }
 })();

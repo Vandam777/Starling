@@ -158,9 +158,9 @@
     if (!countryBoundaryGeoJson) return;
     countryBoundaryLayer = L.geoJSON(countryBoundaryGeoJson, {
       style: {
-        color: "#7c3aed",
+        color: "#000000",
         weight: 2.5,
-        fillColor: "#7c3aed",
+        fillColor: "#000000",
         fillOpacity: 0.08,
       },
     }).addTo(map);
@@ -1013,9 +1013,9 @@
       radiusCircle = L.circle([home.lat, home.lng], {
         radius: km * KM_TO_M,
         className: "bizmap-radius",
-        color: "#7c3aed",
+        color: "#000000",
         weight: 1.5,
-        fillColor: "#7c3aed",
+        fillColor: "#000000",
         fillOpacity: 0.06,
       }).addTo(map);
     }

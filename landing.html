@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Starling helps people form trusted groups, make decisions, pool resources, and accomplish more together."
+  />
+  <title>Starling — Stronger Together</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&family=UnifrakturMaguntia&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body class="landing-page">
+  <canvas
+    class="landing-flock-canvas"
+    id="landing-flock-canvas"
+    aria-hidden="true"
+  ></canvas>
+
+  <header class="landing-header">
+    <div class="landing-header-inner">
+      <a class="landing-brand" href="./landing.html" aria-label="Starling home">
+        <img src="assets/starling-profile-128.png" alt="" width="44" height="44" />
+        <span class="landing-brand-name">Starling</span>
+      </a>
+
+      <nav class="landing-nav" aria-label="Main navigation">
+        <a href="./index.html">The Commons</a>
+        <a href="./teams.html">Find a team</a>
+        <a class="landing-nav-cta top-bar-link top-bar-link--sign-in" href="./auth.html#signin">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero" aria-labelledby="landing-title">
+      <div class="landing-hero-inner">
+        <div class="landing-hero-copy">
+          <p class="landing-eyebrow">A home for collective action</p>
+          <h1 id="landing-title">
+            Good things happen when people
+            <em>move together.</em>
+          </h1>
+          <p class="landing-lede">
+            Find people who share your goals, and turn a good idea into
+            something everyone can own.
+          </p>
+          <div class="landing-actions">
+            <a class="landing-button landing-button--primary" href="./index.html">
+              Explore The Commons
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="landing-button landing-button--quiet" href="./teams.html">
+              Find your team
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-footer-inner">
+      <p>© Starling. Stronger Together.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.documentElement.style.zoom = "1";
+    try {
+      Object.keys(localStorage).forEach(function (key) {
+        if (
+          key.indexOf("starling-page-zoom:") === 0 &&
+          /landing\.html$/i.test(key)
+        ) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch (err) {
+      /* ignore */
+    }
+
+    // Keep file:// navigation inside this project folder.
+    if (location.protocol === "file:") {
+      var folder = location.href.replace(/[#?].*$/, "").replace(/[^/\\]*$/, "");
+      document.querySelectorAll("a[href]").forEach(function (anchor) {
+        var href = anchor.getAttribute("href");
+        if (!href || href.charAt(0) === "#") return;
+        if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return;
+        try {
+          anchor.setAttribute("href", new URL(href, folder).href);
+        } catch (err) {
+          /* ignore */
+        }
+      });
+    }
+  </script>
+  <script src="landing-flock.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+</body>
+</html>

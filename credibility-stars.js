@@ -3,7 +3,7 @@
   var TIER_COLORS = {
     green: "#22c55e",
     blue: "#3b82f6",
-    purple: "#a855f7",
+    purple: "#000000",
     yellow: "#eab308",
   };
   var TIER_LABELS = {
@@ -216,7 +216,7 @@
 
   function buildAvatarHtml(opts) {
     var className = opts.className || "";
-    var bg = opts.background || "#7c3aed";
+    var bg = opts.background || "#000000";
     var emoji = opts.emoji != null ? opts.emoji : "?";
     var size = opts.size || "md";
     var cred = normalizeCredibility(opts.credibility);

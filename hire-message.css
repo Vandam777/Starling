@@ -1,10 +1,10 @@
 .hire-msg-page {
-  --hire-msg-ink: #1e1b2e;
-  --hire-msg-muted: #5c5670;
-  --hire-msg-accent: #7c3aed;
-  --hire-msg-accent-soft: #ede9fe;
-  --hire-msg-border: #e9d5ff;
-  --hire-msg-max: 1040px;
+  --hire-msg-ink: #111111;
+  --hire-msg-muted: #6b6b6b;
+  --hire-msg-accent: #000000;
+  --hire-msg-accent-soft: #f5f5f5;
+  --hire-msg-border: #d5d5d5;
+  --hire-msg-max: 1180px;
   --hire-msg-notes-width: 272px;
 }
 
@@ -39,7 +39,7 @@
   max-height: min(14rem, 38vh);
   padding: 0.65rem 0.7rem 0.75rem;
   border-width: 1px;
-  border-radius: 10px;
+  border-radius: 0;
 }
 
 .hire-msg-folder-wrap .hire-pro-folder--compact .hire-pro-folder-head {
@@ -117,8 +117,8 @@
   padding: 1rem 1.15rem;
   background: #fff;
   border: 1px solid var(--hire-msg-border);
-  border-radius: 14px;
-  box-shadow: 0 4px 18px rgba(124, 58, 237, 0.08);
+  border-radius: 0;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
 }
 
 .hire-msg-pro-avatar {
@@ -162,9 +162,9 @@
   min-height: 420px;
   background: #fff;
   border: 1px solid var(--hire-msg-border);
-  border-radius: 16px;
+  border-radius: 0;
   overflow: hidden;
-  box-shadow: 0 8px 28px rgba(124, 58, 237, 0.1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
 }
 
 .hire-msg-thread {
@@ -172,13 +172,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  background: linear-gradient(180deg, #faf5ff 0%, #fff 120px);
+  background: linear-gradient(180deg, #fafafa 0%, #fff 120px);
 }
 
 .hire-msg-bubble {
   max-width: 85%;
   padding: 0.7rem 0.95rem;
-  border-radius: 14px;
+  border-radius: 0;
   font-size: 0.95rem;
   line-height: 1.45;
   word-break: break-word;
@@ -201,7 +201,7 @@
 
 .hire-msg-video-call {
   margin: 0;
-  border-radius: 12px;
+  border-radius: 0;
   overflow: hidden;
   border: 1px solid #cbd5e1;
   background: #0f172a;
@@ -275,7 +275,7 @@
   left: 0.45rem;
   bottom: 0.4rem;
   padding: 0.15rem 0.4rem;
-  border-radius: 4px;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.55);
   font-size: 0.62rem;
   line-height: 1.2;
@@ -295,7 +295,7 @@
   width: 10px;
   height: 10px;
   border: 1.5px solid #f8fafc;
-  border-radius: 2px;
+  border-radius: 0;
   position: relative;
 }
 
@@ -313,7 +313,7 @@
   position: relative;
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: #334155;
 }
 
@@ -323,7 +323,7 @@
   top: 0;
   width: 43%;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--hire-msg-accent);
 }
 
@@ -344,7 +344,7 @@
 
 .hire-msg-media {
   margin: 0;
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -353,7 +353,7 @@
   width: 100%;
   max-width: 320px;
   height: auto;
-  border-radius: 10px;
+  border-radius: 0;
 }
 
 .hire-msg-media--recording {
@@ -363,7 +363,7 @@
 
 .hire-msg-media--recording img {
   max-width: 360px;
-  border-radius: 8px 8px 0 0;
+  border-radius: 0;
 }
 
 .hire-msg-bubble--pro .hire-msg-media--recording {
@@ -427,7 +427,7 @@
   gap: 0.35rem;
   padding: 0.4rem 0.65rem;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: var(--hire-msg-muted);
   font-family: var(--font-sans);
@@ -479,7 +479,7 @@
   max-height: 140px;
   padding: 0.65rem 0.85rem;
   border: 1px solid var(--hire-msg-border);
-  border-radius: 10px;
+  border-radius: 0;
   font: inherit;
   resize: vertical;
 }
@@ -515,7 +515,7 @@
   max-height: calc(100vh - 5.5rem);
   background:
     linear-gradient(#e8d4a8 0%, #dcc89a 100%);
-  border-radius: 6px 6px 4px 4px;
+  border-radius: 0;
   padding: 0.55rem 0.55rem 0.85rem;
   box-shadow:
     0 1px 0 #c4a574,
@@ -528,7 +528,7 @@
   display: block;
   height: 14px;
   margin: -0.55rem -0.55rem 0.65rem;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   background: repeating-linear-gradient(
     90deg,
     #8b7355 0,
@@ -562,7 +562,7 @@
   height: 1.65rem;
   padding: 0;
   border: 1px solid #b8956a;
-  border-radius: 4px;
+  border-radius: 0;
   background: #f5e6c8;
   color: #5c4a32;
   font-size: 1.1rem;
@@ -595,13 +595,13 @@
 .hire-msg-notes-stack::-webkit-scrollbar-track {
   margin: 0.15rem 0;
   background: rgba(92, 74, 50, 0.12);
-  border-radius: 5px;
+  border-radius: 0;
 }
 
 .hire-msg-notes-stack::-webkit-scrollbar-thumb {
   background: rgba(92, 74, 50, 0.42);
   border: 2px solid transparent;
-  border-radius: 5px;
+  border-radius: 0;
   background-clip: padding-box;
 }
 
@@ -642,7 +642,7 @@
 }
 
 .hire-sticky-note:focus {
-  outline: 2px solid rgba(124, 58, 237, 0.35);
+  outline: 2px solid rgba(0, 0, 0, 0.35);
   outline-offset: 1px;
 }
 
@@ -678,7 +678,7 @@
   bottom: 0.3rem;
   padding: 0.1rem 0.35rem;
   border: none;
-  border-radius: 3px;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.06);
   color: #5c4a32;
   font-size: 0.65rem;

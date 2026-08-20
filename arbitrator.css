@@ -1,18 +1,18 @@
 .arbitrator-page {
-  --arb-ink: #1e1b2e;
-  --arb-ink-muted: #5c5670;
-  --arb-accent: #6d28d9;
-  --arb-accent-soft: #ede9fe;
-  --arb-border: #e9d5ff;
-  --arb-max: 920px;
+  --arb-ink: #111111;
+  --arb-ink-muted: #6b6b6b;
+  --arb-accent: #000000;
+  --arb-accent-soft: #f5f5f5;
+  --arb-border: #d5d5d5;
+  --arb-max: 1180px;
 }
 
 .arb-hero {
   padding: 2.75rem clamp(1.25rem, 4vw, 2rem) 2.5rem;
   text-align: center;
   color: #fff;
-  background: linear-gradient(145deg, #4c1d95 0%, #6d28d9 45%, #7c3aed 100%);
-  border-bottom: 3px solid #a78bfa;
+  background: #000000;
+  border-bottom: 1px solid #111111;
 }
 
 .arb-hero-inner {
@@ -26,7 +26,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #ddd6fe;
+  color: #e5e5e5;
 }
 
 .arb-hero h1 {
@@ -42,7 +42,7 @@
   max-width: 52ch;
   font-size: 1.05rem;
   line-height: 1.55;
-  color: #ede9fe;
+  color: #f5f5f5;
 }
 
 .arb-main {
@@ -71,7 +71,7 @@
   margin: 0 0 0.65rem;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 3vw, 1.75rem);
-  color: #5b21b6;
+  color: #111111;
 }
 
 .arb-section-lede {
@@ -96,7 +96,7 @@
 }
 
 .arb-reasons strong {
-  color: #5b21b6;
+  color: #111111;
 }
 
 .arb-steps {
@@ -156,7 +156,7 @@
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
   font-size: 1.35rem;
-  color: #5b21b6;
+  color: #111111;
 }
 
 .arb-standards {
@@ -267,7 +267,7 @@
 }
 
 .arb-aside-note a {
-  color: #6d28d9;
+  color: #000000;
   font-weight: 600;
   text-decoration: none;
 }

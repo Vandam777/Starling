@@ -84,6 +84,9 @@
       if (active) return active;
     }
 
+    // Account-scoped teams live in StarlingUserTeams; do not fall back to the shared key.
+    if (window.StarlingUserTeams) return null;
+
     var raw = readStorage(STORAGE_KEY);
     if (!raw) return null;
     try {
@@ -127,6 +130,7 @@
   function bindVaultModal(team, data) {
     if (!window.StarlingTeamVaultModal) return;
     window.StarlingTeamVaultModal.init({
+      namespace: vaultNamespace(),
       trigger: el.vaultContractBtn,
       getTeam: function () {
         return team;
@@ -134,7 +138,30 @@
       getData: function () {
         return data;
       },
+      onVaultChange: function () {
+        renderVaultSummary(team);
+      },
     });
+  }
+
+  function renderVaultSummary(team) {
+    if (el.vaultTeam) {
+      el.vaultTeam.textContent = team.name || "Team treasury";
+    }
+    if (el.vaultKas || el.vaultTotal || el.vaultMedallions) {
+      var contractKas = contractKasBalance(team);
+      var medallions = contractMedallionCount(team);
+      if (el.vaultKas) {
+        el.vaultKas.textContent = formatKas(contractKas);
+      }
+      if (el.vaultTotal) {
+        el.vaultTotal.textContent =
+          "≈ " + formatMoney(contractUsdFromKas(contractKas, team));
+      }
+      if (el.vaultMedallions) {
+        el.vaultMedallions.textContent = String(medallions);
+      }
+    }
   }
 
   function minTeamDeposit(investments) {
@@ -209,7 +236,18 @@
     return 92 + Math.round(rnd(seed) * 36);
   }
 
+  function vaultNamespace() {
+    return "team";
+  }
+
+  function vaultStoreOptions() {
+    return { namespace: vaultNamespace() };
+  }
+
   function contractKasBalance(team) {
+    if (window.StarlingTeamVaults && window.StarlingTeamVaults.getKas) {
+      return window.StarlingTeamVaults.getKas(team, vaultStoreOptions());
+    }
     if (isUserCreatedTeam(team)) return 0;
     var seed = hash((team.id || "team") + "::contract-kas");
     var kas = 82000 + (seed % 217000);
@@ -217,6 +255,9 @@
   }
 
   function contractMedallionCount(team) {
+    if (window.StarlingTeamVaults && window.StarlingTeamVaults.getMedallions) {
+      return window.StarlingTeamVaults.getMedallions(team, vaultStoreOptions());
+    }
     if (isUserCreatedTeam(team)) return 0;
     var seed = hash((team.id || "team") + "::contract-medallions");
     return 3 + (seed % 46);
@@ -286,7 +327,7 @@
           id: member.id,
           name: member.name || "Member",
           emoji: member.emoji || "👤",
-          color: member.color || "#7c3aed",
+          color: member.color || "#000000",
           amount: amount,
         };
       });
@@ -401,7 +442,7 @@
         (w - r) +
         '" y2="' +
         gy +
-        '" stroke="#e9d5ff" stroke-width="1" />' +
+        '" stroke="#e5e5e5" stroke-width="1" />' +
         '<text x="' +
         (l - 8) +
         '" y="' +
@@ -451,12 +492,12 @@
     el.spendingChart.innerHTML =
       '<defs>' +
       '<linearGradient id="spendAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="#c084fc" stop-opacity="0.55"/>' +
-      '<stop offset="100%" stop-color="#7c3aed" stop-opacity="0.18"/>' +
+      '<stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>' +
+      '<stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>' +
       "</linearGradient>" +
       '<linearGradient id="spendLineGrad" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0%" stop-color="#a855f7"/>' +
-      '<stop offset="100%" stop-color="#7c3aed"/>' +
+      '<stop offset="0%" stop-color="#262626"/>' +
+      '<stop offset="100%" stop-color="#000000"/>' +
       "</linearGradient>" +
       "</defs>" +
       grid +
@@ -473,7 +514,7 @@
             pointX(i).toFixed(1) +
             '" cy="' +
             pointY(pt.value).toFixed(1) +
-            '" r="3.5" fill="#7c3aed" stroke="#fff" stroke-width="1.5" />'
+            '" r="3.5" fill="#000000" stroke="#fff" stroke-width="1.5" />'
           );
         })
         .join("") +
@@ -716,23 +757,7 @@
         ? "Avg " + formatMoney(Math.round(data.spent30d / 30)) + " / day"
         : "No spending recorded yet";
     }
-    if (el.vaultTeam) {
-      el.vaultTeam.textContent = team.name || "Team treasury";
-    }
-    if (el.vaultKas || el.vaultTotal || el.vaultMedallions) {
-      var contractKas = contractKasBalance(team);
-      var medallions = contractMedallionCount(team);
-      if (el.vaultKas) {
-        el.vaultKas.textContent = formatKas(contractKas);
-      }
-      if (el.vaultTotal) {
-        el.vaultTotal.textContent =
-          "≈ " + formatMoney(contractUsdFromKas(contractKas, team));
-      }
-      if (el.vaultMedallions) {
-        el.vaultMedallions.textContent = String(medallions);
-      }
-    }
+    renderVaultSummary(team);
   }
 
   function renderSpending(team, data, period) {

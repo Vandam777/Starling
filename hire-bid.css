@@ -78,7 +78,7 @@
   margin: 0 1.25rem;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0;
   background: linear-gradient(180deg, rgba(250, 245, 255, 0.2), rgba(233, 213, 255, 0.45));
   cursor: ns-resize;
   touch-action: none;
@@ -88,20 +88,20 @@
   content: "";
   width: 3.25rem;
   height: 0.28rem;
-  border-radius: 999px;
-  background: #c4b5fd;
+  border-radius: 0;
+  background: #d4d4d4;
   transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .hire-bid-columns-resize:hover::before,
 .hire-bid-columns-resize:focus-visible::before,
 .hire-bid-columns-resize.is-dragging::before {
-  background: #7c3aed;
+  background: #000000;
   transform: scaleX(1.08);
 }
 
 .hire-bid-columns-resize:focus-visible {
-  outline: 2px solid #a78bfa;
+  outline: 2px solid #404040;
   outline-offset: 2px;
 }
 
@@ -117,8 +117,8 @@ body.hire-bid-columns-resizing * {
 .hire-bid-zone-results {
   margin: 0.5rem 1.25rem 0;
   padding: 1.1rem 1.15rem 1.25rem;
-  background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
-  border: 2px solid var(--hire-border, #e9d5ff);
+  background: linear-gradient(180deg, #fafafa 0%, #fff 100%);
+  border: 2px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius, 0.75rem);
 }
 
@@ -189,7 +189,7 @@ body.hire-bid-columns-resizing * {
   flex-direction: column;
   padding: 0.8rem;
   background: #fff;
-  border: 2px solid var(--hire-border, #e9d5ff);
+  border: 2px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius, 0.75rem);
 }
 
@@ -203,7 +203,7 @@ body.hire-bid-columns-resizing * {
   margin-bottom: 1.25rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #6d28d9;
+  color: #000000;
   text-decoration: none;
 }
 
@@ -215,8 +215,8 @@ body.hire-bid-columns-resizing * {
   position: relative;
   flex-shrink: 0;
   padding: 0.9rem 2rem 0.9rem 0.9rem;
-  background: linear-gradient(160deg, #faf5ff 0%, #fff 55%);
-  border: 2px solid var(--hire-border, #e9d5ff);
+  background: linear-gradient(160deg, #fafafa 0%, #fff 55%);
+  border: 2px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius, 0.75rem);
 }
 
@@ -226,7 +226,7 @@ body.hire-bid-columns-resizing * {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7c3aed;
+  color: #000000;
 }
 
 .hire-bid-summary-title {
@@ -264,7 +264,7 @@ body.hire-bid-columns-resizing * {
 .hire-bid-summary-desc {
   margin: 0;
   padding-top: 0.85rem;
-  border-top: 1px solid var(--hire-border, #e9d5ff);
+  border-top: 1px solid var(--hire-border, #e5e5e5);
   font-size: 0.875rem;
   line-height: 1.55;
   color: var(--hire-ink-muted, #6b7280);
@@ -362,12 +362,12 @@ body.hire-bid-columns-resizing * {
   overflow: hidden;
   padding: 0.75rem 0.8rem;
   background: #fff;
-  border: 2px solid var(--hire-border, #e9d5ff);
+  border: 2px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius-sm, 0.5rem);
 }
 
 .hire-bid-offer-card.is-accepted {
-  border-color: var(--hire-border, #e9d5ff);
+  border-color: var(--hire-border, #e5e5e5);
   background: #fff;
 }
 
@@ -440,7 +440,7 @@ body.hire-bid-columns-resizing * {
 }
 
 .hire-bid-offer-avatar-link:hover .hire-bid-offer-avatar {
-  border-color: #a78bfa;
+  border-color: #404040;
 }
 
 .hire-bid-offer-avatar {
@@ -454,9 +454,9 @@ body.hire-bid-columns-resizing * {
   justify-content: center;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 2px solid var(--hire-border, #e9d5ff);
-  background: var(--hire-accent-soft, #f3e8ff);
-  color: #6d28d9;
+  border: 2px solid var(--hire-border, #e5e5e5);
+  background: var(--hire-accent-soft, #f5f5f5);
+  color: #000000;
   font-size: 1.125rem;
   font-weight: 700;
 }
@@ -483,9 +483,9 @@ body.hire-bid-columns-resizing * {
 .hire-bid-quick-msg {
   margin: 0 0 0.75rem;
   padding: 0.75rem;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius-sm, 0.5rem);
-  background: #faf5ff;
+  background: #fafafa;
 }
 
 .hire-bid-quick-msg-input {
@@ -510,7 +510,7 @@ body.hire-bid-columns-resizing * {
 .hire-bid-quick-msg-full {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6d28d9;
+  color: #000000;
   text-decoration: none;
 }
 
@@ -545,7 +545,7 @@ body.hire-bid-columns-resizing * {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #6d28d9;
+  color: #000000;
   white-space: nowrap;
 }
 
@@ -620,9 +620,9 @@ body.hire-bid-columns-resizing * {
 .hire-bid-missing {
   padding: 2rem 1.25rem;
   text-align: center;
-  border: 2px dashed var(--hire-border, #e9d5ff);
+  border: 2px dashed var(--hire-border, #e5e5e5);
   border-radius: var(--radius, 0.75rem);
-  background: #faf5ff;
+  background: #fafafa;
 }
 
 .hire-bid-empty h2,
@@ -668,8 +668,8 @@ body.hire-bid-columns-resizing * {
 .hire-bid-counter-current {
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;
-  background: #faf5ff;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  background: #fafafa;
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius-sm, 0.5rem);
 }
 
@@ -679,14 +679,14 @@ body.hire-bid-columns-resizing * {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #7c3aed;
+  color: #000000;
 }
 
 .hire-bid-counter-current-price {
   margin: 0 0 0.35rem;
   font-size: 1.125rem;
   font-weight: 700;
-  color: #6d28d9;
+  color: #000000;
 }
 
 .hire-bid-counter-current-meta {
@@ -698,7 +698,7 @@ body.hire-bid-columns-resizing * {
 .hire-bid-counter-current-msg {
   margin: 0.55rem 0 0;
   padding-top: 0.55rem;
-  border-top: 1px solid var(--hire-border, #e9d5ff);
+  border-top: 1px solid var(--hire-border, #e5e5e5);
   font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--hire-ink, #1e1b2e);
@@ -715,7 +715,7 @@ body.hire-bid-columns-resizing * {
   justify-content: space-between;
   width: 100%;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius-sm, 0.5rem);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -726,7 +726,7 @@ body.hire-bid-columns-resizing * {
 }
 
 .hire-bid-counter-history-toggle:hover {
-  background: #faf5ff;
+  background: #fafafa;
 }
 
 .hire-bid-counter-history-toggle[aria-expanded="true"] {
@@ -750,9 +750,9 @@ body.hire-bid-columns-resizing * {
   list-style: none;
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-top: none;
-  border-radius: 0 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
+  border-radius: 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
   background: #fff;
   max-height: 12rem;
   overflow-y: auto;
@@ -760,7 +760,7 @@ body.hire-bid-columns-resizing * {
 
 .hire-bid-counter-history-item {
   padding: 0.55rem 0;
-  border-bottom: 1px solid #f3e8ff;
+  border-bottom: 1px solid #f5f5f5;
   font-size: 0.8125rem;
 }
 
@@ -784,7 +784,7 @@ body.hire-bid-columns-resizing * {
 }
 
 .hire-bid-counter-history-from--poster {
-  color: #6d28d9;
+  color: #000000;
 }
 
 .hire-bid-counter-history-from--offerer {
@@ -799,7 +799,7 @@ body.hire-bid-columns-resizing * {
 .hire-bid-counter-history-price {
   margin: 0 0 0.2rem;
   font-weight: 600;
-  color: #6d28d9;
+  color: #000000;
 }
 
 .hire-bid-counter-history-msg {
@@ -929,18 +929,18 @@ body.hire-bid-columns-resizing * {
   justify-content: space-between;
   width: 100%;
   padding: 0.4rem 0.55rem;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius-sm, 0.5rem);
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6d28d9;
-  background: #faf5ff;
+  color: #000000;
+  background: #fafafa;
   cursor: pointer;
   text-align: left;
 }
 
 .hire-bid-offer-negotiation-toggle:hover {
-  background: #f3e8ff;
+  background: #f5f5f5;
 }
 
 .hire-bid-offer-negotiation-toggle[aria-expanded="true"] {
@@ -957,26 +957,26 @@ body.hire-bid-columns-resizing * {
   height: 1.25rem;
   padding: 0 0.35rem;
   margin-left: 0.35rem;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.6875rem;
   font-weight: 700;
   color: #fff;
-  background: #7c3aed;
+  background: #000000;
 }
 
 .hire-bid-offer-negotiation-list {
   list-style: none;
   margin: 0;
   padding: 0.45rem 0.55rem;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-top: none;
-  border-radius: 0 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
+  border-radius: 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
   background: #fff;
 }
 
 .hire-bid-offer-negotiation-item {
   padding: 0.4rem 0;
-  border-bottom: 1px solid #f3e8ff;
+  border-bottom: 1px solid #f5f5f5;
   font-size: 0.75rem;
 }
 
@@ -988,7 +988,7 @@ body.hire-bid-columns-resizing * {
   display: inline-block;
   margin-left: 0.35rem;
   padding: 0.05rem 0.35rem;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.625rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -1016,7 +1016,7 @@ body.hire-bid-columns-resizing * {
   justify-content: space-between;
   width: 100%;
   padding: 0.4rem 0.55rem;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-radius: var(--radius-sm, 0.5rem);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1038,9 +1038,9 @@ body.hire-bid-columns-resizing * {
 
 .hire-bid-offer-details-panel {
   padding: 0.65rem 0.75rem;
-  border: 1px solid var(--hire-border, #e9d5ff);
+  border: 1px solid var(--hire-border, #e5e5e5);
   border-top: none;
-  border-radius: 0 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
+  border-radius: 0 var(--radius-sm, 0.5rem) var(--radius-sm, 0.5rem);
   background: #fff;
 }
 
@@ -1094,7 +1094,7 @@ body.hire-bid-columns-resizing * {
   gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6d28d9;
+  color: #000000;
   text-decoration: none;
 }
 

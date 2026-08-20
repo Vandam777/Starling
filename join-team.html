@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -23,9 +23,8 @@
   <div class="top-bar join-top-bar">
     <div class="top-bar-inner">
       <nav class="top-bar-tabs" aria-label="Site sections">
-        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="index.html">The Commons</a>
         <a class="top-bar-tab is-active" href="my-teams.html">Teams</a>
-        <a class="top-bar-tab" href="issues.html">Issues</a>
       </nav>
       <div class="top-bar-actions">
         <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
@@ -44,8 +43,8 @@
   </header>
 
   <main class="join-main">
-    <section class="bizmap-panel join-map-panel" id="joinMapPanel" aria-label="Find teams by area">
-      <button type="button" class="bizmap-collapse-toggle" id="joinMapCollapseToggle" aria-expanded="true" aria-controls="joinMapCollapseBody">
+    <section class="bizmap-panel join-map-panel is-collapsed" id="joinMapPanel" aria-label="Find teams by area">
+      <button type="button" class="bizmap-collapse-toggle" id="joinMapCollapseToggle" aria-expanded="false" aria-controls="joinMapCollapseBody">
         <span class="bizmap-collapse-toggle-main">
           <span class="bizmap-collapse-title">Search area</span>
           <span class="bizmap-collapse-summary" id="joinMapCollapseSummary">Set your home location and search radius</span>
@@ -228,7 +227,7 @@
             <thead>
               <tr>
                 <th scope="col">Team #</th>
-                <th scope="col">Team</th>
+                <th scope="col">Name</th>
                 <th scope="col">Type</th>
                 <th scope="col">Members</th>
                 <th scope="col">Access</th>
@@ -481,7 +480,7 @@
 
   <footer class="join-footer">
     <p>
-      <a href="teams.html">Teams home</a> · <a href="index.html">Community Desk</a>
+      <a href="teams.html">Teams home</a> · <a href="index.html">The Commons</a>
       · <a href="hire.html#offer">Offer services &amp; bid on jobs</a> · <a href="arbitrator.html">Become arbitrator</a>
     </p>
     <p class="join-footer-copy">&copy; Starling. Stronger Together.</p>
@@ -537,7 +536,8 @@
   ></script>
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
   <script src="business-map.js"></script>
-  <script src="breadcrumb.js"></script>
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
   <script src="user-teams.js"></script>

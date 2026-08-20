@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case workspace — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="credibility-stars.css" />
+  <link rel="stylesheet" href="arbitration-case.css" />
+</head>
+<body class="ic-case-page">
+  <div class="ic-empty" id="ic-empty" hidden>
+    <p class="ic-empty-title">Case not found</p>
+    <p class="ic-empty-body">This case file could not be loaded. Return to the panel case list and try again.</p>
+    <a class="ic-btn ic-btn--primary" id="ic-empty-back" href="arbitration-priorities.html">Back to case files</a>
+  </div>
+
+  <div class="ic-app" id="ic-app" hidden>
+    <header class="ic-top">
+      <div class="ic-top-row">
+        <div class="ic-top-left">
+          <a class="ic-back" id="ic-back" href="arbitration-priorities.html" aria-label="Back to case files">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </a>
+          <input
+            type="text"
+            class="ic-title-input"
+            id="ic-title"
+            aria-label="Case title"
+            autocomplete="off"
+          />
+          <button type="button" class="ic-icon-btn" id="ic-settings" title="Case settings" aria-label="Case settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>
+            </svg>
+          </button>
+          <span class="ic-badge" id="ic-status-badge">Pending review</span>
+        </div>
+        <div class="ic-top-right">
+          <button type="button" class="ic-icon-btn" id="ic-search" title="Search fields" aria-label="Search fields">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+            </svg>
+          </button>
+          <button type="button" class="ic-icon-btn ic-bell" id="ic-bell" title="Notifications" aria-label="Notifications">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+            </svg>
+            <span class="ic-bell-count">3</span>
+          </button>
+        </div>
+      </div>
+      <nav class="ic-stepper" id="ic-stepper" aria-label="Case lifecycle">
+        <p class="ic-stepper-progress" id="ic-stepper-progress" aria-live="polite">
+          Step 2 of 7 · Discovery
+        </p>
+        <div class="ic-stepper-track" role="list">
+          <button type="button" class="ic-step" data-stage="document" role="listitem">
+            <span class="ic-step-marker" aria-hidden="true">1</span>
+            <span class="ic-step-label">Documents</span>
+          </button>
+          <span class="ic-step-sep" aria-hidden="true"></span>
+          <button type="button" class="ic-step is-active" data-stage="discovery" role="listitem">
+            <span class="ic-step-marker" aria-hidden="true">2</span>
+            <span class="ic-step-label">Discovery</span>
+          </button>
+          <span class="ic-step-sep" aria-hidden="true"></span>
+          <button type="button" class="ic-step" data-stage="poll" role="listitem">
+            <span class="ic-step-marker" aria-hidden="true">3</span>
+            <span class="ic-step-label">Poll</span>
+          </button>
+          <span class="ic-step-sep" aria-hidden="true"></span>
+          <button type="button" class="ic-step" data-stage="discussion" role="listitem">
+            <span class="ic-step-marker" aria-hidden="true">4</span>
+            <span class="ic-step-label">Discussion</span>
+          </button>
+          <span class="ic-step-sep" aria-hidden="true"></span>
+          <button type="button" class="ic-step" data-stage="sign" role="listitem">
+            <span class="ic-step-marker" aria-hidden="true">5</span>
+            <span class="ic-step-label">Sign</span>
+          </button>
+          <span class="ic-step-sep" aria-hidden="true"></span>
+          <button type="button" class="ic-step" data-stage="review" role="listitem">
+            <span class="ic-step-marker" aria-hidden="true">6</span>
+            <span class="ic-step-label">Review</span>
+          </button>
+          <span class="ic-step-sep" aria-hidden="true"></span>
+          <button type="button" class="ic-step" data-stage="archive" role="listitem">
+            <span class="ic-step-marker" aria-hidden="true">7</span>
+            <span class="ic-step-label">Archive</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <div class="ic-body">
+      <aside class="ic-sidebar" id="ic-sidebar">
+        <div class="ic-sidebar-heading-row">
+          <div class="ic-sidebar-heading" id="ic-sidebar-heading-label">Case information</div>
+          <button
+            type="button"
+            class="ic-icon-btn ic-sidebar-toggle"
+            id="ic-sidebar-hide"
+            title="Hide case information"
+            aria-label="Hide case information"
+            aria-controls="ic-info-nav"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+        </div>
+        <nav class="ic-info-nav" id="ic-info-nav" aria-label="Case information pages">
+          <button type="button" class="ic-info-nav-item is-active" data-info-page="transaction" id="ic-nav-transaction">
+            Transaction information
+          </button>
+          <button type="button" class="ic-info-nav-item" data-info-page="reputation" id="ic-nav-parties">
+            Reputation
+          </button>
+        </nav>
+        <p class="ic-sidebar-footnote">
+          Open a page to capture additional details about this dispute.
+        </p>
+        <button
+          type="button"
+          class="ic-sidebar-expand"
+          id="ic-sidebar-show"
+          title="Show case information"
+          aria-label="Show case information"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+          <span class="ic-sidebar-expand-label">Case information</span>
+        </button>
+      </aside>
+
+      <main class="ic-canvas" id="ic-canvas">
+        <div class="ic-stage" data-stage-panel="document" hidden>
+          <section class="ic-card">
+            <h2 class="ic-card-title">Case documents</h2>
+            <p class="ic-meta" id="ic-doc-meta"></p>
+            <p class="ic-body-text" id="ic-doc-description"></p>
+            <h3 class="ic-subhead">Case file package</h3>
+            <p class="ic-files-lead">
+              Standard materials for reviewing the dispute. Open a file to preview its contents.
+            </p>
+            <ul class="ic-files" id="ic-files" aria-label="Case file package"></ul>
+            <div class="ic-file-preview" id="ic-file-preview" hidden>
+              <div class="ic-file-preview-bar">
+                <div class="ic-file-preview-heading">
+                  <span class="ic-file-preview-type" id="ic-preview-type"></span>
+                  <strong class="ic-file-preview-name" id="ic-preview-name"></strong>
+                </div>
+                <button type="button" class="ic-btn ic-btn--ghost" id="ic-preview-close">Close</button>
+              </div>
+              <p class="ic-file-preview-meta" id="ic-preview-meta"></p>
+              <div class="ic-file-preview-body" id="ic-preview-body"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="ic-stage is-active" data-stage-panel="discovery">
+          <div class="ic-info-page is-active" data-info-panel="transaction" id="page-transaction">
+            <section class="ic-card" id="block-transaction-info" data-focus-target="transaction-info">
+              <h2 class="ic-card-title">Transaction information</h2>
+              <p class="ic-body-text">
+                Values provided automatically from the on-chain record for this case.
+              </p>
+              <dl class="ic-stats" id="ic-tx-stats">
+                <div class="ic-stat">
+                  <dt>Contract type</dt>
+                  <dd id="ic-stat-contract-type">Multisig escrow</dd>
+                </div>
+                <div class="ic-stat">
+                  <dt>Transaction date</dt>
+                  <dd id="ic-stat-tx-date">14 Mar 2026</dd>
+                </div>
+                <div class="ic-stat">
+                  <dt>Parties involved</dt>
+                  <dd id="ic-stat-parties">0xA91c…4f2e · 0x7Bc1…91d0</dd>
+                </div>
+                <div class="ic-stat">
+                  <dt>Amount</dt>
+                  <dd id="ic-stat-amount">12,400 KAS</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+
+          <div class="ic-info-page" data-info-panel="reputation" id="page-reputation" hidden>
+            <section class="ic-card">
+              <h2 class="ic-card-title">Reputation</h2>
+              <p class="ic-body-text">
+                Two party reputation documents for this dispute. Open each file to review
+                that party’s account history, dispute record, and honesty votes before ruling.
+              </p>
+              <p class="ic-files-lead">
+                Open a document to reveal that party’s full reputation report.
+              </p>
+              <ul class="ic-rep-docs" id="ic-reputation-list" aria-label="Party reputation documents"></ul>
+            </section>
+          </div>
+
+          <div class="ic-info-page" data-info-panel="messages" id="page-messages" hidden>
+            <section class="ic-card">
+              <h2 class="ic-card-title">Party messages</h2>
+              <p class="ic-body-text">
+                Contact each side directly to collect further details. Threads are kept separate
+                and colour coded so the claimant and respondent are never confused.
+              </p>
+              <div class="ic-chat-grid">
+                <section class="ic-chat" data-party-role="claimant">
+                  <header class="ic-chat-head">
+                    <span class="ic-chat-avatar" id="ic-chat-claimant-avatar" aria-hidden="true">🧭</span>
+                    <div class="ic-chat-heading">
+                      <span class="ic-chat-role">Claimant</span>
+                      <strong class="ic-chat-name" id="ic-chat-claimant-name">Claimant</strong>
+                      <span class="ic-chat-wallet" id="ic-chat-claimant-wallet"></span>
+                    </div>
+                    <span class="ic-chat-tag">Filed the claim</span>
+                  </header>
+                  <div
+                    class="ic-chat-thread"
+                    id="ic-chat-claimant-thread"
+                    role="log"
+                    aria-live="polite"
+                    aria-label="Message thread with the claimant"
+                  ></div>
+                  <form class="ic-chat-composer" data-party-role="claimant">
+                    <label class="visually-hidden" for="ic-chat-claimant-input">Message the claimant</label>
+                    <textarea
+                      class="ic-chat-input"
+                      id="ic-chat-claimant-input"
+                      rows="1"
+                      placeholder="Message the claimant…"
+                      autocomplete="off"
+                    ></textarea>
+                    <button type="submit" class="ic-chat-send" aria-label="Send message to the claimant">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M3.4 20.4l17.5-8.4a.7.7 0 0 0 0-1.2L3.4 2.4a.7.7 0 0 0-1 .7L4 10.2l10 1.8L4 13.8l-1.6 7.1a.7.7 0 0 0 1 .5z"/>
+                      </svg>
+                    </button>
+                  </form>
+                </section>
+
+                <section class="ic-chat" data-party-role="respondent">
+                  <header class="ic-chat-head">
+                    <span class="ic-chat-avatar" id="ic-chat-respondent-avatar" aria-hidden="true">🏪</span>
+                    <div class="ic-chat-heading">
+                      <span class="ic-chat-role">Respondent</span>
+                      <strong class="ic-chat-name" id="ic-chat-respondent-name">Respondent</strong>
+                      <span class="ic-chat-wallet" id="ic-chat-respondent-wallet"></span>
+                    </div>
+                    <span class="ic-chat-tag">Answering the claim</span>
+                  </header>
+                  <div
+                    class="ic-chat-thread"
+                    id="ic-chat-respondent-thread"
+                    role="log"
+                    aria-live="polite"
+                    aria-label="Message thread with the respondent"
+                  ></div>
+                  <form class="ic-chat-composer" data-party-role="respondent">
+                    <label class="visually-hidden" for="ic-chat-respondent-input">Message the respondent</label>
+                    <textarea
+                      class="ic-chat-input"
+                      id="ic-chat-respondent-input"
+                      rows="1"
+                      placeholder="Message the respondent…"
+                      autocomplete="off"
+                    ></textarea>
+                    <button type="submit" class="ic-chat-send" aria-label="Send message to the respondent">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M3.4 20.4l17.5-8.4a.7.7 0 0 0 0-1.2L3.4 2.4a.7.7 0 0 0-1 .7L4 10.2l10 1.8L4 13.8l-1.6 7.1a.7.7 0 0 0 1 .5z"/>
+                      </svg>
+                    </button>
+                  </form>
+                </section>
+              </div>
+              <p class="ic-chat-note">
+                Messages are logged to the case file. Press Enter to send, Shift + Enter for a new line.
+              </p>
+            </section>
+          </div>
+
+          <div class="ic-info-page" data-info-panel="onchain" id="page-onchain" hidden>
+            <section class="ic-card">
+              <h2 class="ic-card-title">On-chain evidence</h2>
+              <p class="ic-body-text">
+                Note explorer links, contract events, and other blockchain artifacts that support either side’s account of what happened.
+              </p>
+              <div class="ic-question">
+                <label class="ic-label" for="ic-onchain-notes">Evidence notes</label>
+                <textarea class="ic-textarea" id="ic-onchain-notes" name="onchain-notes" rows="6" placeholder="Tx links, event logs, block references…"></textarea>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="ic-stage" data-stage-panel="poll" hidden>
+          <section class="ic-card">
+            <h2 class="ic-card-title">Panel poll</h2>
+            <p class="ic-body-text">
+              Cast your vote for which party should win this case. Results stay hidden until you vote,
+              then the tally and every voting arbitrator’s name are revealed.
+            </p>
+            <div class="ic-poll" id="ic-poll">
+              <div class="ic-poll-choices" id="ic-poll-choices"></div>
+              <div class="ic-poll-results" id="ic-poll-results" hidden>
+                <h3 class="ic-poll-results-title">Voting results</h3>
+                <div class="ic-poll-totals" id="ic-poll-totals"></div>
+              </div>
+              <p class="ic-poll-locked" id="ic-poll-locked">
+                Vote for a party to unlock the panel tally and see who has voted.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <div class="ic-stage" data-stage-panel="discussion" hidden>
+          <section class="ic-card">
+            <h2 class="ic-card-title">Panel discussion</h2>
+            <p class="ic-body-text">
+              Private to the arbitration panel. Record your opinion on the case and discuss with
+              other arbitrators before review — parties cannot see this thread.
+            </p>
+            <div class="ic-panel-discuss">
+              <div
+                class="ic-panel-thread"
+                id="ic-panel-thread"
+                role="log"
+                aria-live="polite"
+                aria-label="Panel discussion comments"
+              ></div>
+              <form class="ic-panel-composer" id="ic-panel-composer">
+                <div class="ic-panel-composer-who" id="ic-panel-composer-who">
+                  <span class="ic-panel-composer-avatar" id="ic-panel-composer-avatar" aria-hidden="true">🐦</span>
+                  <div>
+                    <strong id="ic-panel-composer-name">You</strong>
+                    <span class="ic-panel-composer-hint">Posting as panel arbitrator</span>
+                  </div>
+                </div>
+                <div class="ic-panel-composer-toolbar" role="toolbar" aria-label="Discussion tools">
+                  <button type="button" class="ic-panel-tool" id="ic-panel-attach-btn" title="Upload files or images" aria-label="Upload files or images">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                    </svg>
+                    <span>Attach</span>
+                  </button>
+                  <input
+                    type="file"
+                    id="ic-panel-attach-input"
+                    class="visually-hidden"
+                    multiple
+                    accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,image/*"
+                  />
+                  <button type="button" class="ic-panel-tool" id="ic-panel-meeting-btn" title="Schedule a panel meeting" aria-label="Schedule a panel meeting">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2"/>
+                      <path d="M16 2v4M8 2v4M3 10h18"/>
+                    </svg>
+                    <span>Schedule</span>
+                  </button>
+                  <button type="button" class="ic-panel-tool" id="ic-panel-video-btn" title="Host a video call" aria-label="Host a video call">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                      <rect x="2" y="6" width="14" height="12" rx="2"/>
+                    </svg>
+                    <span>Video</span>
+                  </button>
+                  <button type="button" class="ic-panel-tool" id="ic-panel-voice-btn" title="Host a voice call" aria-label="Host a voice call">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                      <line x1="12" x2="12" y1="19" y2="22"/>
+                    </svg>
+                    <span>Voice</span>
+                  </button>
+                </div>
+                <div class="ic-panel-pending" id="ic-panel-pending" hidden></div>
+                <label class="visually-hidden" for="ic-panel-input">Your opinion or comment</label>
+                <textarea
+                  class="ic-panel-input"
+                  id="ic-panel-input"
+                  rows="3"
+                  placeholder="Share your opinion on the evidence, ask another arbitrator a question, or note what still needs clarifying…"
+                ></textarea>
+                <div class="ic-panel-composer-actions">
+                  <span class="ic-panel-composer-note">Visible only to this panel</span>
+                  <button type="submit" class="ic-btn ic-btn--primary" id="ic-panel-submit">
+                    Post Topic
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <button type="button" class="ic-ready-bar" data-ready-bar data-ready-continue>
+            <span class="ic-ready-bar-title">Continue to sign</span>
+            <span class="ic-ready-bar-status" data-ready-status>
+              When more than half the panel is ready, Sign unlocks for the final vote.
+            </span>
+          </button>
+        </div>
+
+        <dialog class="ic-dialog" id="ic-panel-meeting-dialog" aria-labelledby="ic-panel-meeting-title">
+          <form class="ic-dialog-card" id="ic-panel-meeting-form">
+            <header class="ic-dialog-head">
+              <h2 class="ic-dialog-title" id="ic-panel-meeting-title">Schedule panel meeting</h2>
+              <button type="button" class="ic-icon-btn" id="ic-meeting-close" aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </header>
+            <div class="ic-dialog-body">
+              <div class="ic-question">
+                <label class="ic-label" for="ic-meeting-title">Meeting title</label>
+                <input type="text" class="ic-input" id="ic-meeting-title" value="Panel deliberation" autocomplete="off" required />
+              </div>
+              <div class="ic-question-row">
+                <div class="ic-question">
+                  <label class="ic-label" for="ic-meeting-date">Date</label>
+                  <input type="date" class="ic-input" id="ic-meeting-date" required />
+                </div>
+                <div class="ic-question">
+                  <label class="ic-label" for="ic-meeting-time">Time</label>
+                  <input type="time" class="ic-input" id="ic-meeting-time" required />
+                </div>
+              </div>
+              <div class="ic-question">
+                <label class="ic-label" for="ic-meeting-duration">Duration</label>
+                <select class="ic-input" id="ic-meeting-duration">
+                  <option value="30">30 minutes</option>
+                  <option value="45" selected>45 minutes</option>
+                  <option value="60">60 minutes</option>
+                  <option value="90">90 minutes</option>
+                </select>
+              </div>
+              <div class="ic-question">
+                <label class="ic-label" for="ic-meeting-notes">Agenda notes (optional)</label>
+                <textarea class="ic-textarea" id="ic-meeting-notes" rows="3" placeholder="Topics to cover with the panel…"></textarea>
+              </div>
+            </div>
+            <footer class="ic-dialog-foot">
+              <button type="button" class="ic-btn ic-btn--ghost" id="ic-meeting-cancel">Cancel</button>
+              <button type="button" class="ic-btn ic-btn--primary" id="ic-meeting-confirm">
+                Post meeting
+              </button>
+            </footer>
+          </form>
+        </dialog>
+
+        <dialog class="ic-dialog" id="ic-panel-call-dialog" aria-labelledby="ic-panel-call-title">
+          <form class="ic-dialog-card" id="ic-panel-call-form">
+            <header class="ic-dialog-head">
+              <h2 class="ic-dialog-title" id="ic-panel-call-title">Start panel call</h2>
+              <button type="button" class="ic-icon-btn" id="ic-call-close" aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </header>
+            <div class="ic-dialog-body">
+              <p class="ic-body-text" id="ic-call-mode-label">Host a private call for this panel.</p>
+              <div class="ic-question">
+                <label class="ic-label" for="ic-call-topic">Call topic (optional)</label>
+                <input type="text" class="ic-input" id="ic-call-topic" placeholder="e.g. Milestone evidence walkthrough" autocomplete="off" />
+              </div>
+              <input type="hidden" id="ic-call-mode" value="video" />
+            </div>
+            <footer class="ic-dialog-foot">
+              <button type="button" class="ic-btn ic-btn--ghost" id="ic-call-cancel">Cancel</button>
+              <button type="button" class="ic-btn ic-btn--primary" id="ic-call-confirm">
+                Start call
+              </button>
+            </footer>
+          </form>
+        </dialog>
+
+        <div class="ic-stage" data-stage-panel="sign" hidden>
+          <section class="ic-card">
+            <h2 class="ic-card-title">Final panel vote</h2>
+            <p class="ic-body-text">
+              Slide toward the party that should win and receive compensation, then seal your ballot.
+              Other arbitrators’ votes stay hidden until you vote.
+            </p>
+            <div class="ic-sign" id="ic-sign">
+              <div class="ic-sign-parties" id="ic-sign-parties" aria-hidden="true"></div>
+              <div class="ic-sign-ballots" id="ic-sign-ballots" role="list" aria-label="Your final ballot"></div>
+              <p class="ic-sign-locked" id="ic-sign-locked">
+                Seal your ballot to reveal how the rest of the panel voted.
+              </p>
+              <div class="ic-sign-record" id="ic-sign-record" hidden>
+                <h3 class="ic-sign-record-title">Panel results</h3>
+                <div class="ic-sign-record-grid" id="ic-sign-record-grid"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="ic-stage" data-stage-panel="review" hidden>
+          <section class="ic-form-block" id="block-relief-type" data-focus-target="relief-type">
+            <div class="ic-question">
+              <label class="ic-label">Relief type <span class="ic-req">*</span></label>
+              <div class="ic-radios" role="radiogroup" aria-label="Relief type">
+                <label class="ic-radio"><input type="radio" name="relief-type" value="refund" /> Refund</label>
+                <label class="ic-radio"><input type="radio" name="relief-type" value="payment" /> Payment request</label>
+                <label class="ic-radio"><input type="radio" name="relief-type" value="dismissal" /> Dismissal</label>
+                <label class="ic-radio"><input type="radio" name="relief-type" value="other" /> Other</label>
+              </div>
+            </div>
+            <div class="ic-question" data-focus-target="case-summary-sign">
+              <label class="ic-label" for="ic-case-summary-sign">Case summary</label>
+              <textarea
+                class="ic-textarea"
+                id="ic-case-summary-sign"
+                name="case-summary-sign"
+                rows="4"
+                placeholder="Brief panel summary of the dispute, key facts, and relief under consideration…"
+              ></textarea>
+            </div>
+          </section>
+
+          <section class="ic-form-section" id="block-refund-section" data-focus-target="refund-section" hidden>
+            <div class="ic-condition-bar">
+              Display section when <strong>Refund</strong>
+            </div>
+            <div class="ic-section-body">
+              <h3 class="ic-section-title">Refund questions</h3>
+              <div class="ic-question" data-focus-target="refund-rounds">
+                <label class="ic-label" for="ic-refund-rounds">Number of refund rounds <span class="ic-req">*</span></label>
+                <input type="text" class="ic-input" id="ic-refund-rounds" name="refund-rounds" placeholder="" autocomplete="off" />
+              </div>
+              <div class="ic-question" data-focus-target="escrow-hold">
+                <label class="ic-label" for="ic-escrow-hold">Escrow hold period <span class="ic-req">*</span></label>
+                <input type="text" class="ic-input" id="ic-escrow-hold" name="escrow-hold" placeholder="e.g. 30 days" autocomplete="off" />
+              </div>
+              <div class="ic-section-footer">
+                <button type="button" class="ic-link-btn" id="ic-add-question">Add question to section</button>
+                <button type="button" class="ic-link-btn ic-link-btn--danger" id="ic-delete-section">Delete section</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="ic-card">
+            <h2 class="ic-card-title">Ruling acknowledgment</h2>
+            <p class="ic-body-text">Confirm the panel’s decision before archival.</p>
+            <div class="ic-question">
+              <label class="ic-label" for="ic-ruling-text">Ruling summary</label>
+              <textarea class="ic-textarea" id="ic-ruling-text" name="ruling-text" rows="5" placeholder="State the award or dismissal…"></textarea>
+            </div>
+            <label class="ic-check-row">
+              <input type="checkbox" id="ic-ruling-ack" name="ruling-ack" />
+              I confirm this ruling reflects the Majority’s consensus
+            </label>
+          </section>
+
+          <section class="ic-card ic-dissent is-collapsed" id="block-dissent">
+            <div class="ic-dissent-closed" id="ic-dissent-closed">
+              <div class="ic-dissent-closed-copy">
+                <h2 class="ic-card-title">Dissenting opinions</h2>
+                <p class="ic-body-text">
+                  Optional. Only for arbitrators in the minority who want to record a separate view.
+                </p>
+              </div>
+              <button type="button" class="ic-btn ic-btn--secondary" id="ic-dissent-open">
+                Add dissenting opinion
+              </button>
+            </div>
+            <div class="ic-dissent-open" id="ic-dissent-panel" hidden>
+              <div class="ic-dissent-open-head">
+                <div>
+                  <h2 class="ic-card-title">Dissenting opinions</h2>
+                  <p class="ic-body-text">
+                    Record why you disagree with the majority ruling. This stays on the panel record
+                    and does not replace the consensus award.
+                  </p>
+                </div>
+                <button type="button" class="ic-link-btn" id="ic-dissent-remove">
+                  Remove dissent
+                </button>
+              </div>
+              <div class="ic-question" data-focus-target="dissent-text">
+                <label class="ic-label" for="ic-dissent-text">Dissent</label>
+                <textarea
+                  class="ic-textarea"
+                  id="ic-dissent-text"
+                  name="dissent-text"
+                  rows="5"
+                  placeholder="Explain the minority view, the facts or rules you weigh differently, and the outcome you would have reached…"
+                ></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="ic-card" id="block-final-messages">
+            <h2 class="ic-card-title">Final party messages</h2>
+            <p class="ic-body-text">
+              Send each side a closing note with a link to the final ruling and practical advice
+              on how to avoid a similar dispute.
+            </p>
+            <div class="ic-final-msg-grid" id="ic-final-msg-grid">
+              <article class="ic-final-msg" data-party-role="claimant">
+                <header class="ic-final-msg-head">
+                  <span class="ic-final-msg-avatar" id="ic-final-msg-claimant-avatar" aria-hidden="true">🧭</span>
+                  <div class="ic-final-msg-heading">
+                    <span class="ic-final-msg-role">Claimant</span>
+                    <strong class="ic-final-msg-name" id="ic-final-msg-claimant-name">Claimant</strong>
+                    <span class="ic-final-msg-wallet" id="ic-final-msg-claimant-wallet"></span>
+                  </div>
+                  <span class="ic-final-msg-sent" id="ic-final-msg-claimant-sent" hidden>Sent</span>
+                </header>
+                <label class="visually-hidden" for="ic-final-msg-claimant">Final message to the claimant</label>
+                <textarea
+                  class="ic-final-msg-input"
+                  id="ic-final-msg-claimant"
+                  name="final-msg-claimant"
+                  rows="8"
+                  placeholder="Write a closing message to the claimant…"
+                ></textarea>
+                <div class="ic-final-msg-actions">
+                  <button type="button" class="ic-btn ic-btn--ghost" data-final-msg-template="claimant">
+                    Insert advice draft
+                  </button>
+                  <button type="button" class="ic-btn ic-btn--primary" data-final-msg-send="claimant">
+                    Send to claimant
+                  </button>
+                </div>
+              </article>
+
+              <article class="ic-final-msg" data-party-role="respondent">
+                <header class="ic-final-msg-head">
+                  <span class="ic-final-msg-avatar" id="ic-final-msg-respondent-avatar" aria-hidden="true">🏪</span>
+                  <div class="ic-final-msg-heading">
+                    <span class="ic-final-msg-role">Respondent</span>
+                    <strong class="ic-final-msg-name" id="ic-final-msg-respondent-name">Respondent</strong>
+                    <span class="ic-final-msg-wallet" id="ic-final-msg-respondent-wallet"></span>
+                  </div>
+                  <span class="ic-final-msg-sent" id="ic-final-msg-respondent-sent" hidden>Sent</span>
+                </header>
+                <label class="visually-hidden" for="ic-final-msg-respondent">Final message to the respondent</label>
+                <textarea
+                  class="ic-final-msg-input"
+                  id="ic-final-msg-respondent"
+                  name="final-msg-respondent"
+                  rows="8"
+                  placeholder="Write a closing message to the respondent…"
+                ></textarea>
+                <div class="ic-final-msg-actions">
+                  <button type="button" class="ic-btn ic-btn--ghost" data-final-msg-template="respondent">
+                    Insert advice draft
+                  </button>
+                  <button type="button" class="ic-btn ic-btn--primary" data-final-msg-send="respondent">
+                    Send to respondent
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="ic-card" id="block-ethics-ratings">
+            <h2 class="ic-card-title">Party ethics ratings</h2>
+            <p class="ic-body-text">
+              Rate each party’s business ethics and trustworthiness, and leave a written review.
+              These notes stay on the panel record only — parties cannot see them — and help
+              arbitrators in future cases.
+            </p>
+            <div class="ic-ethics-grid" id="ic-ethics-grid"></div>
+            <p class="ic-ethics-note">Panel confidential · not shared with either party</p>
+          </section>
+        </div>
+
+        <div class="ic-stage" data-stage-panel="archive" hidden>
+          <section class="ic-card">
+            <h2 class="ic-card-title">Archive case</h2>
+            <p class="ic-body-text" id="ic-archive-status"></p>
+            <button type="button" class="ic-btn ic-btn--primary" id="ic-mark-complete">Mark case complete</button>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="ic-toast" id="ic-toast" hidden role="status">
+    <span class="ic-toast-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+    </span>
+    <p class="ic-toast-text" id="ic-toast-text"></p>
+  </div>
+
+  <script src="session.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="profile-badges.js"></script>
+  <script src="arbitration-teams-data.js"></script>
+  <script src="arbitration-rooms.js"></script>
+  <script src="arbitration-priorities-data.js"></script>
+  <script src="arbitration-case.js"></script>
+</body>
+</html>

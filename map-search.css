@@ -1,14 +1,23 @@
 .map-panel {
-  --map-bg: #f5f6f8;
-  --map-surface: #ffffff;
-  --map-border: #e2e5e9;
-  --map-text: #1a1a1a;
-  --map-muted: #5c6570;
-  --map-accent: #6001d2;
-  --map-accent-soft: rgba(96, 1, 210, 0.12);
-  --map-highlight: rgba(76, 141, 255, 0.28);
-  --map-radius: 8px;
+  --map-bg: #fffcf7;
+  --map-surface: #fffcf7;
+  --map-border: rgba(0, 0, 0, 0.08);
+  --map-text: #111111;
+  --map-muted: #6b6b6b;
+  --map-accent: #000000;
+  --map-accent-soft: rgba(0, 0, 0, 0.06);
+  --map-highlight: rgba(0, 0, 0, 0.12);
+  --map-radius: 0;
   margin-bottom: 1.5rem;
+  padding: 0.85rem 1rem 1rem;
+  background: var(--map-bg);
+  border: 1px solid var(--map-border);
+  border-radius: 0;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.1);
+  overflow: visible;
 }
 
 .scope-nav {
@@ -37,7 +46,7 @@
   font: inherit;
   font-size: 0.8125rem;
   padding: 0.35rem 0.75rem;
-  border-radius: 999px;
+  border-radius: 0;
   border: 1px solid var(--map-border);
   background: var(--map-surface);
   color: var(--map-text);
@@ -61,7 +70,7 @@
   font-size: 0.8125rem;
   margin-left: auto;
   padding: 0.4rem 0.85rem;
-  border-radius: 6px;
+  border-radius: 0;
   border: none;
   background: var(--map-accent);
   color: #fff;
@@ -70,7 +79,8 @@
 }
 
 .find-community:hover {
-  filter: brightness(1.05);
+  background: #49eacb;
+  color: #000;
 }
 
 .find-community:disabled {
@@ -195,7 +205,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.45rem 0.6rem;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--map-bg);
   border: 1px solid var(--map-border);
 }
@@ -208,7 +218,7 @@
   font: inherit;
   font-size: 0.75rem;
   padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid var(--map-border);
   background: transparent;
   color: var(--map-muted);

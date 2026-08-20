@@ -8,6 +8,7 @@
     supermajority: "Supermajority",
     "fist-to-five": "Fist to five",
     rotating: "Rotating leadership",
+    custom: "Custom system",
   };
 
   var form = document.getElementById("team-ready-form");
@@ -56,6 +57,13 @@
     return true;
   }
 
+  function consensusDisplayLabel() {
+    if (consensusKey === "custom") {
+      return readDraft("starling-draft-consensus-label") || CONSENSUS_LABELS.custom;
+    }
+    return CONSENSUS_LABELS[consensusKey] || consensusKey;
+  }
+
   function formatVoteDays(days) {
     return days === "1" ? "1 day" : days + " days";
   }
@@ -99,7 +107,7 @@
       summaryMission.textContent = teamMission;
     }
     if (summaryConsensus) {
-      summaryConsensus.textContent = CONSENSUS_LABELS[consensusKey] || consensusKey;
+      summaryConsensus.textContent = consensusDisplayLabel();
     }
     if (summaryVoteTime) {
       summaryVoteTime.textContent = formatVoteDays(voteDays);
@@ -123,7 +131,7 @@
       name: teamName,
       mission: teamMission,
       consensus: consensusKey,
-      consensusLabel: CONSENSUS_LABELS[consensusKey] || consensusKey,
+      consensusLabel: consensusDisplayLabel(),
       voteDays: voteDays,
       launchDate: launchDate,
       maxMembers: 50,
@@ -134,7 +142,7 @@
           emoji: "🐦",
           role: "founder",
           rank: "president",
-          color: "#7c3aed",
+          color: "#000000",
           credibility: { tier: "blue", stars: 4 },
         },
       ],
@@ -155,6 +163,13 @@
     };
 
     if (window.StarlingUserTeams) {
+      if (
+        window.StarlingUserTeams.canAccessTeamData &&
+        !window.StarlingUserTeams.canAccessTeamData()
+      ) {
+        window.location.href = "auth.html#signin";
+        return;
+      }
       window.StarlingUserTeams.upsertTeam(team);
     } else {
       try {

@@ -90,6 +90,12 @@
       team.casesResolved +
       '</strong><span class="arb-history-stat-label">Cases resolved</span></div>' +
       '<div class="arb-history-stat"><strong>' +
+      escapeHtml(data.getNeverOverturnedLabel(team)) +
+      '</strong><span class="arb-history-stat-label">Rulings never overturned</span></div>' +
+      '<div class="arb-history-stat"><strong>' +
+      escapeHtml(data.getSignOffLabel(team)) +
+      '</strong><span class="arb-history-stat-label">Sign off each case</span></div>' +
+      '<div class="arb-history-stat"><strong>' +
       escapeHtml(memberLabel) +
       '</strong><span class="arb-history-stat-label">Team size</span></div>' +
       '<div class="arb-history-stat"><strong>Since ' +

@@ -62,7 +62,7 @@
     var li = document.createElement("li");
     li.className = "my-teams-row team-settings-hub-row";
 
-    var color = team.color || "#7c3aed";
+    var color = team.color || "#000000";
     var emoji = team.emoji || "🐦";
     var teamUrl = "team-page.html?id=" + encodeURIComponent(team.id);
     var settingsUrl =

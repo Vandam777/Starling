@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publish — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="team-publish.css" />
+</head>
+<body class="publish-page">
+  <div class="top-bar publish-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">The Commons</a>
+        <a class="top-bar-tab is-active" href="my-teams.html">Teams</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="publish-shell">
+    <a href="arbitration-page.html" class="publish-back" id="publish-back">← Back to panel</a>
+
+    <header class="publish-header">
+      <div class="publish-header-emoji" id="publish-team-emoji" aria-hidden="true">🐦</div>
+      <div class="publish-header-text">
+        <p class="publish-eyebrow">Publish to The Commons</p>
+        <h1 class="publish-title-main" id="publish-team-name">Team</h1>
+        <p class="publish-intro">
+          Write articles for the community Desk section. Share news, highlight team achievements and motivate others to do good work. After you finish, your team votes —
+          <strong>51% of total vote weight</strong> is required before a story goes live.
+        </p>
+      </div>
+    </header>
+
+    <div class="publish-layout">
+      <aside class="publish-sidebar" aria-label="Your articles">
+        <div class="publish-sidebar-head">
+          <h2>Articles</h2>
+          <button type="button" class="publish-new-btn" id="publish-new-btn">New</button>
+        </div>
+        <ul class="publish-draft-list" id="publish-draft-list" role="list"></ul>
+        <p class="publish-empty" id="publish-list-empty" hidden>No articles yet.</p>
+      </aside>
+
+      <div class="publish-workspace" id="publish-workspace" hidden>
+        <section class="publish-templates" aria-labelledby="publish-templates-label">
+          <p class="publish-templates-label" id="publish-templates-label">Start from a template</p>
+          <div class="publish-template-grid" id="publish-template-grid"></div>
+        </section>
+
+        <section class="publish-editor-card" aria-label="Article editor">
+          <div class="publish-editor-toolbar">
+            <div class="publish-editor-toolbar-left">
+              <label class="publish-category-label" for="publish-category">Section</label>
+              <select class="publish-category-select" id="publish-category"></select>
+            </div>
+            <div class="publish-editor-actions">
+              <button type="button" class="publish-btn publish-btn--ghost" id="publish-save-btn">Save draft</button>
+              <button type="button" class="publish-btn publish-btn--primary" id="publish-submit-btn">Submit for team vote</button>
+            </div>
+          </div>
+          <div class="publish-editor-body">
+            <textarea
+              class="publish-field-title"
+              id="publish-article-title"
+              rows="2"
+              placeholder="Title"
+              aria-label="Article title"
+            ></textarea>
+            <textarea
+              class="publish-field-subtitle"
+              id="publish-article-subtitle"
+              rows="2"
+              placeholder="Subtitle — tell readers what this story is about"
+              aria-label="Article subtitle"
+            ></textarea>
+            <textarea
+              class="publish-field-body"
+              id="publish-article-body"
+              placeholder="Tell your story…"
+              aria-label="Article body"
+            ></textarea>
+            <p class="publish-hint">Use ## for section headings. Your draft saves locally on this device.</p>
+          </div>
+        </section>
+
+        <section class="publish-vote-panel" id="publish-vote-panel" hidden aria-labelledby="publish-vote-title">
+          <h3 id="publish-vote-title">Community vote in progress</h3>
+          <p class="publish-vote-lead">
+            Team members vote with their treasury vote weight. When yes votes reach
+            <strong>51% of total vote weight</strong>, this article is published on The Commons.
+          </p>
+          <div class="publish-vote-bar-wrap">
+            <div class="publish-vote-bar-label">
+              <span id="publish-vote-progress-label">0 / 0 votes</span>
+              <span id="publish-vote-required-label">51% required</span>
+            </div>
+            <div class="publish-vote-bar" aria-hidden="true">
+              <div class="publish-vote-bar-fill" id="publish-vote-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="publish-vote-actions" id="publish-vote-actions"></div>
+          <ul class="publish-member-votes" id="publish-member-votes" aria-label="Member ballots"></ul>
+        </section>
+
+        <div class="publish-status-banner publish-status-banner--success" id="publish-published-banner" hidden role="status">
+          This article is live on the <a href="index.html#community-team-news">The Commons news section</a>.
+        </div>
+      </div>
+
+      <p class="publish-empty" id="publish-workspace-empty">Select an article or create a new draft to begin writing.</p>
+    </div>
+  </div>
+
+  <p class="publish-status-toast" id="publish-status-toast" role="status" aria-live="polite" hidden></p>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="session.js"></script>
+  <script src="arbitration-teams-data.js"></script>
+  <script src="arbitration-rooms.js"></script>
+  <script src="community-news-data.js"></script>
+  <script src="arbitration-publish.js"></script>
+</body>
+</html>

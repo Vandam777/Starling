@@ -1,17 +1,17 @@
 /* Team mission — onboarding step */
 
 .team-mission-page {
-  --mission-bg: #0b0e11;
-  --mission-input-bg: #161b22;
-  --mission-border: #30363d;
-  --mission-text: #ffffff;
-  --mission-text-muted: rgba(255, 255, 255, 0.85);
-  --mission-purple: #7c3aed;
-  --mission-purple-bright: #a855f7;
+  --mission-bg: #ffffff;
+  --mission-input-bg: #ffffff;
+  --mission-border: #d5d5d5;
+  --mission-text: #111111;
+  --mission-text-muted: #6b6b6b;
+  --mission-purple: #000000;
+  --mission-purple-bright: #000000;
   --mission-max: 520px;
   margin: 0;
   min-height: 100vh;
-  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--mission-text);
   background: var(--mission-bg);
 }
@@ -74,7 +74,7 @@
   resize: vertical;
   background: var(--mission-input-bg);
   border: 1px solid var(--mission-border);
-  border-radius: 6px;
+  border-radius: 0;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -89,7 +89,7 @@
 
 .team-mission-textarea:focus {
   border-color: var(--mission-purple-bright);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2);
 }
 
 .team-mission-counter {
@@ -131,12 +131,13 @@
   cursor: pointer;
   background: var(--mission-purple);
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   transition: background 0.15s ease, opacity 0.15s ease;
 }
 
 .team-mission-continue:hover:not(:disabled) {
-  background: #6d28d9;
+  background: #49eacb;
+  color: #000;
 }
 
 .team-mission-continue:disabled {

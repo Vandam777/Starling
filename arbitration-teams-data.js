@@ -10,6 +10,8 @@
       rank: 1,
       reviewCount: 92,
       casesResolved: 342,
+      overturnedRulings: 4,
+      signOffCount: 3,
       memberSince: "2019",
       comments: [
         {
@@ -441,6 +443,80 @@
     return "~24 hrs";
   }
 
+  function hashSeed(str) {
+    var h = 0;
+    var s = String(str || "");
+    for (var i = 0; i < s.length; i++) {
+      h = (h << 5) - h + s.charCodeAt(i);
+      h |= 0;
+    }
+    return Math.abs(h);
+  }
+
+  /** Max arbitrators who may sign off on one case, by panel-size rules. */
+  function getMaxSignOffAllowed(panelSize) {
+    var n = Math.max(1, Math.round(Number(panelSize) || 1));
+    if (n <= 1) return 1;
+    var pct = n > 5 ? 0.4 : 0.7;
+    return Math.max(1, Math.floor(n * pct));
+  }
+
+  /**
+   * How many arbitrators sign every case.
+   * At least 1; at most 70% of the panel (40% when panel size > 5).
+   */
+  function getSignOffCount(team) {
+    if (!team) return 1;
+    var panelSize = Math.max(1, Math.round(Number(team.members) || 1));
+    var maxAllowed = getMaxSignOffAllowed(panelSize);
+    var raw =
+      team.signOffCount != null
+        ? Math.round(Number(team.signOffCount))
+        : panelSize === 1
+          ? 1
+          : Math.max(1, maxAllowed);
+    if (isNaN(raw) || raw < 1) raw = 1;
+    return Math.min(raw, maxAllowed, panelSize);
+  }
+
+  function getSignOffLabel(team) {
+    var panelSize = Math.max(1, Math.round(Number(team && team.members) || 1));
+    var count = getSignOffCount(team);
+    if (panelSize === 1) return "1 arbitrator";
+    return count + " of " + panelSize;
+  }
+
+  /** Rulings later overturned by other courts (explicit or derived demo count). */
+  function getOverturnedRulings(team) {
+    if (!team) return 0;
+    if (team.overturnedRulings != null) {
+      return Math.max(0, Math.round(Number(team.overturnedRulings) || 0));
+    }
+    var cases = Math.max(0, Math.round(Number(team.casesResolved) || 0));
+    if (!cases) return 0;
+    var seed = hashSeed((team.id || team.name || "panel") + "::overturned");
+    // Rare outcomes: about 0.4%–2.2% of cases, at least 0.
+    var rate = 0.004 + (seed % 19) / 1000;
+    return Math.min(cases, Math.floor(cases * rate));
+  }
+
+  /** Share of rulings that were never overturned by other courts. */
+  function getNeverOverturnedPercent(team) {
+    var cases = Math.max(0, Math.round(Number(team && team.casesResolved) || 0));
+    if (!cases) return 100;
+    var overturned = Math.min(cases, getOverturnedRulings(team));
+    var kept = Math.max(0, cases - overturned);
+    return Math.round((kept / cases) * 1000) / 10;
+  }
+
+  function getNeverOverturnedLabel(team) {
+    var value = getNeverOverturnedPercent(team);
+    if (Math.abs(value - Math.round(value)) < 0.05) {
+      return Math.round(value) + "%";
+    }
+    return value.toFixed(1) + "%";
+  }
+
   function renderFiveStarHtml(rating) {
     var value = Math.max(0, Math.min(5, Number(rating) || 0));
     var full = Math.floor(value + 0.25);
@@ -466,6 +542,244 @@
     );
   }
 
+  var JOINED_STORAGE_KEY = "starling-user-arbitration-teams";
+
+  function readJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      return parsed == null ? fallback : parsed;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function getSessionUser() {
+    return window.StarlingSession && window.StarlingSession.getUser
+      ? window.StarlingSession.getUser()
+      : null;
+  }
+
+  function isSignedIn() {
+    return !!(
+      window.StarlingSession &&
+      window.StarlingSession.isSignedIn &&
+      window.StarlingSession.isSignedIn()
+    );
+  }
+
+  function isDonovanOwner() {
+    if (
+      window.StarlingSession &&
+      typeof window.StarlingSession.isDonovanSession === "function"
+    ) {
+      return window.StarlingSession.isDonovanSession();
+    }
+    var user = getSessionUser();
+    if (!user) return false;
+    var name = String(user.name || "").trim().toLowerCase();
+    return user.id === "u-donovan" || name === "donovan";
+  }
+
+  function accountId() {
+    var user = getSessionUser();
+    if (!user) return null;
+    if (user.id) return String(user.id);
+    return (
+      "u-" +
+      String(user.name || "user")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 32)
+    );
+  }
+
+  function joinedStorageKey() {
+    if (!isSignedIn()) return null;
+    if (isDonovanOwner()) return JOINED_STORAGE_KEY;
+    return JOINED_STORAGE_KEY + ":" + accountId();
+  }
+
+  function mergeJoinedLists(lists) {
+    var byId = {};
+    lists.forEach(function (list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (entry) {
+        if (!entry || !entry.id) return;
+        var existing = byId[entry.id];
+        if (!existing) {
+          byId[entry.id] = entry;
+          return;
+        }
+        var existingTime = new Date(existing.joinedAt || 0).getTime();
+        var nextTime = new Date(entry.joinedAt || 0).getTime();
+        if (nextTime >= existingTime) byId[entry.id] = Object.assign({}, existing, entry);
+      });
+    });
+    return Object.keys(byId).map(function (id) {
+      return byId[id];
+    });
+  }
+
+  function consolidateDonovanJoinedTeams() {
+    if (!isDonovanOwner()) return;
+    var lists = [readJson(JOINED_STORAGE_KEY, [])];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf(JOINED_STORAGE_KEY + ":") !== 0) continue;
+        lists.push(readJson(key, []));
+      }
+    } catch (err) {
+      /* ignore */
+    }
+    var merged = mergeJoinedLists(lists);
+    writeJson(JOINED_STORAGE_KEY, merged);
+    try {
+      for (var j = localStorage.length - 1; j >= 0; j--) {
+        var scoped = localStorage.key(j);
+        if (scoped && scoped.indexOf(JOINED_STORAGE_KEY + ":") === 0) {
+          localStorage.removeItem(scoped);
+        }
+      }
+    } catch (err2) {
+      /* ignore */
+    }
+  }
+
+  function syncJoinedRoom(teamId) {
+    if (!teamId) return;
+    if (
+      window.StarlingArbitrationRooms &&
+      typeof window.StarlingArbitrationRooms.clearTeamRemoved === "function"
+    ) {
+      window.StarlingArbitrationRooms.clearTeamRemoved(teamId);
+    }
+    if (
+      window.StarlingArbitrationRooms &&
+      typeof window.StarlingArbitrationRooms.ensureArbitrationRoomsFromJoined ===
+        "function"
+    ) {
+      window.StarlingArbitrationRooms.ensureArbitrationRoomsFromJoined();
+    }
+  }
+
+  function snapshotTeam(team, joinedAt) {
+    if (!team || !team.id) return null;
+    return {
+      id: team.id,
+      name: team.name || "Arbitration group",
+      desc: team.desc || "",
+      categories: getCategories(team).slice(),
+      members: team.members || 1,
+      rating: team.rating || 0,
+      rank: team.rank || null,
+      reviewCount: team.reviewCount || 0,
+      casesResolved: team.casesResolved || 0,
+      memberSince: team.memberSince || null,
+      source: "joined",
+      joinedAt: joinedAt || new Date().toISOString(),
+    };
+  }
+
+  function enrichJoinedTeam(entry) {
+    if (!entry || !entry.id) return null;
+    var catalog = getById(entry.id);
+    var base = catalog
+      ? snapshotTeam(catalog, entry.joinedAt)
+      : Object.assign({}, entry);
+    if (!base) return null;
+    base.joinedAt = entry.joinedAt || base.joinedAt;
+    base.source = entry.source || "joined";
+    return base;
+  }
+
+  function getJoinedTeams() {
+    if (isDonovanOwner()) consolidateDonovanJoinedTeams();
+    var key = joinedStorageKey();
+    if (!key) return [];
+    var stored = readJson(key, []);
+    if (!Array.isArray(stored)) return [];
+    return stored
+      .map(enrichJoinedTeam)
+      .filter(Boolean)
+      .sort(function (a, b) {
+        var aTime = new Date(a.joinedAt || 0).getTime();
+        var bTime = new Date(b.joinedAt || 0).getTime();
+        return bTime - aTime;
+      });
+  }
+
+  function isJoined(id) {
+    if (!id) return false;
+    return getJoinedTeams().some(function (team) {
+      return team && team.id === id;
+    });
+  }
+
+  function joinTeam(teamOrId) {
+    if (!isSignedIn()) return false;
+    if (isDonovanOwner()) consolidateDonovanJoinedTeams();
+    var team =
+      typeof teamOrId === "string" ? getById(teamOrId) : teamOrId;
+    if (!team || !team.id) return false;
+    var key = joinedStorageKey();
+    if (!key) return false;
+    var list = readJson(key, []);
+    if (!Array.isArray(list)) list = [];
+    var existingIndex = list.findIndex(function (entry) {
+      return entry && entry.id === team.id;
+    });
+    var snapshot = snapshotTeam(
+      team,
+      existingIndex >= 0 && list[existingIndex]
+        ? list[existingIndex].joinedAt
+        : new Date().toISOString()
+    );
+    if (!snapshot) return false;
+    if (existingIndex === -1) {
+      list.unshift(snapshot);
+    } else {
+      list[existingIndex] = snapshot;
+    }
+    var saved = writeJson(key, list);
+    if (saved) syncJoinedRoom(team.id);
+    return saved;
+  }
+
+  function leaveTeam(id) {
+    if (!id || !isSignedIn()) return false;
+    if (isDonovanOwner()) consolidateDonovanJoinedTeams();
+    var key = joinedStorageKey();
+    if (!key) return false;
+    var list = readJson(key, []);
+    if (!Array.isArray(list)) return false;
+    var next = list.filter(function (entry) {
+      return entry && entry.id !== id;
+    });
+    if (next.length === list.length) return false;
+    var saved = writeJson(key, next);
+    if (
+      saved &&
+      window.StarlingArbitrationRooms &&
+      typeof window.StarlingArbitrationRooms.removeTeam === "function"
+    ) {
+      window.StarlingArbitrationRooms.removeTeam(id);
+    }
+    return saved;
+  }
+
   window.StarlingArbitrationTeams = {
     teams: TEAMS,
     categoryLabels: CATEGORY_LABELS,
@@ -477,6 +791,16 @@
     getPrinciples: getPrinciples,
     getDecisionApproach: getDecisionApproach,
     getAvgDecisionTimeLabel: getAvgDecisionTimeLabel,
+    getMaxSignOffAllowed: getMaxSignOffAllowed,
+    getSignOffCount: getSignOffCount,
+    getSignOffLabel: getSignOffLabel,
+    getOverturnedRulings: getOverturnedRulings,
+    getNeverOverturnedPercent: getNeverOverturnedPercent,
+    getNeverOverturnedLabel: getNeverOverturnedLabel,
     renderFiveStarHtml: renderFiveStarHtml,
+    getJoinedTeams: getJoinedTeams,
+    isJoined: isJoined,
+    joinTeam: joinTeam,
+    leaveTeam: leaveTeam,
   };
 })();

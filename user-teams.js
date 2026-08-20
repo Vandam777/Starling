@@ -11,11 +11,24 @@
   var CATEGORY_EMOJI = {
     charity: "❤️",
     business: "💼",
+    private: "🔒",
     bulk: "📦",
     neighborhood: "🏘️",
     learning: "📚",
     food: "🥕",
     default: "🐦",
+  };
+
+  var CATEGORY_LABELS = {
+    charity: "Charity",
+    business: "Business",
+    private: "Private",
+    bulk: "Bulk buy",
+    neighborhood: "Neighborhood",
+    learning: "Learning",
+    food: "Food",
+    public: "Public",
+    default: "Team",
   };
 
   var MEMBER_RANKS = [
@@ -154,7 +167,7 @@
       }
       return team;
     });
-    if (changed) writeJson(STORAGE_KEY, next);
+    if (changed) writeAccountTeams(next);
     return next;
   }
 
@@ -170,6 +183,40 @@
     var next = withMemberRank(member, team);
     next.credibility = credibilityForMember(next);
     return next;
+  }
+
+  function hashString(str) {
+    var h = 0;
+    var s = String(str || "");
+    for (var i = 0; i < s.length; i++) {
+      h = (h << 5) - h + s.charCodeAt(i);
+      h |= 0;
+    }
+    return Math.abs(h);
+  }
+
+  function getGroupTypeLabel(team) {
+    if (!team) return CATEGORY_LABELS.default;
+    var key = String(team.groupType || team.category || "").toLowerCase();
+    if (CATEGORY_LABELS[key] && key !== "default") return CATEGORY_LABELS[key];
+    if (team.isPublic === false) return CATEGORY_LABELS.private;
+    if (team.isPublic === true) return CATEGORY_LABELS.public;
+    return CATEGORY_LABELS.default;
+  }
+
+  function getMyPointsInTeam(team) {
+    if (!team) return 0;
+    if (typeof team.myPoints === "number" && !isNaN(team.myPoints)) {
+      return Math.max(0, Math.round(team.myPoints));
+    }
+    var self = null;
+    (team.members || []).forEach(function (member) {
+      if (member && member.id === CURRENT_USER_ID) self = member;
+    });
+    if (self && typeof self.points === "number" && !isNaN(self.points)) {
+      return Math.max(0, Math.round(self.points));
+    }
+    return 40 + (hashString(team.id || team.name || "team") % 460);
   }
 
   function displayGroupName(team) {
@@ -826,10 +873,13 @@
 
   function collectAllTeamLists() {
     var lists = [];
+    // Donovan consolidation only — never pull other accounts' per-user stores.
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var key = localStorage.key(i);
         if (!key || key.indexOf("starling-user-teams") !== 0) continue;
+        if (key.indexOf(STORAGE_KEY + ":") === 0) continue;
+        if (key !== STORAGE_KEY && key !== CANONICAL_TEAMS_BACKUP_KEY) continue;
         var teams = filterRemovedTeams(readJson(key, []));
         if (Array.isArray(teams) && teams.length) {
           lists.push({ key: key, teams: teams, score: teamsListScore(teams) });
@@ -855,6 +905,8 @@
         var key = localStorage.key(i);
         if (!key || key.indexOf("starling-user-teams") !== 0) continue;
         if (key === keepKey || key === CANONICAL_TEAMS_BACKUP_KEY) continue;
+        // Preserve other accounts' team lists.
+        if (key.indexOf(STORAGE_KEY + ":") === 0) continue;
         localStorage.removeItem(key);
       }
     } catch (e) {
@@ -872,11 +924,12 @@
       memberCount: 28,
       maxMembers: 50,
       emoji: "🐦",
-      color: "#7c3aed",
+      color: "#000000",
       launchDate: defaultLaunchDate(),
       role: "founder",
       source: "canonical-seed",
-      category: "learning",
+      category: "private",
+      myPoints: 186,
       members: [
         {
           id: CURRENT_USER_ID,
@@ -884,7 +937,8 @@
           emoji: "🐦",
           role: "founder",
           rank: "president",
-          color: "#7c3aed",
+          color: "#000000",
+          points: 186,
         },
       ],
       posts: [],
@@ -910,8 +964,8 @@
   }
 
   function consolidateDonovanAccounts() {
-    if (!isSignedIn()) {
-      return readJson(STORAGE_KEY, []);
+    if (!isDonovanOwner()) {
+      return readAccountTeams();
     }
     ensureActiveTeamInList();
     var lists = collectAllTeamLists();
@@ -959,6 +1013,7 @@
   }
 
   function restoreDonovanCanonicalTeams() {
+    if (!isDonovanOwner()) return [];
     var dismissed = readJson(DISMISSED_DEMO_KEY, []);
     var nextDismissed = dismissed.filter(function (id) {
       return DEMO_TEAM_IDS.indexOf(id) === -1;
@@ -981,21 +1036,106 @@
     );
   }
 
+  function getSessionUser() {
+    return window.StarlingSession && window.StarlingSession.getUser
+      ? window.StarlingSession.getUser()
+      : null;
+  }
+
+  /** Donovan owns the shared demo/canonical team store. */
+  function isDonovanOwner() {
+    if (
+      window.StarlingSession &&
+      typeof window.StarlingSession.isDonovanSession === "function"
+    ) {
+      return window.StarlingSession.isDonovanSession();
+    }
+    var user = getSessionUser();
+    if (!user) return false;
+    var name = String(user.name || "").trim().toLowerCase();
+    return user.id === "u-donovan" || name === "donovan";
+  }
+
+  /** Any signed-in account can use their own teams store. */
+  function canAccessTeamData() {
+    return isSignedIn();
+  }
+
+  function accountId() {
+    var user = getSessionUser();
+    if (!user) return null;
+    if (user.id) return String(user.id);
+    return (
+      "u-" +
+      String(user.name || "user")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 32)
+    );
+  }
+
+  function accountTeamsKey() {
+    if (!isSignedIn()) return null;
+    if (isDonovanOwner()) return STORAGE_KEY;
+    return STORAGE_KEY + ":" + accountId();
+  }
+
+  function accountActiveKey() {
+    if (!isSignedIn()) return null;
+    if (isDonovanOwner()) return ACTIVE_KEY;
+    return ACTIVE_KEY + ":" + accountId();
+  }
+
+  function readAccountTeams() {
+    var key = accountTeamsKey();
+    if (!key) return [];
+    return readJson(key, []);
+  }
+
+  function writeAccountTeams(teams) {
+    var key = accountTeamsKey();
+    if (!key) return;
+    writeJson(key, teams);
+  }
+
+  function readAccountActive() {
+    var key = accountActiveKey();
+    if (!key) return null;
+    return readJson(key, null);
+  }
+
+  function writeAccountActive(team) {
+    var key = accountActiveKey();
+    if (!key) return;
+    writeJson(key, team);
+  }
+
+  function clearAccountActiveStorage() {
+    var key = accountActiveKey();
+    if (!key) return;
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
   function migrateLegacyActiveTeam() {
-    var legacy = readJson(ACTIVE_KEY, null);
+    var legacy = readAccountActive();
     if (!legacy || !legacy.id) return false;
     if (isTeamRemoved(legacy.id)) {
       clearActiveTeamIf(legacy.id);
       return false;
     }
 
-    var teams = readJson(STORAGE_KEY, []);
+    var teams = readAccountTeams();
     var exists = teams.some(function (t) {
       return t && t.id === legacy.id;
     });
     if (!exists) {
       teams.unshift(normalizeTeamMembers(legacy));
-      writeJson(STORAGE_KEY, teams);
+      writeAccountTeams(teams);
       return true;
     }
     return false;
@@ -1029,7 +1169,8 @@
         launchDate: defaultLaunchDate(),
         role: "member",
         source: "demo-seed",
-        category: "food",
+        category: "business",
+        myPoints: 312,
         prioritiesProfile: "bakery",
         members: [
           {
@@ -1038,7 +1179,8 @@
             emoji: "🐦",
             role: "member",
             rank: "community-representative",
-            color: "#7c3aed",
+            color: "#000000",
+            points: 312,
           },
         ],
         posts: [],
@@ -1061,7 +1203,8 @@
         launchDate: defaultLaunchDate(),
         role: "member",
         source: "demo-seed",
-        category: "bulk",
+        category: "charity",
+        myPoints: 248,
         members: [
           {
             id: "u-self",
@@ -1069,7 +1212,8 @@
             emoji: "🐦",
             role: "member",
             rank: "senior-representative",
-            color: "#7c3aed",
+            color: "#000000",
+            points: 248,
           },
         ],
         posts: [],
@@ -1099,6 +1243,57 @@
     if (added) {
       writeJson(STORAGE_KEY, teams);
     }
+    migrateTeamDisplayMetadata();
+  }
+
+  function migrateTeamDisplayMetadata() {
+    var teams = readJson(STORAGE_KEY, []);
+    if (!teams.length) return;
+    var patches = {};
+    patches[CANONICAL_DONOVAN_TEAM_ID] = {
+      category: "private",
+      myPoints: 186,
+      isPublic: false,
+    };
+    patches["team-demo-bakery-cherry-gardens"] = {
+      category: "business",
+      myPoints: 312,
+      isPublic: true,
+    };
+    patches["team-demo-amazon-accountability"] = {
+      category: "charity",
+      myPoints: 248,
+      isPublic: true,
+    };
+
+    var changed = false;
+    var next = teams.map(function (team) {
+      if (!team || !team.id) return team;
+      var patch = patches[team.id];
+      var updated = team;
+      if (patch) {
+        if (
+          updated.category !== patch.category ||
+          updated.myPoints !== patch.myPoints ||
+          updated.isPublic !== patch.isPublic
+        ) {
+          updated = Object.assign({}, updated, patch);
+          changed = true;
+        }
+      } else if (!updated.category && updated.isPublic === false) {
+        updated = Object.assign({}, updated, { category: "private" });
+        changed = true;
+      }
+      if (typeof updated.myPoints !== "number") {
+        updated = Object.assign({}, updated, {
+          myPoints: getMyPointsInTeam(updated),
+        });
+        changed = true;
+      }
+      return updated;
+    });
+
+    if (changed) writeJson(STORAGE_KEY, next);
   }
 
   function readNotificationsReadMap() {
@@ -1245,8 +1440,8 @@
 
   var ROSTER_COLORS = [
     "#2563eb", "#db2777", "#059669", "#d97706", "#dc2626", "#0891b2",
-    "#4f46e5", "#7c3aed", "#be185d", "#0d9488", "#ca8a04", "#ea580c",
-    "#1d4ed8", "#9333ea", "#16a34a", "#c026d3", "#0284c7", "#b45309",
+    "#4f46e5", "#000000", "#be185d", "#111111", "#ca8a04", "#ea580c",
+    "#1d4ed8", "#262626", "#16a34a", "#171717", "#0284c7", "#b45309",
     "#e11d48", "#6366f1",
   ];
 
@@ -1555,7 +1750,7 @@
       emoji: "🐦",
       role: "founder",
       rank: "president",
-      color: "#7c3aed",
+      color: "#000000",
       joinedAt: joinedAt,
     };
   }
@@ -2081,19 +2276,26 @@
   }
 
   function getTeams() {
-    ensureActiveTeamInList();
-    if (isSignedIn()) {
+    if (!canAccessTeamData()) return [];
+
+    if (isDonovanOwner()) {
+      ensureActiveTeamInList();
       consolidateDonovanAccounts();
+      migrateLegacyActiveTeam();
+      var storedTeams = readJson(STORAGE_KEY, []);
+      var ensuredTeams = ensureDonovanCanonicalTeam(storedTeams);
+      if (ensuredTeams.length !== storedTeams.length) {
+        saveTeams(ensuredTeams);
+      }
+      ensureExtraDemoTeams();
+    } else {
+      migrateLegacyActiveTeam();
     }
-    migrateLegacyActiveTeam();
-    var storedTeams = readJson(STORAGE_KEY, []);
-    var ensuredTeams = ensureDonovanCanonicalTeam(storedTeams);
-    if (ensuredTeams.length !== storedTeams.length) {
-      saveTeams(ensuredTeams);
+
+    var teams = syncTeamsCredibility(readAccountTeams());
+    if (isDonovanOwner()) {
+      teams = patchBakeryDemoTeams(teams);
     }
-    ensureExtraDemoTeams();
-    var teams = syncTeamsCredibility(readJson(STORAGE_KEY, []));
-    teams = patchBakeryDemoTeams(teams);
     var userCreatedChanged = false;
     teams = teams.map(function (team) {
       var metaChanged = normalizeUserCreatedTeamMetadata(team);
@@ -2103,25 +2305,27 @@
       return normalizeTeamMembers(team);
     });
     if (userCreatedChanged) {
-      writeJson(STORAGE_KEY, teams);
-      var activeSanitized = readJson(ACTIVE_KEY, null);
+      writeAccountTeams(teams);
+      var activeSanitized = readAccountActive();
       if (activeSanitized && activeSanitized.id) {
         var updatedActiveSanitized = teams.find(function (t) {
           return t && t.id === activeSanitized.id;
         });
-        if (updatedActiveSanitized) writeJson(ACTIVE_KEY, updatedActiveSanitized);
+        if (updatedActiveSanitized) writeAccountActive(updatedActiveSanitized);
       }
     }
-    var rosterResult = applyAllTeamRosters(teams);
-    if (rosterResult.changed) {
-      writeJson(STORAGE_KEY, rosterResult.teams);
-      teams = rosterResult.teams;
-      var active = readJson(ACTIVE_KEY, null);
-      if (active && active.id) {
-        var updatedActive = teams.find(function (t) {
-          return t && t.id === active.id;
-        });
-        if (updatedActive) writeJson(ACTIVE_KEY, updatedActive);
+    if (isDonovanOwner()) {
+      var rosterResult = applyAllTeamRosters(teams);
+      if (rosterResult.changed) {
+        writeAccountTeams(rosterResult.teams);
+        teams = rosterResult.teams;
+        var active = readAccountActive();
+        if (active && active.id) {
+          var updatedActive = teams.find(function (t) {
+            return t && t.id === active.id;
+          });
+          if (updatedActive) writeAccountActive(updatedActive);
+        }
       }
     }
     return sortTeamsForDisplay(filterRemovedTeams(teams)).map(normalizeTeamMembers);
@@ -2129,7 +2333,8 @@
 
   function saveTeams(teams) {
     teams = filterRemovedTeams(teams);
-    writeJson(STORAGE_KEY, teams);
+    writeAccountTeams(teams);
+    if (!isDonovanOwner()) return;
     var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
     var hasUserCreated = (teams || []).some(isUserCreatedTeam);
     if (
@@ -2144,7 +2349,7 @@
   }
 
   function getTeamById(id) {
-    if (!id) return null;
+    if (!id || !canAccessTeamData()) return null;
     var team = getTeams().find(function (t) {
       return t.id === id;
     });
@@ -2152,9 +2357,9 @@
   }
 
   function upsertTeam(team) {
-    if (!team || !team.id) return false;
+    if (!team || !team.id || !canAccessTeamData()) return false;
     team = normalizeTeamMembers(team);
-    var teams = readJson(STORAGE_KEY, []).map(normalizeTeamMembers);
+    var teams = readAccountTeams().map(normalizeTeamMembers);
     var index = teams.findIndex(function (t) {
       return t.id === team.id;
     });
@@ -2179,7 +2384,7 @@
     }
     saveTeams(teams);
     setActiveTeam(team);
-    if (isUserCreatedTeam(team)) {
+    if (isDonovanOwner() && isUserCreatedTeam(team)) {
       var backup = readJson(CANONICAL_TEAMS_BACKUP_KEY, []);
       writeCanonicalTeamsBackup(mergeTeamsById([backup, teams]));
     }
@@ -2196,52 +2401,54 @@
   }
 
   function clearActiveTeamIf(id) {
-    var active = readJson(ACTIVE_KEY, null);
+    var active = readAccountActive();
     if (!active || active.id !== id) return;
-    var teams = filterRemovedTeams(readJson(STORAGE_KEY, [])).map(normalizeTeamMembers);
+    var teams = filterRemovedTeams(readAccountTeams()).map(normalizeTeamMembers);
     if (teams.length) {
       setActiveTeam(teams[0]);
     } else {
-      try {
-        localStorage.removeItem(ACTIVE_KEY);
-      } catch (e) {
-        /* ignore */
-      }
+      clearAccountActiveStorage();
     }
   }
 
   function removeTeam(id) {
-    if (!id) return false;
+    if (!id || !canAccessTeamData()) return false;
     markTeamRemoved(id);
 
-    var teams = filterRemovedTeams(readJson(STORAGE_KEY, [])).map(normalizeTeamMembers);
+    var teams = filterRemovedTeams(readAccountTeams()).map(normalizeTeamMembers);
     var index = teams.findIndex(function (t) {
       return t.id === id;
     });
     if (index === -1) {
-      var backupOnly = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
-      var hadInBackup = backupOnly.some(function (t) {
-        return t && t.id === id;
-      });
-      if (hadInBackup) {
-        writeCanonicalTeamsBackup(
-          backupOnly.filter(function (t) {
-            return t && t.id !== id;
-          })
-        );
+      if (isDonovanOwner()) {
+        var backupOnly = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
+        var hadInBackup = backupOnly.some(function (t) {
+          return t && t.id === id;
+        });
+        if (hadInBackup) {
+          writeCanonicalTeamsBackup(
+            backupOnly.filter(function (t) {
+              return t && t.id !== id;
+            })
+          );
+        }
+        clearActiveTeamIf(id);
+        return hadInBackup || isTeamRemoved(id);
       }
       clearActiveTeamIf(id);
-      return hadInBackup || isTeamRemoved(id);
+      return isTeamRemoved(id);
     }
 
     var removed = teams[index];
     teams.splice(index, 1);
-    writeJson(STORAGE_KEY, teams);
+    writeAccountTeams(teams);
 
-    var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, [])).filter(function (t) {
-      return t && t.id !== id;
-    });
-    writeCanonicalTeamsBackup(backup);
+    if (isDonovanOwner()) {
+      var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, [])).filter(function (t) {
+        return t && t.id !== id;
+      });
+      writeCanonicalTeamsBackup(backup);
+    }
 
     if (removed.source === "demo-seed" || String(id).indexOf("team-demo-") === 0) {
       dismissDemoTeam(id);
@@ -2266,7 +2473,7 @@
   function removeTeamByName(name) {
     var target = String(name || "").trim().toLowerCase();
     if (!target) return false;
-    var teams = readJson(STORAGE_KEY, []);
+    var teams = readAccountTeams();
     var match = teams.find(function (team) {
       if (!team) return false;
       var label = String(team.name || team.groupName || "").trim().toLowerCase();
@@ -2277,16 +2484,17 @@
   }
 
   function setActiveTeam(team) {
-    if (!team) return;
-    writeJson(ACTIVE_KEY, team);
+    if (!team || !canAccessTeamData()) return;
+    writeAccountActive(team);
   }
 
   function getActiveTeam() {
-    var legacy = readJson(ACTIVE_KEY, null);
+    if (!canAccessTeamData()) return null;
+    var legacy = readAccountActive();
     if (legacy && legacy.id) {
       if (isTeamRemoved(legacy.id)) {
         clearActiveTeamIf(legacy.id);
-        legacy = readJson(ACTIVE_KEY, null);
+        legacy = readAccountActive();
       }
       if (legacy && legacy.id && !isTeamRemoved(legacy.id)) {
         var fromList = getTeamById(legacy.id);
@@ -2335,7 +2543,7 @@
       memberCount: memberCount,
       maxMembers: Math.max(memberCount + 10, 20),
       emoji: CATEGORY_EMOJI[category] || CATEGORY_EMOJI.default,
-      color: "#7c3aed",
+      color: "#000000",
       launchDate: defaultLaunchDate(),
       role: "member",
       source: "joined",
@@ -2347,7 +2555,7 @@
           emoji: "🐦",
           role: "member",
           rank: "voter",
-          color: "#7c3aed",
+          color: "#000000",
         },
       ],
       posts: [],
@@ -2382,7 +2590,7 @@
     var seed = hashTeamAccountSeed((team.id || "team") + "::account");
     var members = (team.members || []).slice();
     if (!members.length) {
-      members = [{ id: "u-self", name: "You", emoji: "🐦", color: "#7c3aed" }];
+      members = [{ id: "u-self", name: "You", emoji: "🐦", color: "#000000" }];
     }
 
     var investments = members.map(function (member, index) {
@@ -2397,7 +2605,7 @@
         id: member.id,
         name: member.name || "Member",
         emoji: member.emoji || "👤",
-        color: member.color || "#7c3aed",
+        color: member.color || "#000000",
         amount: amount,
       };
     });
@@ -2477,6 +2685,8 @@
 
   window.StarlingUserTeams = {
     getTeams: getTeams,
+    canAccessTeamData: canAccessTeamData,
+    isDonovanOwner: isDonovanOwner,
     getDemoChatMembers: getDemoChatMembers,
     getTeamById: getTeamById,
     upsertTeam: upsertTeam,
@@ -2487,6 +2697,8 @@
     teamFromJoinRow: teamFromJoinRow,
     defaultLaunchDate: defaultLaunchDate,
     displayGroupName: displayGroupName,
+    getGroupTypeLabel: getGroupTypeLabel,
+    getMyPointsInTeam: getMyPointsInTeam,
     getMemberRanks: getMemberRanks,
     getMemberRankLabel: getMemberRankLabel,
     normalizeMemberRank: normalizeMemberRank,

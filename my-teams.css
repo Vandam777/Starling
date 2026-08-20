@@ -1,16 +1,22 @@
 /* My Teams dashboard — Yahoo Fantasy “My Teams and Leagues” style */
 
 .my-teams-page {
-  --mt-purple: #6001d2;
-  --mt-purple-dark: #4f01ad;
-  --mt-purple-grad: linear-gradient(90deg, #6001d2 0%, #c026d3 100%);
-  --mt-border: #d8dce3;
-  --mt-bg: #f5f6f8;
-  --mt-text: #1a1a1a;
-  --mt-muted: #5c6570;
-  --mt-link: #0066cc;
-  --mt-max: 920px;
+  --mt-purple: #000000;
+  --mt-purple-dark: #000000;
+  --mt-purple-grad: linear-gradient(90deg, #000000 0%, #262626 100%);
+  --mt-border: rgba(0, 0, 0, 0.08);
+  --mt-bg: #e9e9e9;
+  --mt-paper: #fffcf7;
+  --mt-paper-soft: #faf7f0;
+  --mt-text: #111111;
+  --mt-muted: #6b6b6b;
+  --mt-link: #000000;
+  --mt-max: 1180px;
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-sans);
   color: var(--mt-text);
   background: var(--mt-bg);
@@ -50,13 +56,19 @@
 }
 
 .my-teams-main {
+  flex: 1 1 auto;
+  width: 100%;
   max-width: var(--mt-max);
   margin: 0 auto;
-  padding: 1.75rem 1.25rem 3rem;
+  padding: 1.75rem 1.25rem 1.5rem;
 }
 
 .my-teams-header {
   margin-bottom: 1.25rem;
+}
+
+.my-teams-header--section {
+  margin-top: 2rem;
 }
 
 .my-teams-subhead {
@@ -83,7 +95,7 @@
   padding: 0;
   border: 1px solid var(--mt-border);
   border-radius: 50%;
-  background: #fff;
+  background: var(--mt-paper);
   color: var(--mt-muted);
   text-decoration: none;
   cursor: pointer;
@@ -97,10 +109,18 @@
 
 /* Team list panel */
 .my-teams-panel {
-  background: #fff;
+  background: var(--mt-paper);
   border: 1px solid var(--mt-border);
-  border-radius: 8px;
+  border-radius: 0;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+}
+
+.my-teams-panel + .my-teams-panel {
+  margin-top: 1.25rem;
 }
 
 .my-teams-panel-label {
@@ -111,14 +131,28 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--mt-muted);
-  background: #eef0f3;
+  background: var(--mt-paper-soft);
   border-bottom: 1px solid var(--mt-border);
 }
 
 .my-teams-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 8.5rem minmax(11rem, 1fr);
-  column-gap: 1.25rem;
+  grid-template-columns:
+    minmax(0, 1.35fr)
+    6.5rem
+    5.5rem
+    6.75rem
+    minmax(8.5rem, 0.9fr);
+  column-gap: 1rem;
+}
+
+.my-teams-grid--arbitration {
+  grid-template-columns:
+    minmax(0, 1.35fr)
+    5.5rem
+    5.5rem
+    minmax(7rem, 0.85fr)
+    minmax(7.5rem, 0.75fr);
 }
 
 .my-teams-list-columns {
@@ -132,11 +166,16 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--mt-muted);
-  background: #f8f9fb;
+  background: var(--mt-paper-soft);
   border-bottom: 1px solid var(--mt-border);
 }
 
-.my-teams-col-rank {
+.my-teams-col-rank,
+.my-teams-col-points,
+.my-teams-col-type,
+.my-teams-col-rating,
+.my-teams-col-cases,
+.my-teams-col-panel {
   justify-self: center;
   text-align: center;
 }
@@ -156,9 +195,9 @@
   display: grid;
   grid-template-columns: subgrid;
   grid-column: 1 / -1;
-  align-items: start;
-  column-gap: 1.25rem;
-  padding: 1rem 1rem 1.1rem;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.55rem 1rem;
   border-bottom: 1px solid var(--mt-border);
 }
 
@@ -168,25 +207,46 @@
 
 .my-teams-row-left {
   display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
+  align-items: center;
+  gap: 0.7rem;
   min-width: 0;
 }
 
-.my-teams-row-rank {
+.my-teams-row-rank,
+.my-teams-row-points,
+.my-teams-row-type,
+.my-teams-row-rating,
+.my-teams-row-cases {
   justify-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.15rem;
-  padding-top: 0.35rem;
+  padding-top: 0;
   text-align: center;
   width: 100%;
-  max-width: 8.5rem;
 }
 
-.my-teams-rank-label {
+.my-teams-row-rank {
+  max-width: 6.5rem;
+}
+
+.my-teams-row-points,
+.my-teams-row-rating,
+.my-teams-row-cases {
+  max-width: 5.5rem;
+}
+
+.my-teams-row-type {
+  max-width: 6.75rem;
+}
+
+.my-teams-rank-label,
+.my-teams-points-label,
+.my-teams-type-label,
+.my-teams-rating-label,
+.my-teams-cases-label {
   display: none;
   font-size: 0.6875rem;
   font-weight: 700;
@@ -195,25 +255,34 @@
   color: var(--mt-muted);
 }
 
-.my-teams-rank-value {
+.my-teams-rank-value,
+.my-teams-points-value,
+.my-teams-type-value,
+.my-teams-rating-value,
+.my-teams-cases-value {
   display: block;
   max-width: 100%;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--mt-text);
   line-height: 1.3;
 }
 
 .my-teams-avatar {
   flex-shrink: 0;
-  width: 3rem;
-  height: 3rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
-  font-size: 1.35rem;
+  font-size: 1rem;
   line-height: 1;
+}
+
+.my-teams-avatar--arbitration {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111;
 }
 
 .my-teams-row-info {
@@ -222,11 +291,12 @@
 
 .my-teams-row-name {
   display: inline-block;
-  margin: 0 0 0.2rem;
-  font-size: 1rem;
-  font-weight: 700;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--mt-link);
   text-decoration: none;
+  line-height: 1.25;
 }
 
 .my-teams-row-name:hover {
@@ -234,10 +304,11 @@
 }
 
 .my-teams-row-meta {
-  margin: 0;
-  font-size: 0.8125rem;
+  margin: 0.1rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 400;
   color: var(--mt-muted);
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .my-teams-row-right {
@@ -246,15 +317,15 @@
 }
 
 .my-teams-notifications {
-  margin: 0 0 0.35rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--mt-muted);
   line-height: 1.35;
 }
 
 .my-teams-notifications.is-pending {
-  font-weight: 700;
+  font-weight: 400;
   color: var(--mt-purple);
 }
 
@@ -287,7 +358,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 2rem;
+  margin-top: 3.5rem;
 }
 
 .my-teams-action-btn {
@@ -304,36 +375,187 @@
   text-decoration: none;
   background: var(--mt-purple);
   border: 1px solid var(--mt-purple);
-  border-radius: 6px;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .my-teams-action-btn:hover {
-  background: var(--mt-purple-dark);
-  border-color: var(--mt-purple-dark);
+  background: #49eacb;
+  border-color: #49eacb;
+  color: #000;
   transform: translateY(-1px);
 }
 
 .my-teams-action-btn--secondary {
   color: var(--mt-purple);
-  background: #fff;
+  background: var(--mt-paper);
   border-color: var(--mt-border);
 }
 
 .my-teams-action-btn--secondary:hover {
-  color: var(--mt-purple-dark);
-  background: #faf5ff;
-  border-color: #c4b5fd;
+  color: #49eacb;
+  background: #000000;
+  border-color: #000000;
 }
 
 .my-teams-footer {
+  flex-shrink: 0;
+  width: 100%;
   max-width: var(--mt-max);
-  margin: 0 auto;
-  padding: 0 1.25rem 2rem;
+  margin-top: auto;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 0;
+  padding: 1.5rem 1.25rem 1.75rem;
   text-align: center;
   font-size: 0.8125rem;
   color: var(--mt-muted);
+}
+
+.my-teams-commons-links {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 1.25rem 1.35rem;
+  background: var(--mt-paper);
+  border: 1px solid var(--mt-border);
+  border-radius: 0;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.my-teams-commons-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.my-teams-commons-heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mt-text);
+}
+
+.my-teams-commons-more {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--mt-muted);
+  text-decoration: none;
+}
+
+.my-teams-commons-more:hover {
+  color: var(--mt-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.my-teams-commons-more-wrap {
+  margin: 0.85rem 0 0;
+  text-align: right;
+}
+
+.my-teams-commons-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--mt-text);
+  text-decoration: none;
+}
+
+.my-teams-commons-more-link::after {
+  content: "→";
+}
+
+.my-teams-commons-more-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.my-teams-commons-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--mt-border);
+}
+
+.my-teams-commons-feed > li {
+  border-bottom: 1px solid var(--mt-border);
+}
+
+.my-teams-commons-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  color: inherit;
+  text-decoration: none !important;
+}
+
+.my-teams-commons-item:hover .my-teams-commons-title {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.my-teams-commons-thumb {
+  display: block;
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  border: 1px solid var(--mt-border);
+  background: #f5f5f5;
+}
+
+.my-teams-commons-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.my-teams-commons-team {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--mt-muted);
+}
+
+.my-teams-commons-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--mt-text);
+}
+
+@media (min-width: 720px) {
+  .my-teams-commons-feed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .my-teams-commons-feed > li:nth-child(odd) .my-teams-commons-item {
+    padding-right: 1rem;
+  }
+
+  .my-teams-commons-feed > li:nth-child(even) .my-teams-commons-item {
+    padding-left: 1rem;
+    border-left: 1px solid var(--mt-border);
+  }
 }
 
 .my-teams-footer a {
@@ -374,11 +596,19 @@
     gap: 0.65rem;
   }
 
-  .my-teams-rank-label {
+  .my-teams-rank-label,
+  .my-teams-points-label,
+  .my-teams-type-label,
+  .my-teams-rating-label,
+  .my-teams-cases-label {
     display: block;
   }
 
-  .my-teams-row-rank {
+  .my-teams-row-rank,
+  .my-teams-row-points,
+  .my-teams-row-type,
+  .my-teams-row-rating,
+  .my-teams-row-cases {
     align-items: flex-start;
     padding-top: 0;
     text-align: left;

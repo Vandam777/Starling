@@ -318,7 +318,7 @@
       avatar: (staffTile && staffTile.avatar) || (pro && pro.avatar) || "",
       thumb: staffTile && staffTile.thumb,
       emoji: (staffTile && staffTile.emoji) || null,
-      emojiColor: (staffTile && staffTile.emojiColor) || "#ede9fe",
+      emojiColor: (staffTile && staffTile.emojiColor) || "#f5f5f5",
       proId: staffTile && staffTile.proId,
       participantId: staffTile && staffTile.participantId,
       profileUrl: "#",
@@ -357,7 +357,7 @@
     if (profile.emoji) {
       return (
         '<span class="wb-contract-doc-party-b-avatar-emoji" style="background:' +
-        escapeHtml(profile.emojiColor || "#ede9fe") +
+        escapeHtml(profile.emojiColor || "#f5f5f5") +
         '" aria-hidden="true">' +
         escapeHtml(profile.emoji) +
         "</span>"
@@ -887,6 +887,10 @@
     contractDocPartyBName: document.getElementById("wb-contract-doc-party-b-name"),
     contractDocPartyBAvatar: document.getElementById("wb-contract-doc-party-b-avatar"),
     contractDocPartyBWalletLink: document.getElementById("wb-contract-doc-party-b-wallet-link"),
+    contractDocChatLog: document.getElementById("wb-contract-doc-chat-log"),
+    contractDocChatEmpty: document.getElementById("wb-contract-doc-chat-empty"),
+    contractDocChatInput: document.getElementById("wb-contract-doc-chat-input"),
+    contractDocChatSend: document.getElementById("wb-contract-doc-chat-send"),
     contractDocTerms: document.getElementById("wb-contract-doc-terms"),
     contractDocArbPartyA: document.getElementById("wb-contract-doc-arb-party-a"),
     contractDocArbPartyB: document.getElementById("wb-contract-doc-arb-party-b"),
@@ -987,6 +991,8 @@
       var active = window.StarlingUserTeams.getActiveTeam();
       if (active) return active;
     }
+    // Account-scoped teams live in StarlingUserTeams; do not fall back to the shared key.
+    if (window.StarlingUserTeams) return null;
     var raw = readStorage(STORAGE_KEY);
     if (!raw) return null;
     try {
@@ -998,10 +1004,11 @@
 
   function saveTeam() {
     if (!team) return;
-    writeStorage(STORAGE_KEY, JSON.stringify(team));
     if (window.StarlingUserTeams) {
       window.StarlingUserTeams.upsertTeam(team);
+      return;
     }
+    writeStorage(STORAGE_KEY, JSON.stringify(team));
   }
 
   function scheduleSave() {
@@ -3325,8 +3332,8 @@
 
     if (el.contractDocArbModeHint) {
       el.contractDocArbModeHint.textContent = autoMode
-        ? "The contract will randomly assign an arbitrator who specializes in areas relevant to this agreement."
-        : "Both parties choose trusted arbitration teams from the lists below.";
+        ? "An arbitrator matching this agreement’s expertise will be assigned privately."
+        : "Select trusted arbitration teams below.";
     }
 
     if (el.contractDocArbExpertise) {
@@ -3342,43 +3349,49 @@
     }
   }
 
+  function setArbitrationResolvedVisible(visible) {
+    if (!el.contractDocArbResolved) return;
+    el.contractDocArbResolved.hidden = !visible;
+    el.contractDocArbResolved.classList.toggle("is-hidden", !visible);
+    if (!visible) {
+      if (el.contractDocArbResolvedName) el.contractDocArbResolvedName.textContent = "";
+      if (el.contractDocArbResolvedMethod) el.contractDocArbResolvedMethod.textContent = "";
+    }
+  }
+
   function updateArbitrationResolutionPreview(contract) {
     if (!el.contractDocArbResolved) return;
     var contractId = (contract && contract.id) || activeContractDocId || "preview";
     var typeId = (contract && contract.typeId) || CONTRACT_TYPES[0].id;
     syncArbitrationModeUI(contract, typeId);
-    var resolved;
 
+    // Auto-by-expertise: keep the assignment private — do not reveal which organisation
+    // will be chosen until dispute time / after the contract is live.
     if (isArbitrationAutoMode()) {
-      resolved = resolveArbitrationByExpertise(typeId, contractId);
-    } else {
-      var partyAIds = getSelectedArbitrationTeamIds("a");
-      var partyBIds = getSelectedArbitrationTeamIds("b");
-      if (!partyAIds.length && !partyBIds.length) {
-        el.contractDocArbResolved.hidden = true;
-        if (el.contractDocArbResolvedName) el.contractDocArbResolvedName.textContent = "";
-        if (el.contractDocArbResolvedMethod) el.contractDocArbResolvedMethod.textContent = "";
-        return;
-      }
-      resolved = resolveArbitrationTeam(partyAIds, partyBIds, contractId);
-    }
-
-    if (!resolved.team) {
-      el.contractDocArbResolved.hidden = true;
-      if (el.contractDocArbResolvedName) el.contractDocArbResolvedName.textContent = "";
-      if (el.contractDocArbResolvedMethod) el.contractDocArbResolvedMethod.textContent = "";
+      setArbitrationResolvedVisible(false);
       return;
     }
 
-    el.contractDocArbResolved.hidden = false;
+    var partyAIds = getSelectedArbitrationTeamIds("a");
+    var partyBIds = getSelectedArbitrationTeamIds("b");
+    if (!partyAIds.length && !partyBIds.length) {
+      setArbitrationResolvedVisible(false);
+      return;
+    }
+
+    var resolved = resolveArbitrationTeam(partyAIds, partyBIds, contractId);
+
+    if (!resolved.team) {
+      setArbitrationResolvedVisible(false);
+      return;
+    }
+
+    setArbitrationResolvedVisible(true);
     if (el.contractDocArbResolvedName) {
       el.contractDocArbResolvedName.textContent = resolved.team.name;
     }
     if (el.contractDocArbResolvedMethod) {
-      if (resolved.method === "auto-expertise") {
-        el.contractDocArbResolvedMethod.textContent =
-          "Auto-assigned for " + formatArbitrationCategoryLabels(resolved.categories || []);
-      } else if (resolved.method === "mutual") {
+      if (resolved.method === "mutual") {
         el.contractDocArbResolvedMethod.textContent =
           "Mutually trusted by both parties";
       } else {
@@ -3728,7 +3741,7 @@
     return {
       name: (user && user.name) || (member && member.name) || "You",
       emoji: (member && member.emoji) || "🐦",
-      color: (member && member.color) || "#7c3aed",
+      color: (member && member.color) || "#000000",
     };
   }
 
@@ -4451,6 +4464,127 @@
     bindSignatureEditor();
   }
 
+  function getContractChatMessages(contract) {
+    if (!contract) return [];
+    if (!Array.isArray(contract.discussionMessages)) contract.discussionMessages = [];
+    return contract.discussionMessages;
+  }
+
+  function getContractChatCurrentUser() {
+    if (window.StarlingSession && window.StarlingSession.getUser) {
+      var user = window.StarlingSession.getUser();
+      if (user) return user;
+    }
+    return { id: "u-self", name: "You" };
+  }
+
+  function getContractChatAuthorName() {
+    var user = getContractChatCurrentUser();
+    return (user && user.name) || "You";
+  }
+
+  function getContractChatAuthorId() {
+    var user = getContractChatCurrentUser();
+    return (user && user.id) || "u-self";
+  }
+
+  function isContractChatMine(msg) {
+    if (!msg) return false;
+    var myId = getContractChatAuthorId();
+    if (msg.authorId) return msg.authorId === myId;
+    // Legacy messages without authorId: treat Party A / team messages as mine.
+    return msg.party !== "b";
+  }
+
+  function formatContractChatTime(iso) {
+    if (!iso) return "";
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return "";
+    return date.toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
+
+  function renderContractChat(contract) {
+    if (!el.contractDocChatLog) return;
+    var messages = getContractChatMessages(contract);
+    el.contractDocChatLog.innerHTML = "";
+    el.contractDocChatLog.classList.toggle("is-empty", messages.length === 0);
+    if (el.contractDocChatEmpty) {
+      el.contractDocChatEmpty.classList.toggle("is-hidden", messages.length > 0);
+    }
+
+    messages.forEach(function (msg) {
+      if (!msg || !msg.text) return;
+      var mine = isContractChatMine(msg);
+      var article = document.createElement("article");
+      article.className =
+        "wb-contract-doc-chat-msg wb-contract-doc-chat-msg--" + (mine ? "me" : "them");
+
+      if (!mine) {
+        var author = document.createElement("span");
+        author.className = "wb-contract-doc-chat-msg-author";
+        author.textContent = msg.authorName || "Counterparty";
+        article.appendChild(author);
+      }
+
+      var text = document.createElement("p");
+      text.className = "wb-contract-doc-chat-msg-text";
+      text.textContent = msg.text;
+      article.appendChild(text);
+
+      var time = document.createElement("span");
+      time.className = "wb-contract-doc-chat-msg-time";
+      time.textContent = formatContractChatTime(msg.createdAt);
+      article.appendChild(time);
+
+      el.contractDocChatLog.appendChild(article);
+    });
+
+    if (messages.length) {
+      el.contractDocChatLog.scrollTop = el.contractDocChatLog.scrollHeight;
+    }
+  }
+
+  function sendContractChatMessage() {
+    if (!activeContractDocId || !el.contractDocChatInput) return;
+    var contract = findContractItem(activeContractDocId);
+    if (!contract) return;
+    var text = el.contractDocChatInput.value.trim();
+    if (!text) return;
+
+    var messages = getContractChatMessages(contract);
+    messages.push({
+      id: "chat-" + Date.now().toString(36),
+      authorId: getContractChatAuthorId(),
+      authorName: getContractChatAuthorName(),
+      party: "a",
+      text: text,
+      createdAt: new Date().toISOString(),
+    });
+    contract.discussionMessages = messages;
+    el.contractDocChatInput.value = "";
+    renderContractChat(contract);
+    scheduleSave();
+  }
+
+  function bindContractChat() {
+    if (el.contractDocChatSend) {
+      el.contractDocChatSend.addEventListener("click", function () {
+        sendContractChatMessage();
+      });
+    }
+    if (el.contractDocChatInput) {
+      el.contractDocChatInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendContractChatMessage();
+        }
+      });
+    }
+  }
+
   function openContractDocument(contractId) {
     var contract = findContractItem(contractId);
     if (!contract || !el.contractDocDialog) return;
@@ -4464,13 +4598,15 @@
     if (el.contractDocSummary) {
       el.contractDocSummary.textContent =
         (meta && meta.summary) ||
-        "Agreement between your team and a counterparty using this smart contract type.";
+        "Agreement between your team and the counterparty.";
     }
     if (el.contractDocTeam) {
       el.contractDocTeam.textContent = (team && team.name) || "Team";
     }
     renderPartyAPaymentSource();
     renderPartyBProfile(contract);
+    renderContractChat(contract);
+    if (el.contractDocChatInput) el.contractDocChatInput.value = "";
     if (el.contractDocTerms) {
       el.contractDocTerms.value = contract.terms || "";
     }
@@ -4537,6 +4673,7 @@
   function bindContractDocumentDialog() {
     bindContractArbitrationPickers();
     bindContractSignatures();
+    bindContractChat();
     if (el.contractDocClose) {
       el.contractDocClose.addEventListener("click", function () {
         closeContractDocument();
@@ -5748,7 +5885,7 @@
       id: "u-self",
       name: user.name,
       emoji: emoji,
-      color: (member && member.color) || "#7c3aed",
+      color: (member && member.color) || "#000000",
       rank: user.rank || (window.StarlingSession.DEFAULT_RANK || "voter"),
       credibility: user.credibility || null,
       joinedAt: new Date().toISOString(),
@@ -6155,7 +6292,7 @@
       );
     }
     return (
-      '<span class="wb-consensus-candidate-avatar" style="background:#7c3aed">' +
+      '<span class="wb-consensus-candidate-avatar" style="background:#000000">' +
       escapeHtml(pollOptionThumb(option)) +
       "</span>"
     );
@@ -6357,7 +6494,7 @@
       if (window.StarlingCredibility && window.StarlingCredibility.buildAvatarHtml) {
         avatarHtml = window.StarlingCredibility.buildAvatarHtml({
           emoji: participant.emoji,
-          background: participant.color || "#7c3aed",
+          background: participant.color || "#000000",
           credibility: participant.credibility,
           size: "md",
           className: "wb-consensus-candidate-avatar",
@@ -6365,7 +6502,7 @@
       } else {
         avatarHtml =
           '<span class="wb-consensus-candidate-avatar" style="background:' +
-          escapeHtml(participant.color || "#7c3aed") +
+          escapeHtml(participant.color || "#000000") +
           '">' +
           escapeHtml(participant.emoji || "?") +
           "</span>";
@@ -7195,7 +7332,7 @@
             avatar: "",
             thumb: "",
             emoji: participant.emoji || "?",
-            emojiColor: participant.color || "#7c3aed",
+            emojiColor: participant.color || "#000000",
             participantId: participant.id || "",
             proId: "",
             votes: voteCounts[participant.id] || 0,
@@ -7283,7 +7420,7 @@
     }
     return (
       '<span class="wb-staff-roster-emoji" style="background:' +
-      escapeHtml(person.emojiColor || "#ede9fe") +
+      escapeHtml(person.emojiColor || "#f5f5f5") +
       '">' +
       escapeHtml(person.emoji || "?") +
       "</span>"
@@ -9383,7 +9520,7 @@
     }
     return (
       '<span class="wb-staff-tile-profile-hint-emoji" style="background:' +
-      escapeHtml(item.emojiColor || "#ede9fe") +
+      escapeHtml(item.emojiColor || "#f5f5f5") +
       '">' +
       escapeHtml(item.emoji || "?") +
       "</span>"
@@ -9864,7 +10001,7 @@
       avatar: person.avatar || "",
       thumb: person.thumb || "",
       emoji: person.emoji || "?",
-      emojiColor: person.emojiColor || "#7c3aed",
+      emojiColor: person.emojiColor || "#000000",
       proId: person.proId || "",
       participantId: person.participantId || "",
       bizId: person.bizId || "",
@@ -9905,7 +10042,7 @@
     }
     return (
       '<span class="wb-staff-tile-emoji" style="background:' +
-      escapeHtml(item.emojiColor || "#ede9fe") +
+      escapeHtml(item.emojiColor || "#f5f5f5") +
       '">' +
       escapeHtml(item.emoji || "?") +
       "</span>"

@@ -142,9 +142,7 @@
       var method = btn.getAttribute("data-security");
       if (!method) return;
       selectSecurity(method);
-      window.setTimeout(function () {
-        completeSignUp();
-      }, 200);
+      showView("signup");
     });
   });
 
@@ -165,19 +163,32 @@
     }
   }
 
-  function completeAuth(redirectTo) {
+  function completeAuth(redirectTo, account) {
     if (window.StarlingSession) {
-      window.StarlingSession.signIn(window.StarlingSession.DEFAULT_NAME);
+      window.StarlingSession.signIn(
+        account || { name: window.StarlingSession.DEFAULT_NAME }
+      );
     }
     window.location.href = getReturnUrl() || redirectTo;
   }
 
   function completeSignUp() {
-    completeAuth("teams.html");
+    var nameEl = document.getElementById("signup-name");
+    var emailEl = document.getElementById("signup-email");
+    completeAuth("teams.html", {
+      name: nameEl ? nameEl.value : "",
+      email: emailEl ? emailEl.value : "",
+    });
   }
 
   function completeSignIn() {
-    completeAuth("my-teams.html");
+    var emailEl = document.getElementById("signin-email");
+    var email = emailEl ? emailEl.value : "";
+    var localPart = String(email || "").split("@")[0];
+    completeAuth("my-teams.html", {
+      name: localPart,
+      email: email,
+    });
   }
 
   document.getElementById("auth-signup-form")?.addEventListener("submit", function (e) {

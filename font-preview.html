@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starling masthead font preview</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Cormorant+Infant:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=UnifrakturMaguntia&family=Yeseva+One&family=Source+Sans+3:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #111;
+      --muted: #6b6b6b;
+      --line: #d5d5d5;
+      --paper: #fff;
+      --blue: #2667ff;
+      --sans: "Source Sans 3", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+
+    a {
+      color: var(--blue);
+    }
+
+    .wrap {
+      width: min(920px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 1.5rem 0 3rem;
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .bar h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .bar p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .sample {
+      margin: 0 0 1.75rem;
+      padding: 1.35rem 0 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sample-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .sample-name {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .sample-note {
+      margin: 0;
+      max-width: 34rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .wordmark {
+      margin: 0 0 0.65rem;
+      color: var(--ink);
+      font-size: clamp(3rem, 10vw, 5.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+
+    .tagline {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .sentence {
+      margin: 0;
+      max-width: 38rem;
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .font-bodoni .wordmark,
+    .font-bodoni .tagline,
+    .font-bodoni .sentence {
+      font-family: "Bodoni Moda", Georgia, serif;
+    }
+
+    .font-playfair .wordmark,
+    .font-playfair .tagline,
+    .font-playfair .sentence {
+      font-family: "Playfair Display", Georgia, serif;
+    }
+
+    .font-italiana .wordmark,
+    .font-italiana .tagline,
+    .font-italiana .sentence {
+      font-family: Italiana, Georgia, serif;
+      font-weight: 400;
+    }
+
+    .font-cormorant .wordmark,
+    .font-cormorant .tagline,
+    .font-cormorant .sentence {
+      font-family: "Cormorant Infant", Georgia, serif;
+    }
+
+    .font-unifraktur .wordmark,
+    .font-unifraktur .tagline,
+    .font-unifraktur .sentence {
+      font-family: UnifrakturMaguntia, Georgia, serif;
+      font-weight: 400;
+    }
+
+    .font-fraunces .wordmark,
+    .font-fraunces .tagline,
+    .font-fraunces .sentence {
+      font-family: Fraunces, Georgia, serif;
+    }
+
+    .font-syne .wordmark,
+    .font-syne .tagline,
+    .font-syne .sentence {
+      font-family: Syne, system-ui, sans-serif;
+    }
+
+    .font-syne .tagline {
+      font-style: normal;
+      font-weight: 400;
+    }
+
+    .font-yeseva .wordmark,
+    .font-yeseva .tagline,
+    .font-yeseva .sentence {
+      font-family: "Yeseva One", Georgia, serif;
+      font-weight: 400;
+    }
+
+    .font-yeseva .tagline {
+      font-style: normal;
+    }
+
+    .choose {
+      margin-top: 0.9rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .choose code {
+      color: var(--ink);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="bar">
+      <div>
+        <h1>Masthead font preview</h1>
+        <p>
+          Compare murmuration-inspired fonts on <strong>Starling</strong>.
+          Tell the agent which number or name you want on The Commons brand.
+        </p>
+      </div>
+      <a href="index.html">Back to The Commons</a>
+    </header>
+
+    <article class="sample font-bodoni" id="bodoni">
+      <div class="sample-meta">
+        <h2 class="sample-name">1. Bodoni Moda</h2>
+        <p class="sample-note">Thick masses with hairline trailing tails</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <article class="sample font-playfair" id="playfair">
+      <div class="sample-meta">
+        <h2 class="sample-name">2. Playfair Display</h2>
+        <p class="sample-note">High-contrast serif with sharp V terminals</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <article class="sample font-italiana" id="italiana">
+      <div class="sample-meta">
+        <h2 class="sample-name">3. Italiana</h2>
+        <p class="sample-note">Tall thin strokes that read as trailing tails</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <article class="sample font-cormorant" id="cormorant">
+      <div class="sample-meta">
+        <h2 class="sample-name">4. Cormorant Infant</h2>
+        <p class="sample-note">Clustered density in italics with fine sharp serifs</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <article class="sample font-unifraktur" id="unifraktur">
+      <div class="sample-meta">
+        <h2 class="sample-name">5. UnifrakturMaguntia</h2>
+        <p class="sample-note">Heavy ink clumps with abrupt pointed exits</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <article class="sample font-fraunces" id="fraunces">
+      <div class="sample-meta">
+        <h2 class="sample-name">6. Fraunces</h2>
+        <p class="sample-note">Soft organic flock mass with variable weight</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <article class="sample font-syne" id="syne">
+      <div class="sample-meta">
+        <h2 class="sample-name">7. Syne</h2>
+        <p class="sample-note">Geometric swarm energy with sharp corners</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <article class="sample font-yeseva" id="yeseva">
+      <div class="sample-meta">
+        <h2 class="sample-name">8. Yeseva One</h2>
+        <p class="sample-note">Decorative density with sharp finials</p>
+      </div>
+      <p class="wordmark">Starling</p>
+      <p class="tagline">Stronger Together</p>
+      <p class="sentence">Good things happen when people move together.</p>
+    </article>
+
+    <p class="choose">
+      Reply with a pick like <code>Bodoni Moda</code> or <code>#3 Italiana</code> to apply it to the masthead.
+    </p>
+  </div>
+  <script src="top-bar-home.js"></script>
+</body>
+</html>

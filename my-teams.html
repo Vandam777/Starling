@@ -9,16 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="breadcrumb.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
   <link rel="stylesheet" href="my-teams.css" />
 </head>
 <body class="my-teams-page">
   <div class="top-bar my-teams-top-bar">
     <div class="top-bar-inner">
       <nav class="top-bar-tabs" aria-label="Site sections">
-        <a class="top-bar-tab" href="index.html">Community Desk</a>
+        <a class="top-bar-tab" href="index.html">The Commons</a>
         <a class="top-bar-tab is-active" href="my-teams.html" aria-current="page">Teams</a>
-        <a class="top-bar-tab" href="issues.html">Issues</a>
       </nav>
       <div class="top-bar-actions">
         <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
@@ -29,7 +28,7 @@
   <main class="my-teams-main">
     <header class="my-teams-header">
       <div class="my-teams-subhead">
-        <h2 class="my-teams-heading">My Teams and Charities</h2>
+        <h2 class="my-teams-heading">My Teams</h2>
         <a href="team-settings-hub.html" class="my-teams-settings" aria-label="Team settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/>
@@ -45,6 +44,8 @@
         <div class="my-teams-list-columns" id="my-teams-list-header" aria-hidden="true">
           <span class="my-teams-col-team">Team</span>
           <span class="my-teams-col-rank">Rank</span>
+          <span class="my-teams-col-points">Points</span>
+          <span class="my-teams-col-type">Group type</span>
           <span class="my-teams-col-notifications">Updates</span>
         </div>
         <ul class="my-teams-list" id="my-teams-list" role="list"></ul>
@@ -59,24 +60,151 @@
       </div>
     </section>
 
+    <header class="my-teams-header my-teams-header--section" id="arbitration">
+      <div class="my-teams-subhead">
+        <h2 class="my-teams-heading">My Arbitration Groups</h2>
+        <a href="arbitration-settings-hub.html" class="my-teams-settings" aria-label="Arbitration settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <section class="my-teams-panel my-teams-panel--arbitration" aria-labelledby="my-arbitration-section-title">
+      <h3 class="my-teams-panel-label" id="my-arbitration-section-title">My arbitration groups</h3>
+      <div class="my-teams-grid my-teams-grid--arbitration" id="my-arbitration-grid" hidden>
+        <div class="my-teams-list-columns" id="my-arbitration-list-header" aria-hidden="true">
+          <span class="my-teams-col-team">Group</span>
+          <span class="my-teams-col-rating">Rating</span>
+          <span class="my-teams-col-cases">Cases</span>
+          <span class="my-teams-col-type">Focus</span>
+          <span class="my-teams-col-panel">Panel</span>
+        </div>
+        <ul class="my-teams-list" id="my-arbitration-list" role="list"></ul>
+      </div>
+      <div class="my-teams-empty" id="my-arbitration-empty" hidden>
+        <p>You haven&rsquo;t joined any arbitration groups yet.</p>
+        <p class="my-teams-empty-actions">
+          <a href="join-arbitration.html">Browse arbitration groups</a>
+        </p>
+      </div>
+    </section>
+
     <div class="my-teams-actions-row">
       <a class="my-teams-action-btn" href="join-team.html">Join a Team</a>
       <a class="my-teams-action-btn my-teams-action-btn--secondary" href="create-team.html">Create a Team</a>
+      <a class="my-teams-action-btn my-teams-action-btn--secondary" href="join-arbitration.html">Join Arbitration</a>
     </div>
   </main>
 
   <footer class="my-teams-footer">
+    <section class="my-teams-commons-links" aria-labelledby="my-teams-commons-heading">
+      <div class="my-teams-commons-head">
+        <h2 class="my-teams-commons-heading" id="my-teams-commons-heading">Recent stories</h2>
+        <a class="my-teams-commons-more" href="index.html#stories">See all stories</a>
+      </div>
+      <ul class="my-teams-commons-feed">
+        <li>
+          <a class="my-teams-commons-item" href="index.html#story-farm">
+            <img
+              class="my-teams-commons-thumb"
+              src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=240&h=180&fit=crop&q=80"
+              alt=""
+              width="72"
+              height="54"
+              loading="lazy"
+            />
+            <span class="my-teams-commons-copy">
+              <span class="my-teams-commons-team">Mercer County Machinery Circle</span>
+              <span class="my-teams-commons-title">Seven families split a combine lease</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="my-teams-commons-item" href="index.html#story-bulk">
+            <img
+              class="my-teams-commons-thumb"
+              src="https://images.unsplash.com/photo-1719159381962-4170890ada4e?w=240&h=180&fit=crop&q=80"
+              alt=""
+              width="72"
+              height="54"
+              loading="lazy"
+            />
+            <span class="my-teams-commons-copy">
+              <span class="my-teams-commons-team">Riverside Science Teachers</span>
+              <span class="my-teams-commons-title">Teachers negotiated ergonomic kits for twelve classrooms</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="my-teams-commons-item" href="index.html#story-charity">
+            <img
+              class="my-teams-commons-thumb"
+              src="https://images.unsplash.com/photo-1755599629285-91cc09a185c7?w=240&h=180&fit=crop&q=80"
+              alt=""
+              width="72"
+              height="54"
+              loading="lazy"
+            />
+            <span class="my-teams-commons-copy">
+              <span class="my-teams-commons-team">City Food Rescue Network</span>
+              <span class="my-teams-commons-title">Weekend shifts filled for a citywide food rescue</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="my-teams-commons-item" href="index.html#story-neighborhood">
+            <img
+              class="my-teams-commons-thumb"
+              src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=240&h=180&fit=crop&q=80"
+              alt=""
+              width="72"
+              height="54"
+              loading="lazy"
+            />
+            <span class="my-teams-commons-copy">
+              <span class="my-teams-commons-team">Elm Street Block Association</span>
+              <span class="my-teams-commons-title">A block association funded and built a pocket park</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="my-teams-commons-item" href="index.html#story-work">
+            <img
+              class="my-teams-commons-thumb"
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=240&h=180&fit=crop&q=80"
+              alt=""
+              width="72"
+              height="54"
+              loading="lazy"
+            />
+            <span class="my-teams-commons-copy">
+              <span class="my-teams-commons-team">Atlas Remote Pod</span>
+              <span class="my-teams-commons-title">Remote teammates ran a joint offsite</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+      <p class="my-teams-commons-more-wrap">
+        <a class="my-teams-commons-more-link" href="index.html">More stories on The Commons</a>
+      </p>
+    </section>
     <p>
-      <a href="teams.html">Teams home</a> · <a href="join-team.html">Join a team</a> · <a href="index.html">Community Desk</a>
+      <a href="teams.html">Teams home</a> · <a href="join-team.html">Join a team</a> · <a href="index.html">The Commons</a>
       · <a href="hire.html#offer">Offer services &amp; bid on jobs</a> · <a href="arbitrator.html">Become arbitrator</a>
     </p>
     <p class="my-teams-footer-copy">&copy; Starling. Stronger Together.</p>
   </footer>
 
-  <script src="breadcrumb.js"></script>
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
   <script src="user-teams.js"></script>
+  <script src="arbitration-teams-data.js"></script>
+  <script src="arbitration-rooms.js"></script>
   <script src="my-teams.js"></script>
 </body>
 </html>

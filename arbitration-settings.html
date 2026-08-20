@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arbitration settings — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="team-settings.css" />
+</head>
+<body class="team-settings-page">
+  <div class="top-bar team-settings-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">The Commons</a>
+        <a class="top-bar-tab is-active" href="my-teams.html" aria-current="page">Teams</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="team-settings-main">
+    <header class="team-settings-header">
+      <a class="team-settings-back" href="arbitration-settings-hub.html">&larr; Back to arbitration list</a>
+      <h1 class="team-settings-title" id="arb-settings-title">Arbitration settings</h1>
+      <p class="team-settings-intro" id="arb-settings-intro">Manage your membership in this arbitration group.</p>
+    </header>
+
+    <div class="team-settings-not-found" id="arb-settings-not-found" hidden>
+      <p>That arbitration group was not found in your joined list.</p>
+      <p><a href="arbitration-settings-hub.html">Choose another group</a></p>
+    </div>
+
+    <div class="team-settings-empty" id="arb-settings-empty" hidden>
+      <p>You don&rsquo;t have any arbitration groups to configure yet.</p>
+      <p><a href="join-arbitration.html">Browse arbitration groups</a></p>
+    </div>
+
+    <div class="team-settings-list" id="arb-settings-list" role="list"></div>
+  </main>
+
+  <footer class="team-settings-footer">
+    <p>
+      <a href="arbitration-settings-hub.html">Arbitration settings</a> · <a href="my-teams.html#arbitration">My Teams</a>
+      · <a href="arbitrator.html">Arbitration home</a>
+    </p>
+  </footer>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="arbitration-teams-data.js"></script>
+  <script src="arbitration-settings.js"></script>
+</body>
+</html>

@@ -39,14 +39,44 @@
 
   function normalizeUserName(name) {
     var trimmed = String(name || "").trim();
-    if (!trimmed || trimmed.toLowerCase() === DEFAULT_NAME.toLowerCase()) {
+    if (!trimmed) return "";
+    if (trimmed.toLowerCase() === DEFAULT_NAME.toLowerCase()) {
       return DEFAULT_NAME;
     }
     return trimmed;
   }
 
+  function normalizeEmail(email) {
+    return String(email || "").trim().toLowerCase();
+  }
+
+  function slugifyUserId(seed) {
+    var base = String(seed || "user")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 32);
+    return "u-" + (base || "user");
+  }
+
+  function isDonovanIdentity(name, email, id) {
+    if (id === CANONICAL_USER_ID) return true;
+    var n = String(name || "").trim().toLowerCase();
+    if (n === DEFAULT_NAME.toLowerCase()) return true;
+    var e = normalizeEmail(email);
+    if (!e) return false;
+    if (e.indexOf("donovan@") === 0) return true;
+    return e.split("@")[0] === "donovan";
+  }
+
   function isDonovanUser(data) {
-    return !!data && normalizeUserName(data.name) === DEFAULT_NAME;
+    return !!(
+      data && isDonovanIdentity(data.name, data.email, data.id)
+    );
+  }
+
+  function isDonovanSession() {
+    return isDonovanUser(readSession());
   }
 
   function readJsonKey(key) {
@@ -91,18 +121,22 @@
     });
   }
 
+  function isPreservedUserStorageKey(key) {
+    return (
+      key === STORAGE_KEY ||
+      key === CANONICAL_BACKUP_KEY ||
+      key.indexOf("starling-user-teams") === 0 ||
+      // Donovan's joined arbitration catalog (My Arbitration Groups).
+      key.indexOf("starling-user-arbitration-teams") === 0
+    );
+  }
+
   function removeDuplicateUserStorageKeys() {
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var key = localStorage.key(i);
         if (!key || key.indexOf("starling-user") !== 0) continue;
-        if (
-          key === STORAGE_KEY ||
-          key === CANONICAL_BACKUP_KEY ||
-          key.indexOf("starling-user-teams") === 0
-        ) {
-          continue;
-        }
+        if (isPreservedUserStorageKey(key)) continue;
         localStorage.removeItem(key);
       }
     } catch (err) {
@@ -112,8 +146,19 @@
 
   function consolidateDonovanUserAccounts(options) {
     options = options || {};
-    var hasActiveSession = !!readJsonKey(STORAGE_KEY);
-    var merged = readJsonKey(STORAGE_KEY);
+    var active = readJsonKey(STORAGE_KEY);
+
+    // Never rewrite a non-Donovan signed-in session into Donovan.
+    if (
+      active &&
+      !isDonovanUser(active) &&
+      !options.restoreSession
+    ) {
+      return null;
+    }
+
+    var hasActiveDonovanSession = !!(active && isDonovanUser(active));
+    var merged = hasActiveDonovanSession ? active : null;
     var backup = readJsonKey(CANONICAL_BACKUP_KEY);
     if (backup && isDonovanUser(backup)) {
       merged = mergeUserRecords(merged, backup);
@@ -123,11 +168,11 @@
       for (var i = 0; i < localStorage.length; i++) {
         var key = localStorage.key(i);
         if (!key || key.indexOf("starling-user") !== 0) continue;
-        if (
-          key === STORAGE_KEY ||
-          key === CANONICAL_BACKUP_KEY ||
-          key.indexOf("starling-user-teams") === 0
-        ) {
+        // Skip team/arbitration stores — they are not user session records.
+        if (isPreservedUserStorageKey(key) && key !== STORAGE_KEY && key !== CANONICAL_BACKUP_KEY) {
+          continue;
+        }
+        if (key === STORAGE_KEY || key === CANONICAL_BACKUP_KEY) {
           continue;
         }
         var candidate = readJsonKey(key);
@@ -157,7 +202,7 @@
     merged.id = CANONICAL_USER_ID;
     merged.name = DEFAULT_NAME;
 
-    if (hasActiveSession || options.restoreSession) {
+    if (hasActiveDonovanSession || options.restoreSession) {
       writeSessionData(merged);
       try {
         localStorage.setItem(CANONICAL_BACKUP_KEY, JSON.stringify(merged));
@@ -258,19 +303,34 @@
     }
   }
 
-  function writeSession(name, rank) {
+  function writeSession(name, rank, extras) {
+    extras = extras || {};
     var existing = readSession();
+    var asDonovan = isDonovanIdentity(name, extras.email, extras.id);
+    var sameAccount =
+      existing &&
+      ((extras.id && existing.id === extras.id) ||
+        (asDonovan && isDonovanUser(existing)) ||
+        (!asDonovan &&
+          extras.email &&
+          normalizeEmail(existing.email) === normalizeEmail(extras.email)));
     writeSessionData({
-      name: name,
+      id: extras.id || (asDonovan ? CANONICAL_USER_ID : slugifyUserId(extras.email || name)),
+      name: asDonovan ? DEFAULT_NAME : name,
+      email: extras.email || (sameAccount && existing.email) || null,
       rank: rank || DEFAULT_RANK,
       credibility:
-        existing && existing.credibility
+        sameAccount && existing && existing.credibility
           ? existing.credibility
-          : normalizeCredibility(null),
+          : normalizeCredibility(asDonovan ? DEFAULT_CREDIBILITY : null),
       kaspaBalance:
-        existing && typeof existing.kaspaBalance === "number"
+        sameAccount && existing && typeof existing.kaspaBalance === "number"
           ? existing.kaspaBalance
-          : seedKaspaBalance(name),
+          : seedKaspaBalance(asDonovan ? DEFAULT_NAME : name),
+      digitalSignature:
+        sameAccount && existing ? existing.digitalSignature || null : null,
+      signatureFont:
+        sameAccount && existing ? existing.signatureFont || null : null,
       signedInAt: new Date().toISOString(),
     });
   }
@@ -318,32 +378,39 @@
     return user && user.signatureFont ? user.signatureFont : null;
   }
 
-  function signIn(name, rank) {
-    consolidateDonovanUserAccounts({ restoreSession: true });
-    if (
-      window.StarlingUserTeams &&
-      window.StarlingUserTeams.restoreDonovanCanonicalTeams
-    ) {
-      window.StarlingUserTeams.restoreDonovanCanonicalTeams();
+  function signIn(nameOrOptions, rank) {
+    var options =
+      nameOrOptions && typeof nameOrOptions === "object" ? nameOrOptions : null;
+    var rawName = options ? options.name : nameOrOptions;
+    var email = options ? normalizeEmail(options.email) : "";
+    var userRank = (options && options.rank) || rank || DEFAULT_RANK;
+    var inferredName =
+      normalizeUserName(rawName) ||
+      (email ? email.split("@")[0] : "") ||
+      DEFAULT_NAME;
+    var displayName = normalizeUserName(inferredName) || inferredName;
+    var asDonovan = isDonovanIdentity(displayName, email, null);
+
+    if (asDonovan) {
+      consolidateDonovanUserAccounts({ restoreSession: true });
+      if (
+        window.StarlingUserTeams &&
+        window.StarlingUserTeams.restoreDonovanCanonicalTeams
+      ) {
+        window.StarlingUserTeams.restoreDonovanCanonicalTeams();
+      }
+      writeSession(DEFAULT_NAME, userRank, {
+        id: CANONICAL_USER_ID,
+        email: email || null,
+      });
+    } else {
+      writeSession(displayName, userRank, {
+        id: slugifyUserId(email || displayName),
+        email: email || null,
+      });
     }
-    var displayName = normalizeUserName(name || DEFAULT_NAME);
-    var userRank = rank || DEFAULT_RANK;
-    var existing = readSession();
-    writeSession(displayName, userRank);
-    var saved = readSession();
-    if (saved) {
-      saved.id = CANONICAL_USER_ID;
-      saved.name = DEFAULT_NAME;
-      writeSessionData(saved);
-    }
-    return {
-      name: displayName,
-      rank: userRank,
-      credibility: normalizeCredibility(
-        existing && existing.credibility ? existing.credibility : null
-      ),
-      kaspaBalance: saved ? saved.kaspaBalance : seedKaspaBalance(displayName),
-    };
+
+    return readSession();
   }
 
   function escapeHtml(text) {
@@ -393,7 +460,6 @@
     var dropdown = document.createElement("div");
     dropdown.className = "top-bar-user-dropdown";
     dropdown.setAttribute("role", "menu");
-    var kaspaBalance = normalizeKaspaBalance(user.kaspaBalance, name);
     dropdown.innerHTML =
       '<div class="top-bar-user-dropdown-head">' +
       '<p class="top-bar-user-dropdown-name">' +
@@ -403,19 +469,13 @@
       '<p class="top-bar-user-rank">' +
       escapeHtml(rankLabel) +
       "</p>" +
-      '<div class="top-bar-user-wallet-col">' +
-      '<p class="top-bar-user-kaspa-balance" aria-label="Kaspa wallet balance">' +
-      formatKaspaBalance(kaspaBalance) +
-      "</p>" +
-      '<button type="button" class="top-bar-user-wallet-btn" data-user-action="wallet">Wallet</button>' +
-      "</div>" +
       "</div>" +
       credBadge +
       "</div>" +
       '<a class="top-bar-user-item" href="profile.html" role="menuitem">Profile</a>' +
-      '<a class="top-bar-user-item" href="#" role="menuitem" data-user-action="history">Account history</a>' +
+      '<a class="top-bar-user-item" href="profile.html#history" role="menuitem">Account history</a>' +
       '<a class="top-bar-user-item" href="my-teams.html" role="menuitem">My teams</a>' +
-      '<a class="top-bar-user-item" href="#" role="menuitem" data-user-action="settings">Settings</a>' +
+      '<a class="top-bar-user-item" href="profile.html#settings" role="menuitem">Settings</a>' +
       '<button type="button" class="top-bar-user-item top-bar-user-item--logout" role="menuitem" data-sign-out>Log out</button>';
 
     wrap.appendChild(trigger);
@@ -425,12 +485,6 @@
       e.preventDefault();
       signOut();
       window.location.href = "index.html";
-    });
-
-    dropdown.querySelectorAll('[data-user-action]:not([href="profile.html"])').forEach(function (item) {
-      item.addEventListener("click", function (e) {
-        e.preventDefault();
-      });
     });
 
     trigger.addEventListener("click", function (e) {
@@ -459,7 +513,7 @@
   }
 
   function initTopBarAuth() {
-    if (isSignedIn()) {
+    if (isDonovanSession()) {
       consolidateDonovanUserAccounts();
     }
     document.querySelectorAll(".top-bar-link--sign-in").forEach(function (link) {
@@ -472,6 +526,9 @@
     signIn: signIn,
     signOut: signOut,
     isSignedIn: isSignedIn,
+    isDonovanSession: isDonovanSession,
+    isDonovanUser: isDonovanUser,
+    isDonovanIdentity: isDonovanIdentity,
     initTopBarAuth: initTopBarAuth,
     getRankLabel: getRankLabel,
     formatKaspaBalance: formatKaspaBalance,
@@ -483,6 +540,7 @@
     getSignatureFont: getSignatureFont,
     consolidateDonovanUserAccounts: consolidateDonovanUserAccounts,
     KASPA_SYMBOL: KASPA_SYMBOL,
+    CANONICAL_USER_ID: CANONICAL_USER_ID,
     DEFAULT_NAME: DEFAULT_NAME,
     DEFAULT_RANK: DEFAULT_RANK,
     DEFAULT_CREDIBILITY: DEFAULT_CREDIBILITY,

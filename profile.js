@@ -1,5 +1,5 @@
 (function () {
-  var AVATAR_COLORS = ["#7c3aed", "#2563eb", "#db2777", "#059669"];
+  var AVATAR_COLORS = ["#000000", "#2563eb", "#db2777", "#059669"];
 
   function escapeHtml(text) {
     var div = document.createElement("div");
@@ -308,7 +308,7 @@
           xAt(i) +
           '" cy="' +
           yAt(pt.points) +
-          '" r="4" fill="#6001d2" stroke="#fff" stroke-width="2"/>'
+          '" r="4" fill="#000000" stroke="#fff" stroke-width="2"/>'
         );
       })
       .join("");
@@ -320,7 +320,7 @@
       '" fill="rgba(96,1,210,0.12)"/>' +
       '<polyline points="' +
       linePts +
-      '" fill="none" stroke="#6001d2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '" fill="none" stroke="#000000" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
       dots;
 
     if (caption) {
@@ -888,21 +888,35 @@
     var tabs = document.querySelectorAll(".profile-tab");
     var panels = document.querySelectorAll(".profile-panel");
 
+    function activateTab(id) {
+      var target = null;
+      tabs.forEach(function (tab) {
+        if (tab.getAttribute("data-tab") === id) target = tab;
+      });
+      if (!target) return false;
+      tabs.forEach(function (t) {
+        var active = t === target;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panels.forEach(function (panel) {
+        var match = panel.id === "panel-" + id;
+        panel.classList.toggle("is-active", match);
+        panel.hidden = !match;
+      });
+      return true;
+    }
+
     tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
-        var id = tab.getAttribute("data-tab");
-        tabs.forEach(function (t) {
-          var active = t === tab;
-          t.classList.toggle("is-active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        panels.forEach(function (panel) {
-          var match = panel.id === "panel-" + id;
-          panel.classList.toggle("is-active", match);
-          panel.hidden = !match;
-        });
+        activateTab(tab.getAttribute("data-tab"));
       });
     });
+
+    var hash = (location.hash || "").replace(/^#/, "").toLowerCase();
+    if (hash === "settings") hash = "overview";
+    if (hash === "history") hash = "history";
+    if (hash) activateTab(hash);
   }
 
   function init() {

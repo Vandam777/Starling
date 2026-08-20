@@ -64,6 +64,9 @@
       if (active) return active;
     }
 
+    // Account-scoped teams live in StarlingUserTeams; do not fall back to the shared key.
+    if (window.StarlingUserTeams) return null;
+
     var raw = readStorage(STORAGE_KEY);
     if (!raw) return null;
     try {
@@ -75,10 +78,11 @@
 
   function saveTeam() {
     if (!team) return;
-    writeStorage(STORAGE_KEY, JSON.stringify(team));
     if (window.StarlingUserTeams) {
       window.StarlingUserTeams.upsertTeam(team);
+      return;
     }
+    writeStorage(STORAGE_KEY, JSON.stringify(team));
   }
 
   function escapeHtml(str) {
@@ -159,10 +163,15 @@
           ? window.StarlingPriorities.ensureItemThumb(item)
           : "📋");
 
-      var body = document.createElement("div");
+      var href = li.dataset.href || "";
+      var body = document.createElement(href ? "a" : "div");
       body.className = "ranker-body";
-      body.setAttribute("role", "link");
-      body.setAttribute("tabindex", "0");
+      if (href) {
+        body.href = href;
+      } else {
+        body.setAttribute("role", "link");
+        body.setAttribute("tabindex", "0");
+      }
       body.setAttribute(
         "aria-label",
         (isCompleted ? "Completed priority: " : "Open whiteboard for ") + item.title
@@ -371,9 +380,15 @@
     }
 
     var href = itemEl.dataset.href;
-    if (href) {
-      window.location.href = href;
+    if (!href) return;
+    if (event.target.closest("a.ranker-body")) return;
+    if (event.defaultPrevented) return;
+    if (event.button && event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      window.open(href, "_blank");
+      return;
     }
+    window.location.href = href;
   }
 
   function handleListKeydown(event) {

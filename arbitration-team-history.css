@@ -14,7 +14,7 @@
   padding: 1.25rem 1.35rem;
   background: #fff;
   border: 1px solid var(--join-border, #e2e5e9);
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .arb-history-title-row {
@@ -52,7 +52,7 @@
   gap: 0.2rem;
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--join-border, #e2e5e9);
-  border-radius: 6px;
+  border-radius: 0;
   background: #fafafa;
 }
 
@@ -80,14 +80,14 @@
   padding: 1.25rem 1.35rem;
   background: #fff;
   border: 1px solid var(--join-border, #e2e5e9);
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .arb-history-section h2 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display, "Libre Baskerville", Georgia, serif);
   font-size: 1.2rem;
-  color: #5b21b6;
+  color: #111111;
 }
 
 .arb-history-section-lede {
@@ -104,8 +104,8 @@
 
 .arb-history-comment {
   padding: 0.85rem 1rem;
-  border: 1px solid #ede9fe;
-  border-radius: 8px;
+  border: 1px solid #f5f5f5;
+  border-radius: 0;
   background: #fcfbff;
 }
 

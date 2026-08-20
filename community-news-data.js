@@ -4,7 +4,7 @@
 
   var CATEGORIES = [
     { id: "bulk", label: "Bulk buying & deals" },
-    { id: "farm", label: "Farms & equipment" },
+    { id: "farm", label: "Shared ownership" },
     { id: "charity", label: "Charity & volunteering" },
     { id: "neighborhood", label: "Neighborhood projects" },
     { id: "learning", label: "Learning & skills" },

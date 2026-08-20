@@ -1,16 +1,16 @@
 /* Join a Team — Yahoo Fantasy join-league style browse */
 
 .join-page {
-  --join-purple: #6001d2;
-  --join-purple-dark: #4f01ad;
-  --join-purple-light: #f3ecff;
-  --join-border: #e2e5e9;
-  --join-bg: #f5f6f8;
-  --join-text: #1a1a1a;
-  --join-muted: #5c6570;
-  --join-green: #00875a;
-  --join-green-hover: #006b48;
-  --join-max: 1120px;
+  --join-purple: #000000;
+  --join-purple-dark: #000000;
+  --join-purple-light: #f5f5f5;
+  --join-border: #d5d5d5;
+  --join-bg: #e9e9e9;
+  --join-text: #111111;
+  --join-muted: #6b6b6b;
+  --join-green: #000000;
+  --join-green-hover: #262626;
+  --join-max: 1180px;
   margin: 0;
   font-family: var(--font-sans);
   color: var(--join-text);
@@ -95,7 +95,7 @@
 }
 
 .join-map-panel {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.75rem;
 }
 
 .join-map-panel .bizmap-collapse-toggle {
@@ -193,7 +193,7 @@
 .join-sidebar {
   background: #fff;
   border: 1px solid var(--join-border);
-  border-radius: 6px;
+  border-radius: 0;
   padding: 1rem 0;
 }
 
@@ -282,7 +282,7 @@
   font-family: inherit;
   font-size: 0.875rem;
   border: 1px solid var(--join-border);
-  border-radius: 4px;
+  border-radius: 0;
   background: #fff;
 }
 
@@ -301,7 +301,7 @@
 .join-table-wrap {
   background: #fff;
   border: 1px solid var(--join-border);
-  border-radius: 6px;
+  border-radius: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -387,7 +387,7 @@
 
 .join-team-cell.is-clickable {
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 0;
   transition: background 0.12s ease;
 }
 
@@ -426,12 +426,12 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  border-radius: 3px;
+  border-radius: 0;
   white-space: nowrap;
 }
 
 .join-tag--charity {
-  color: #9d174d;
+  color: #000000;
   background: #fce7f3;
 }
 
@@ -441,8 +441,8 @@
 }
 
 .join-tag--bulk {
-  color: #0f766e;
-  background: #ccfbf1;
+  color: #000000;
+  background: #e5e5e5;
 }
 
 .join-tag--neighborhood {
@@ -451,8 +451,8 @@
 }
 
 .join-tag--learning {
-  color: #5b21b6;
-  background: #ede9fe;
+  color: #111111;
+  background: #f5f5f5;
 }
 
 .join-tag--food {
@@ -497,7 +497,7 @@
   line-height: 1.2;
   text-align: center;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.12s ease;
   white-space: nowrap;
@@ -509,7 +509,8 @@
 }
 
 .btn-join-action--join:hover {
-  background: var(--join-green-hover);
+  background: #49eacb;
+  color: #000;
 }
 
 .btn-join-action--request {
@@ -519,7 +520,9 @@
 }
 
 .btn-join-action--request:hover {
-  background: var(--join-purple-light);
+  background: #000000;
+  border-color: #000000;
+  color: #49eacb;
 }
 
 .btn-join-action:focus-visible {
@@ -535,7 +538,7 @@
   color: var(--join-muted);
   background: #fff;
   border: 1px dashed var(--join-border);
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .join-empty.is-hidden {
@@ -570,7 +573,7 @@
   width: calc(100% - 2rem);
   padding: 0;
   border: 1px solid var(--join-border);
-  border-radius: 10px;
+  border-radius: 0;
   box-shadow: 0 18px 48px rgba(26, 26, 26, 0.22);
   background: #fff;
   color: var(--join-text);
@@ -721,7 +724,7 @@
   display: block;
   margin-top: 0.4rem;
   height: 0.4rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: #eceef2;
   overflow: hidden;
 }
@@ -730,7 +733,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--join-purple) 0%, #9333ea 100%);
+  background: linear-gradient(90deg, var(--join-purple) 0%, #262626 100%);
 }
 
 .join-team-dialog-constitution-lede {
@@ -772,7 +775,7 @@
 
   .join-type-btn {
     border: 1px solid var(--join-border);
-    border-radius: 999px;
+    border-radius: 0;
     border-left-width: 1px;
     padding: 0.45rem 0.75rem;
     font-size: 0.8125rem;

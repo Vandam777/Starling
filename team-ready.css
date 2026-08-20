@@ -1,18 +1,18 @@
 /* Team ready — review (onboarding finale) */
 
 .team-ready-page {
-  --ready-bg: #0b0e11;
-  --ready-card: #161b22;
-  --ready-border: #30363d;
-  --ready-text: #ffffff;
-  --ready-text-muted: rgba(255, 255, 255, 0.72);
-  --ready-label: rgba(255, 255, 255, 0.55);
-  --ready-purple: #7c3aed;
-  --ready-purple-bright: #a855f7;
+  --ready-bg: #ffffff;
+  --ready-card: #ffffff;
+  --ready-border: #d5d5d5;
+  --ready-text: #111111;
+  --ready-text-muted: #6b6b6b;
+  --ready-label: #6b6b6b;
+  --ready-purple: #000000;
+  --ready-purple-bright: #000000;
   --ready-max: 640px;
   margin: 0;
   min-height: 100vh;
-  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--ready-text);
   background: var(--ready-bg);
 }
@@ -58,7 +58,7 @@
   padding: 1.5rem 1.5rem 1.375rem;
   background: var(--ready-card);
   border: 1px solid var(--ready-border);
-  border-radius: 10px;
+  border-radius: 0;
 }
 
 .team-ready-card-title {
@@ -146,12 +146,13 @@
   cursor: pointer;
   background: var(--ready-purple);
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   transition: background 0.15s ease;
 }
 
 .team-ready-continue:hover {
-  background: #6d28d9;
+  background: #49eacb;
+  color: #000;
 }
 
 .team-ready-continue:focus-visible {

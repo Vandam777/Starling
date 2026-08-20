@@ -1,6 +1,7 @@
 (function () {
   var el = {};
   var bound = false;
+  var activeOptions = null;
 
   var CONTRACT_MEDALLION_POOL = [
     {
@@ -185,7 +186,30 @@
     );
   }
 
+  function vaultNamespace() {
+    return activeOptions && activeOptions.namespace === "arbitration"
+      ? "arbitration"
+      : "team";
+  }
+
+  function vaultStoreOptions() {
+    return { namespace: vaultNamespace() };
+  }
+
+  function vaultProductName() {
+    return vaultNamespace() === "arbitration" ? "Arbitration Vault" : "Team Vault";
+  }
+
+  function vaultTreasuryFallback() {
+    return vaultNamespace() === "arbitration"
+      ? "Arbitration treasury"
+      : "Team treasury";
+  }
+
   function contractKasBalance(team) {
+    if (window.StarlingTeamVaults && window.StarlingTeamVaults.getKas) {
+      return window.StarlingTeamVaults.getKas(team, vaultStoreOptions());
+    }
     if (isUserCreatedTeam(team)) return 0;
     var seed = hash((team.id || "team") + "::contract-kas");
     var kas = 82000 + (seed % 217000);
@@ -193,6 +217,10 @@
   }
 
   function contractMedallionCount(team) {
+    if (vaultNamespace() === "arbitration") return 0;
+    if (window.StarlingTeamVaults && window.StarlingTeamVaults.getMedallions) {
+      return window.StarlingTeamVaults.getMedallions(team, vaultStoreOptions());
+    }
     if (isUserCreatedTeam(team)) return 0;
     var seed = hash((team.id || "team") + "::contract-medallions");
     return 3 + (seed % 46);
@@ -217,7 +245,7 @@
     var seed = hash((team.id || "team") + "::contract-medallion-list");
     var owners = (investments || []).slice();
     if (!owners.length) {
-      owners = [{ name: "You", emoji: "🐦", color: "#7c3aed" }];
+      owners = [{ name: "You", emoji: "🐦", color: "#000000" }];
     }
     var out = [];
     for (var i = 0; i < total; i++) {
@@ -229,7 +257,7 @@
         image: wikimediaPhoto(tpl.image, 120),
         ownerName: owner.name || "Member",
         ownerEmoji: owner.emoji || "👤",
-        ownerColor: owner.color || "#7c3aed",
+        ownerColor: owner.color || "#000000",
       });
     }
     return out;
@@ -382,7 +410,7 @@
     }
     if (el.depositStatus) el.depositStatus.textContent = "";
     if (el.depositBtn) {
-      el.depositBtn.textContent = "Deposit to Team Vault";
+      el.depositBtn.textContent = "Deposit to " + vaultProductName();
       el.depositBtn.disabled = false;
     }
   }
@@ -524,7 +552,7 @@
           id: member.id,
           name: member.name || "Member",
           emoji: member.emoji || "👤",
-          color: member.color || "#7c3aed",
+          color: member.color || "#000000",
           amount: Math.round(base),
         };
       });
@@ -545,8 +573,15 @@
     var contractKas = contractKasBalance(team);
     var medallionCount = contractMedallionCount(team);
 
-    if (el.team) el.team.textContent = team.name || "Team treasury";
+    if (el.team) el.team.textContent = team.name || vaultTreasuryFallback();
     if (el.address) el.address.textContent = vaultContractAddress(team);
+    var titleEl = document.getElementById("vault-modal-title");
+    if (titleEl) titleEl.textContent = vaultProductName();
+    var eyebrowEl = document.querySelector(".vault-contract-eyebrow");
+    if (eyebrowEl) {
+      eyebrowEl.textContent =
+        vaultNamespace() === "arbitration" ? "Arbitration vault" : "Team vault";
+    }
     if (el.balance) el.balance.textContent = formatKas(contractKas);
     if (el.balanceUsd) {
       el.balanceUsd.textContent = "≈ " + formatMoney(contractUsdFromKas(contractKas, team));
@@ -573,24 +608,59 @@
     }
   }
 
-  function bindControls(options) {
+  function currentTeam() {
+    return activeOptions && activeOptions.getTeam ? activeOptions.getTeam() : null;
+  }
+
+  function currentData() {
+    return activeOptions && activeOptions.getData ? activeOptions.getData() : null;
+  }
+
+  function notifyVaultChanged(team, vault) {
+    if (activeOptions && typeof activeOptions.onVaultChange === "function") {
+      activeOptions.onVaultChange(team, vault);
+    }
+    try {
+      window.dispatchEvent(
+        new CustomEvent("starling-team-vault-change", {
+          detail: {
+            teamId: team && team.id,
+            namespace: vaultNamespace(),
+            vault: vault,
+          },
+        })
+      );
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function applyDeposit(walletId) {
+    var team = currentTeam();
+    if (!team || !team.id) return null;
+    var amount =
+      (window.StarlingTeamVaults && window.StarlingTeamVaults.DEFAULT_DEPOSIT_KAS) ||
+      250;
+    if (window.StarlingTeamVaults && window.StarlingTeamVaults.deposit) {
+      return window.StarlingTeamVaults.deposit(
+        team,
+        amount,
+        { wallet: walletId },
+        vaultStoreOptions()
+      );
+    }
+    return null;
+  }
+
+  function bindControls() {
     if (bound) return;
     bound = true;
-    options = options || {};
 
     el.holdingsTabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
         switchVaultHoldingsTab(tab.getAttribute("data-holdings-tab"));
       });
     });
-
-    if (options.trigger) {
-      options.trigger.addEventListener("click", function () {
-        var team = options.getTeam && options.getTeam();
-        var data = options.getData && options.getData();
-        if (team) open(team, data);
-      });
-    }
 
     if (el.close) {
       el.close.addEventListener("click", close);
@@ -623,6 +693,7 @@
     el.walletOptions.forEach(function (btn) {
       btn.addEventListener("click", function () {
         var walletId = btn.getAttribute("data-wallet");
+        var team = currentTeam();
         if (el.walletPicker) el.walletPicker.hidden = true;
         if (el.depositBtn) {
           el.depositBtn.textContent = "Depositing…";
@@ -632,8 +703,9 @@
           el.depositHint.textContent = "Confirm the deposit in " + walletLabel(walletId) + ".";
         }
         window.setTimeout(function () {
+          var vault = applyDeposit(walletId);
           if (el.depositBtn) {
-            el.depositBtn.textContent = "Deposit to Team Vault";
+            el.depositBtn.textContent = "Deposit to " + vaultProductName();
             el.depositBtn.disabled = false;
           }
           if (el.depositHint) {
@@ -641,10 +713,25 @@
               walletLabel(walletId) + " connected. You can deposit again anytime.";
           }
           if (el.depositStatus) {
-            el.depositStatus.textContent =
-              "Deposit request sent from " +
-              walletLabel(walletId) +
-              ". Funds will appear after on-chain confirmation.";
+            el.depositStatus.textContent = vault
+              ? "Deposited " +
+                formatKas(
+                  (window.StarlingTeamVaults &&
+                    window.StarlingTeamVaults.DEFAULT_DEPOSIT_KAS) ||
+                    250
+                ) +
+                " from " +
+                walletLabel(walletId) +
+                " into this " +
+                (vaultNamespace() === "arbitration" ? "panel" : "team") +
+                "'s vault only."
+              : "Deposit request sent from " +
+                walletLabel(walletId) +
+                ". Funds will appear after on-chain confirmation.";
+          }
+          if (team && vault) {
+            open(team, currentData());
+            notifyVaultChanged(team, vault);
           }
         }, 1200);
       });
@@ -654,7 +741,16 @@
   function init(options) {
     cacheElements();
     if (!el.modal) return;
-    bindControls(options);
+    activeOptions = options || {};
+    if (activeOptions.trigger && !activeOptions.trigger.__starlingVaultBound) {
+      activeOptions.trigger.__starlingVaultBound = true;
+      activeOptions.trigger.addEventListener("click", function () {
+        var team = currentTeam();
+        var data = currentData();
+        if (team) open(team, data);
+      });
+    }
+    bindControls();
   }
 
   window.StarlingTeamVaultModal = {
@@ -662,5 +758,7 @@
     open: open,
     close: close,
     buildVaultData: buildVaultData,
+    contractKasBalance: contractKasBalance,
+    contractMedallionCount: contractMedallionCount,
   };
 })();

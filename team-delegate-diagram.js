@@ -2,7 +2,7 @@
   var RANK_FILL = {
     voter: "#eef2f7",
     representative: "#dbeafe",
-    "community-representative": "#ede9fe",
+    "community-representative": "#f5f5f5",
     "senior-representative": "#ffedd5",
     president: "#fef3c7",
   };
@@ -10,7 +10,7 @@
   var RANK_STROKE = {
     voter: "#94a3b8",
     representative: "#2563eb",
-    "community-representative": "#7c3aed",
+    "community-representative": "#000000",
     "senior-representative": "#ea580c",
     president: "#ca8a04",
   };

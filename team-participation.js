@@ -141,12 +141,12 @@
     }).join(" ");
     var area = l + "," + (t + ch) + " " + line + " " + x(timeline.length - 1).toFixed(1) + "," + (t + ch);
     var dots = timeline.map(function (pt, i) {
-      return '<circle cx="' + x(i) + '" cy="' + y(pt.points) + '" r="3.5" fill="#6001d2" stroke="#fff" stroke-width="2" />';
+      return '<circle cx="' + x(i) + '" cy="' + y(pt.points) + '" r="3.5" fill="#000000" stroke="#fff" stroke-width="2" />';
     }).join("");
 
     svg.innerHTML = grid +
       '<polygon points="' + area + '" fill="rgba(96,1,210,0.11)" />' +
-      '<polyline points="' + line + '" fill="none" stroke="#6001d2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />' +
+      '<polyline points="' + line + '" fill="none" stroke="#000000" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />' +
       dots;
     if (caption) {
       caption.textContent = "From " + formatDate(timeline[0].date) + " to " + formatDate(timeline[timeline.length - 1].date);
@@ -233,7 +233,7 @@
     if (titleEl) titleEl.textContent = team.name || team.groupName || "Team";
     if (emojiEl) {
       emojiEl.textContent = team.emoji || "🐦";
-      emojiEl.style.background = (team.color || "#7c3aed") + "22";
+      emojiEl.style.background = (team.color || "#000000") + "22";
     }
     if (metaEl) {
       metaEl.textContent = "Member count: " + (team.memberCount || (team.members || []).length) + " - Joined " + formatDate(team.joinedAt || team.launchDate);
