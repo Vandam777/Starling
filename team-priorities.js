@@ -420,11 +420,15 @@
       return;
     }
 
+    var teamLabel =
+      window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+        ? window.StarlingUserTeams.displayGroupName(team)
+        : team.groupName || team.name || "Your team";
     if (el.teamLabel) {
-      el.teamLabel.textContent = (team.name || "Your team") + " · Priorities";
+      el.teamLabel.textContent = teamLabel + " · Priorities";
     }
     if (el.pageTitle) {
-      el.pageTitle.textContent = (team.name || "Your charity") + " Agenda Items";
+      el.pageTitle.textContent = teamLabel + " Agenda Items";
     }
     if (el.back) {
       var backUrl = "team-page.html";

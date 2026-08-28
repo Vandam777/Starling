@@ -301,7 +301,12 @@
 
   function renderHeader() {
     if (!team) return;
-    if (el.teamLabel) el.teamLabel.textContent = team.name || "Team files";
+    if (el.teamLabel) {
+      el.teamLabel.textContent =
+        (window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+          ? window.StarlingUserTeams.displayGroupName(team)
+          : team.groupName || team.name) || "Team files";
+    }
     if (el.pageTitle) {
       var openFolder = currentFolderId ? getFolderById(currentFolderId) : null;
       el.pageTitle.textContent = openFolder

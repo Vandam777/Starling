@@ -819,7 +819,7 @@
   }
 
   function getPdfFilename() {
-    var name = (team && team.name) || "constitution";
+    var name = (team && (team.groupName || team.name)) || "constitution";
     var safe = name
       .replace(/[^\w\s-]/g, "")
       .trim()
@@ -1293,18 +1293,22 @@
     }
 
     if (el.back) el.back.href = teamPageUrl();
+    var teamLabel =
+      window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+        ? window.StarlingUserTeams.displayGroupName(team)
+        : team.groupName || team.name || "your team";
     if (el.title) {
-      el.title.textContent = "Constitution of " + (team.name || "your team");
+      el.title.textContent = "Constitution of " + teamLabel;
     }
     if (el.subtitle) {
-      el.subtitle.textContent = team.name ? "Governing document for " + team.name : "";
+      el.subtitle.textContent = "Governing document for " + teamLabel;
     }
 
     wordWrapEnabled = loadWordWrapPref();
     applyWordWrapUI();
     ensureConstitutionSuggestions(team);
 
-    document.title = "Constitution — " + (team.name || "Starling");
+    document.title = "Constitution — " + teamLabel;
 
     initEditor();
     bindEvents();

@@ -146,7 +146,10 @@
 
   function renderVaultSummary(team) {
     if (el.vaultTeam) {
-      el.vaultTeam.textContent = team.name || "Team treasury";
+      el.vaultTeam.textContent =
+        (window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+          ? window.StarlingUserTeams.displayGroupName(team, "Team treasury")
+          : team.groupName || team.name) || "Team treasury";
     }
     if (el.vaultKas || el.vaultTotal || el.vaultMedallions) {
       var contractKas = contractKasBalance(team);
@@ -732,7 +735,12 @@
 
   function renderSummary(team, data) {
     if (el.teamEmoji) el.teamEmoji.textContent = team.emoji || "🐦";
-    if (el.teamName) el.teamName.textContent = team.name || "Team";
+    if (el.teamName) {
+      el.teamName.textContent =
+        window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+          ? window.StarlingUserTeams.displayGroupName(team)
+          : team.groupName || team.name || "Team";
+    }
     if (el.meta) {
       var memberCount =
         (team.members && team.members.length) || team.memberCount || 0;

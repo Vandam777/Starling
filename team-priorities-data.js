@@ -1,5 +1,6 @@
 (function (global) {
   var THUMB_EMOJI = ["📋", "🤝", "💝", "🍎", "🏥", "📊", "⚖️", "🌱", "📣", "🛡️"];
+  var LEGACY_CHARITY_FIRST_TITLE = "Secure annual funding and grant applications";
 
   var CHARITY_DEFAULT_PRIORITIES = [
     {
@@ -57,6 +58,89 @@
       description:
         "File 990s, renew registrations, and support board meetings and policy reviews.",
       votes: 18,
+    },
+  ];
+
+  var UNION_DEFAULT_PRIORITIES = [
+    {
+      id: "union-1",
+      thumb: "🤝",
+      title: "Form a trusted organizing committee",
+      description:
+        "Identify a small group of coworkers who are trusted, representative of shifts and departments, and able to keep the campaign confidential.",
+      votes: 44,
+    },
+    {
+      id: "union-2",
+      thumb: "🗺️",
+      title: "Map the workplace and social networks",
+      description:
+        "Chart departments, shifts, supervisors, and who talks to whom so outreach covers the whole site without leaving gaps.",
+      votes: 40,
+    },
+    {
+      id: "union-3",
+      thumb: "📋",
+      title: "List the issues coworkers actually care about",
+      description:
+        "Collect pay, scheduling, safety, respect, and benefit concerns from conversations — not from rumors — so the campaign speaks to real problems.",
+      votes: 37,
+    },
+    {
+      id: "union-4",
+      thumb: "💬",
+      title: "Hold confidential one-on-one conversations",
+      description:
+        "Talk off the clock, in person or in private spaces. Listen first, share your own reasons, and never pressure or out anyone.",
+      votes: 34,
+    },
+    {
+      id: "union-5",
+      thumb: "📵",
+      title: "Keep organizing off company systems",
+      description:
+        "Stay off work email, chat, phones, and badges. Use personal devices and in-person meetings so management cannot monitor the committee.",
+      votes: 31,
+    },
+    {
+      id: "union-6",
+      thumb: "⚖️",
+      title: "Learn your legal right to organize",
+      description:
+        "Know that workers may discuss unions and working conditions. Document retaliation, and do not use company time or property for campaign work.",
+      votes: 27,
+    },
+    {
+      id: "union-7",
+      thumb: "📞",
+      title: "Connect with an established union organizer",
+      description:
+        "Reach a union that already represents similar workplaces for strategy, legal support, and a realistic path to recognition.",
+      votes: 24,
+    },
+    {
+      id: "union-8",
+      thumb: "📊",
+      title: "Gauge majority support before going public",
+      description:
+        "Track who is with you, unsure, or opposed. Stay quiet until a strong majority is ready so the first public step is not a surprise minority.",
+      votes: 21,
+    },
+    {
+      id: "union-9",
+      thumb: "✍️",
+      title: "Sign authorization cards when the time is right",
+      description:
+        "Collect signed cards only after support is solid. Keep them secure, and do not store names or copies on company devices.",
+      votes: 18,
+    },
+    {
+      id: "union-10",
+      thumb: "🛡️",
+      title: "Prepare coworkers for management's response",
+      description:
+        "Expect captive-audience meetings and anti-union messaging. Agree in advance how to stay united, document threats, and support anyone who is targeted.",
+      votes: 15,
     },
   ];
 
@@ -189,11 +273,18 @@
     "team-demo-bakery-cherry-gardens": true,
   };
 
+  var UNION_TEAM_IDS = {
+    "team-demo-amazon-accountability": true,
+  };
+
   var DEFAULT_THUMB_BY_ID = {};
   CHARITY_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
   BAKERY_DEFAULT_PRIORITIES.forEach(function (item) {
+    DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
+  });
+  UNION_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
 
@@ -225,13 +316,52 @@
     return /bakery/i.test(team.name || team.groupName || "");
   }
 
+  function isUnionTeam(team) {
+    if (!team) return false;
+    if (UNION_TEAM_IDS[team.id]) return true;
+    if (team.prioritiesProfile === "union") return true;
+    return false;
+  }
+
   function defaultPrioritiesForTeam(team) {
-    return isBakeryTeam(team) ? BAKERY_DEFAULT_PRIORITIES : CHARITY_DEFAULT_PRIORITIES;
+    if (isBakeryTeam(team)) return BAKERY_DEFAULT_PRIORITIES;
+    if (isUnionTeam(team)) return UNION_DEFAULT_PRIORITIES;
+    return CHARITY_DEFAULT_PRIORITIES;
   }
 
   function prioritiesMatchTemplate(items, template) {
     if (!items || !items.length || !template || !template.length) return false;
     return items[0].title === template[0].title;
+  }
+
+  function charityTemplateIdSet() {
+    var charityIds = {};
+    CHARITY_DEFAULT_PRIORITIES.forEach(function (item) {
+      charityIds[item.id] = true;
+    });
+    return charityIds;
+  }
+
+  function hasCharityTemplateItems(items) {
+    if (!items || !items.length) return false;
+    var charityIds = charityTemplateIdSet();
+    return items.some(function (item) {
+      return !!(
+        item &&
+        (charityIds[item.id] || item.title === LEGACY_CHARITY_FIRST_TITLE)
+      );
+    });
+  }
+
+  function stripCharityTemplateItems(items) {
+    var charityIds = charityTemplateIdSet();
+    return (items || []).filter(function (item) {
+      return (
+        item &&
+        !charityIds[item.id] &&
+        item.title !== LEGACY_CHARITY_FIRST_TITLE
+      );
+    });
   }
 
   function cloneDefaults(team) {
@@ -282,16 +412,26 @@
       if (!team.priorities) team.priorities = [];
       return sortByVotes(team.priorities);
     }
-    var template = defaultPrioritiesForTeam(team);
+    var firstTitle =
+      team.priorities && team.priorities[0] && team.priorities[0].title;
+    var looksLikeCharity =
+      prioritiesMatchTemplate(team.priorities, CHARITY_DEFAULT_PRIORITIES) ||
+      firstTitle === LEGACY_CHARITY_FIRST_TITLE;
     if (!team.priorities || !team.priorities.length) {
       team.priorities = cloneDefaults(team);
-    } else if (
-      isBakeryTeam(team) &&
-      prioritiesMatchTemplate(team.priorities, CHARITY_DEFAULT_PRIORITIES)
-    ) {
+    } else if (isBakeryTeam(team) && looksLikeCharity) {
       team.priorities = cloneDefaults(team);
     } else if (isBakeryTeam(team)) {
       appendMissingTemplateItems(team, BAKERY_DEFAULT_PRIORITIES);
+    } else if (isUnionTeam(team) && hasCharityTemplateItems(team.priorities)) {
+      team.priorities = stripCharityTemplateItems(team.priorities);
+      if (!team.priorities.length) {
+        team.priorities = cloneDefaults(team);
+      } else {
+        appendMissingTemplateItems(team, UNION_DEFAULT_PRIORITIES);
+      }
+    } else if (isUnionTeam(team)) {
+      appendMissingTemplateItems(team, UNION_DEFAULT_PRIORITIES);
     }
     ensureAllThumbs(team.priorities);
     return sortByVotes(team.priorities);
@@ -448,7 +588,9 @@
     DEFAULT_PRIORITIES: DEFAULT_PRIORITIES,
     CHARITY_DEFAULT_PRIORITIES: CHARITY_DEFAULT_PRIORITIES,
     BAKERY_DEFAULT_PRIORITIES: BAKERY_DEFAULT_PRIORITIES,
+    UNION_DEFAULT_PRIORITIES: UNION_DEFAULT_PRIORITIES,
     isBakeryTeam: isBakeryTeam,
+    isUnionTeam: isUnionTeam,
     THUMB_EMOJI: THUMB_EMOJI,
     ensurePriorities: ensurePriorities,
     ensureItemThumb: ensureItemThumb,

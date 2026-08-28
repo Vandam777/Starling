@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="starling-store.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agenda whiteboard — Starling</title>
@@ -101,6 +102,39 @@
           <div class="wb-contract-popover-divider" role="separator" aria-hidden="true"></div>
           <p class="wb-contract-popover-title">Smart contract types</p>
           <ul class="wb-contract-types" id="wb-contract-types"></ul>
+        </div>
+        <div
+          class="wb-burn-setup-popover"
+          id="wb-burn-setup-popover"
+          hidden
+          role="dialog"
+          aria-label="Covenant agreement requirements"
+        >
+          <p class="wb-burn-setup-title">Covenant requirements</p>
+          <p class="wb-burn-setup-lede">Set the minimums to enter this agreement.</p>
+          <form class="wb-burn-setup-form" id="wb-burn-setup-form">
+            <label class="wb-burn-setup-label" for="wb-burn-min-cash">Minimum cash</label>
+            <div class="wb-burn-setup-cash">
+              <input
+                type="number"
+                class="wb-burn-setup-input"
+                id="wb-burn-min-cash"
+                min="0"
+                step="1"
+                value="100"
+                required
+                inputmode="numeric"
+              />
+              <span class="wb-burn-setup-cash-unit">KAS</span>
+            </div>
+            <label class="wb-burn-setup-label" for="wb-burn-min-nft">Minimum NFT level</label>
+            <select class="wb-burn-setup-input" id="wb-burn-min-nft" required>
+              <option value="common">Common</option>
+              <option value="uncommon" selected>Uncommon</option>
+              <option value="rare">Rare</option>
+            </select>
+            <button type="submit" class="wb-burn-setup-continue" id="wb-burn-setup-continue">Continue</button>
+          </form>
         </div>
       </div>
       <button type="button" class="wb-float-icon" data-shape="circle" aria-pressed="false" title="Circle">
@@ -1016,6 +1050,135 @@
     </div>
   </dialog>
 
+  <dialog class="vault-modal burn-modal" id="burn-contract-modal" aria-labelledby="burn-modal-title">
+    <div class="burn-chamber">
+      <header class="burn-chamber-header">
+        <div class="burn-chamber-brand">
+          <img
+            class="burn-chamber-logo"
+            src="assets/burn-contract-icon.png"
+            width="36"
+            height="36"
+            alt=""
+            aria-hidden="true"
+          />
+          <span class="burn-chamber-brand-name">Covenant</span>
+        </div>
+        <button type="button" class="vault-wallet-close" id="burn-modal-close" aria-label="Close">×</button>
+      </header>
+
+      <div class="burn-chamber-body">
+        <div class="burn-chamber-scroll">
+          <nav class="burn-main-tabs" role="tablist" aria-label="Covenant sections">
+            <button type="button" class="burn-main-tab is-active" role="tab" aria-selected="true" data-burn-main-tab="agreement" id="burn-main-tab-agreement">Agreement</button>
+            <button type="button" class="burn-main-tab" role="tab" aria-selected="false" data-burn-main-tab="stakes" id="burn-main-tab-stakes">Stakes</button>
+          </nav>
+
+          <div class="burn-main-panel is-active" id="burn-main-panel-agreement" role="tabpanel" aria-labelledby="burn-main-tab-agreement">
+            <div class="burn-chamber-card">
+              <div class="burn-stakers" id="burn-modal-stakers" hidden>
+                <ul class="burn-stakers-faces" id="burn-modal-stakers-faces" aria-label="Members who have staked"></ul>
+                <p class="burn-stakers-caption" id="burn-modal-stakers-caption"></p>
+              </div>
+              <p class="burn-chamber-eyebrow">Destruction chamber</p>
+              <h2 class="burn-chamber-title" id="burn-modal-title">Covenant</h2>
+              <p class="burn-chamber-team" id="burn-modal-team">Team</p>
+              <div class="burn-chamber-reqs" id="burn-modal-reqs" hidden>
+                <p class="burn-chamber-reqs-label">Minimum to enter</p>
+                <div class="burn-chamber-reqs-grid">
+                  <div class="burn-chamber-req">
+                    <span class="burn-chamber-req-kind">Cash</span>
+                    <strong class="burn-chamber-req-value" id="burn-modal-req-kas">0 KAS</strong>
+                  </div>
+                  <div class="burn-chamber-req">
+                    <span class="burn-chamber-req-kind">NFT level</span>
+                    <strong class="burn-chamber-req-value" id="burn-modal-req-nft">Common</strong>
+                  </div>
+                </div>
+              </div>
+              <p class="burn-chamber-lede">
+                Every member may deposit cash and medallions. Keep the agreement and the stake is returned.
+                Fail it, and a majority vote burns the stake forever.
+              </p>
+
+              <label class="burn-terms-label" for="burn-modal-terms">Agreement</label>
+              <textarea
+                class="burn-terms-input"
+                id="burn-modal-terms"
+                rows="3"
+                placeholder="What did each member promise to do?"
+              ></textarea>
+            </div>
+
+            <div class="burn-chamber-card">
+              <div class="burn-holdings">
+                <nav class="vault-holdings-tabs burn-holdings-tabs" role="tablist" aria-label="Covenant holdings">
+                  <button type="button" class="vault-holdings-tab is-active" role="tab" aria-selected="true" data-burn-tab="funds" id="burn-holdings-tab-funds">Funds</button>
+                  <button type="button" class="vault-holdings-tab" role="tab" aria-selected="false" data-burn-tab="medallions" id="burn-holdings-tab-medallions">Medallions</button>
+                </nav>
+                <div class="burn-holdings-panel is-active" id="burn-holdings-panel-funds" role="tabpanel">
+                  <span class="vault-contract-balance-label">Cash still held</span>
+                  <strong class="vault-contract-balance-value" id="burn-modal-kas">0 KAS</strong>
+                  <p class="vault-holdings-note">Returned to the member if the team votes they kept the agreement. Burnt if the majority votes no.</p>
+                </div>
+                <div class="burn-holdings-panel" id="burn-holdings-panel-medallions" role="tabpanel" hidden>
+                  <span class="vault-contract-balance-label">Medallions still held</span>
+                  <strong class="vault-contract-medallions-value" id="burn-modal-medallions">0</strong>
+                  <p class="vault-holdings-note">Starling medallions staked in this chamber, pending a yes/no vote.</p>
+                  <ul class="vault-medallions-list" id="burn-modal-medallions-list" aria-label="Medallions held in the burn contract"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="burn-main-panel" id="burn-main-panel-stakes" role="tabpanel" aria-labelledby="burn-main-tab-stakes" hidden>
+            <div class="burn-chamber-card">
+              <section class="burn-stakes" aria-labelledby="burn-stakes-title">
+                <h3 class="burn-stakes-title" id="burn-stakes-title">Member stakes</h3>
+                <p class="burn-stakes-lede">Vote yes if they kept their end. Majority no burns their investment.</p>
+                <ul class="burn-stakes-list" id="burn-stakes-list"></ul>
+              </section>
+            </div>
+
+            <section class="burn-ledger-window" aria-labelledby="burn-ledger-title">
+              <header class="vault-ledger-window-head">
+                <h3 id="burn-ledger-title">Chamber activity</h3>
+                <p class="vault-ledger-window-lead">Deposits, automatic returns, and burns.</p>
+              </header>
+              <ul class="vault-ledger-list" id="burn-modal-ledger" aria-live="polite"></ul>
+            </section>
+          </div>
+        </div>
+
+        <div class="vault-deposit-panel burn-deposit-panel">
+          <div class="vault-wallet-picker" id="burn-wallet-picker" hidden>
+            <p class="vault-wallet-picker-label">Choose a wallet</p>
+            <div class="vault-wallet-options">
+              <button type="button" class="vault-wallet-option" data-burn-wallet="metamask">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--meta" aria-hidden="true">🦊</span>
+                MetaMask
+              </button>
+              <button type="button" class="vault-wallet-option" data-burn-wallet="trust">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--trust" aria-hidden="true">🛡</span>
+                Trust Wallet
+              </button>
+              <button type="button" class="vault-wallet-option" data-burn-wallet="walletconnect">
+                <span class="vault-wallet-option-icon vault-wallet-option-icon--wc" aria-hidden="true">⬡</span>
+                WalletConnect
+              </button>
+            </div>
+          </div>
+          <div class="burn-deposit-actions">
+            <button type="button" class="vault-deposit-btn" id="burn-deposit-kas-btn">Deposit cash</button>
+            <button type="button" class="vault-deposit-btn burn-deposit-medallion-btn" id="burn-deposit-medallion-btn">Deposit medallion</button>
+          </div>
+          <p class="vault-deposit-hint" id="burn-deposit-hint">Any member can stake cash or medallions in this chamber.</p>
+          <p class="vault-deposit-status" id="burn-deposit-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script src="page-zoom.js"></script>
   <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
@@ -1031,6 +1194,7 @@
   <script src="arbitration-teams-data.js"></script>
   <script src="availability-grid.js"></script>
   <script src="team-vault-modal.js"></script>
-  <script src="priority-whiteboard.js"></script>
+  <script src="burn-contract-modal.js?v=7"></script>
+  <script src="priority-whiteboard.js?v=covenant"></script>
 </body>
 </html>

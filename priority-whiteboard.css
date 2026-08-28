@@ -386,6 +386,132 @@
   color: #6b7280;
 }
 
+.wb-burn-setup-popover {
+  position: absolute;
+  left: calc(100% + 15.2rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 13;
+  width: min(16.5rem, calc(100vw - 6rem));
+  padding: 0.7rem 0.85rem 0.8rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+.wb-burn-setup-popover[hidden] {
+  display: none;
+}
+
+.wb-burn-setup-popover::before,
+.wb-burn-setup-popover::after {
+  content: "";
+  position: absolute;
+  top: 1.35rem;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.wb-burn-setup-popover::before {
+  left: -9px;
+  border-width: 9px 9px 9px 0;
+  border-right-color: #e5e7eb;
+}
+
+.wb-burn-setup-popover::after {
+  left: -8px;
+  border-width: 8px 8px 8px 0;
+  border-right-color: #fff;
+}
+
+.wb-burn-setup-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.wb-burn-setup-lede {
+  margin: 0 0 0.7rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.wb-burn-setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.wb-burn-setup-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.wb-burn-setup-cash {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wb-burn-setup-input {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.wb-burn-setup-cash .wb-burn-setup-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.wb-burn-setup-cash-unit {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.wb-burn-setup-input:focus {
+  outline: 2px solid #000000;
+  outline-offset: 1px;
+  border-color: #000000;
+}
+
+.wb-burn-setup-continue {
+  margin-top: 0.25rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: none;
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #fff;
+  background: #000000;
+  cursor: pointer;
+}
+
+.wb-burn-setup-continue:hover {
+  background: #49eacb;
+  color: #000;
+}
+
 .wb-contract-types--vault {
   padding-top: 0.15rem;
 }
@@ -426,7 +552,8 @@
 }
 
 .wb-contract-scroll-icon,
-.wb-contract-team-vault-icon {
+.wb-contract-team-vault-icon,
+.wb-contract-burn-icon {
   display: block;
   object-fit: contain;
 }
@@ -608,6 +735,675 @@
   inset: 0;
 }
 
+.wb-contract-marker--burn .wb-contract-shell {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  cursor: grab;
+  align-items: center;
+  justify-content: center;
+}
+
+.wb-contract-marker--burn .wb-object-move {
+  display: none;
+}
+
+.wb-contract-marker--burn .wb-contract-link {
+  position: relative;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.1rem;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 0 0 0.35rem;
+  background: transparent;
+  color: #000000;
+  cursor: grab;
+  overflow: visible;
+}
+
+.wb-contract-marker--burn .wb-contract-link::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.15rem;
+  transform: translateX(-50%);
+  width: 88%;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(249, 115, 22, 0.7) 0%,
+    rgba(220, 38, 38, 0.32) 48%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+  animation: wb-burn-ember-ambient 2.2s ease-in-out infinite;
+}
+
+.wb-contract-marker--burn .wb-contract-link-icon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  line-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wb-contract-burn-icon {
+  display: block;
+  margin: 0;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.wb-contract-marker--burn .wb-contract-link-label {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin: -0.55rem 0 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  -webkit-line-clamp: 1;
+  color: #7c2d12;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 8px #fff7ed,
+    0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.wb-contract-burn-ember {
+  position: absolute;
+  left: 50%;
+  bottom: 0.05rem;
+  transform: translateX(-50%);
+  width: 3rem;
+  height: 0.38rem;
+  border-radius: 0;
+  background: linear-gradient(180deg, #fdba74 0%, #ea580c 55%, #9a3412 100%);
+  box-shadow:
+    0 0 6px rgba(249, 115, 22, 0.95),
+    0 0 14px rgba(220, 38, 38, 0.75),
+    0 0 26px rgba(194, 65, 12, 0.45);
+  pointer-events: none;
+  z-index: 1;
+  animation: wb-vault-safety-pulse 2.2s ease-in-out infinite;
+}
+
+.wb-contract-marker--burn.is-burning .wb-contract-link::before {
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(239, 68, 68, 0.82) 0%,
+    rgba(249, 115, 22, 0.38) 48%,
+    transparent 72%
+  );
+}
+
+.wb-contract-marker--burn.is-burning .wb-contract-burn-ember {
+  background: linear-gradient(180deg, #fecaca 0%, #ef4444 55%, #b91c1c 100%);
+  box-shadow:
+    0 0 8px rgba(239, 68, 68, 1),
+    0 0 18px rgba(220, 38, 38, 0.85),
+    0 0 30px rgba(185, 28, 28, 0.5);
+}
+
+.wb-contract-marker--burn.is-cleared .wb-contract-link::before {
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(34, 197, 94, 0.55) 0%,
+    rgba(74, 222, 128, 0.26) 48%,
+    transparent 72%
+  );
+}
+
+.wb-contract-marker--burn.is-cleared .wb-contract-burn-ember {
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 55%, #16a34a 100%);
+  box-shadow:
+    0 0 6px rgba(34, 197, 94, 0.95),
+    0 0 14px rgba(22, 163, 74, 0.8),
+    0 0 26px rgba(22, 163, 74, 0.45);
+}
+
+@keyframes wb-burn-ember-ambient {
+  0%,
+  100% {
+    opacity: 0.74;
+    transform: translateX(-50%) scale(0.96);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+.wb-contract-marker--burn:hover .wb-contract-shell,
+.wb-contract-marker--burn.is-selected .wb-contract-shell {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.wb-contract-marker--burn:hover .wb-contract-link,
+.wb-contract-marker--burn.is-selected .wb-contract-link {
+  background: transparent;
+}
+
+.wb-contract-marker--burn:active .wb-contract-shell,
+.wb-contract-marker--burn:active .wb-contract-link {
+  cursor: grabbing;
+}
+
+.wb-contract-marker--burn::after {
+  border-radius: 50%;
+  inset: 0;
+}
+
+.burn-modal {
+  max-width: 480px;
+}
+
+.burn-chamber {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 740px);
+  background: linear-gradient(180deg, #1c120c 0%, #120a08 100%);
+  border: 1px solid #5c2a12;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(234, 88, 12, 0.12);
+  color: #f8e8dc;
+  overflow: hidden;
+}
+
+.burn-chamber-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: rgba(234, 88, 12, 0.1);
+  border-bottom: 1px solid #5c2a12;
+  flex-shrink: 0;
+}
+
+.burn-chamber-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.burn-chamber-logo {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+}
+
+.burn-chamber-brand-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fed7aa;
+}
+
+.burn-chamber-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.burn-chamber-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 1rem 0.75rem;
+}
+
+.burn-chamber-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.burn-chamber-scroll::-webkit-scrollbar-thumb {
+  background: #7c2d12;
+}
+
+.burn-main-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 0.85rem;
+  padding: 0.25rem 0 0.7rem;
+  background: linear-gradient(180deg, #1c120c 70%, rgba(28, 18, 12, 0.92) 100%);
+}
+
+.burn-main-tab {
+  flex: 1;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #5c2a12;
+  border-radius: 0;
+  background: rgba(255, 237, 213, 0.04);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c4a484;
+  cursor: pointer;
+}
+
+.burn-main-tab:hover,
+.burn-main-tab:focus-visible {
+  color: #fff7ed;
+  background: rgba(249, 115, 22, 0.12);
+  outline: none;
+}
+
+.burn-main-tab.is-active {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: #f97316;
+  color: #fff7ed;
+  box-shadow: inset 0 -2px 0 #f97316;
+}
+
+.burn-main-panel {
+  display: none;
+}
+
+.burn-main-panel.is-active {
+  display: block;
+}
+
+.burn-chamber-card {
+  padding: 1rem;
+  border: 1px solid #5c2a12;
+  background: rgba(255, 237, 213, 0.04);
+}
+
+.burn-main-panel .burn-chamber-card + .burn-chamber-card {
+  margin-top: 1rem;
+}
+
+.burn-stakers {
+  margin: 0 0 0.85rem;
+}
+
+.burn-stakers-faces {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.burn-stakers-face {
+  position: relative;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-left: -0.55rem;
+  flex-shrink: 0;
+  border: 2px solid #1a0c08;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1c120c;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35);
+}
+
+.burn-stakers-face:first-child {
+  margin-left: 0;
+}
+
+.burn-stakers-face-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 1.05rem;
+}
+
+.burn-stakers-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.burn-stakers-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -0.55rem;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.4rem;
+  border: 2px solid #1a0c08;
+  border-radius: 50%;
+  background: #3f1d0c;
+  color: #fdba74;
+  font-size: 0.68rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35);
+}
+
+.burn-stakers-caption {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  color: #fdba74;
+}
+
+.burn-chamber-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fdba74;
+}
+
+.burn-chamber-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff7ed;
+}
+
+.burn-chamber-team {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: #fdba74;
+}
+
+.burn-chamber-reqs {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 0.75rem 0.8rem;
+  border: 1px solid #f97316;
+  background:
+    linear-gradient(180deg, rgba(249, 115, 22, 0.22) 0%, rgba(124, 45, 18, 0.28) 100%);
+  box-shadow: 0 0 0 1px rgba(254, 215, 170, 0.18), 0 8px 20px rgba(234, 88, 12, 0.18);
+}
+
+.burn-chamber-reqs-label {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffedd5;
+}
+
+.burn-chamber-reqs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.burn-chamber-req {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.45rem 0.5rem;
+  background: rgba(12, 6, 4, 0.45);
+  border: 1px solid rgba(253, 186, 116, 0.35);
+}
+
+.burn-chamber-req-kind {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fdba74;
+}
+
+.burn-chamber-req-value {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff7ed;
+}
+
+.burn-chamber-lede {
+  margin: 0.65rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #e7cbb6;
+}
+
+.burn-terms-label {
+  display: block;
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fdba74;
+}
+
+.burn-terms-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 4.5rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #7c2d12;
+  background: #0f0a08;
+  color: #fff7ed;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.burn-terms-input:focus {
+  outline: 2px solid #f97316;
+  outline-offset: 1px;
+}
+
+.burn-holdings {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.burn-holdings-tabs .vault-holdings-tab.is-active {
+  background: rgba(249, 115, 22, 0.18);
+  border-color: rgba(249, 115, 22, 0.55);
+}
+
+.burn-holdings-panel {
+  display: none;
+}
+
+.burn-holdings-panel.is-active {
+  display: block;
+}
+
+.burn-stakes {
+  margin-top: 0;
+}
+
+.burn-stakes-title {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #fff7ed;
+}
+
+.burn-stakes-lede {
+  margin: 0.3rem 0 0.7rem;
+  font-size: 0.75rem;
+  color: #e7cbb6;
+}
+
+.burn-stakes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.burn-stake {
+  padding: 0.75rem;
+  border: 1px solid #5c2a12;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.burn-stake.is-burnt {
+  border-color: #991b1b;
+  background: rgba(127, 29, 29, 0.28);
+}
+
+.burn-stake.is-returned {
+  border-color: #166534;
+  background: rgba(22, 101, 52, 0.22);
+}
+
+.burn-stake-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.burn-stake-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  background: #1c120c;
+  font-size: 0.95rem;
+}
+
+.burn-stake-name {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff7ed;
+}
+
+.burn-stake-amounts {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: #fdba74;
+}
+
+.burn-stake-status {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fdba74;
+}
+
+.burn-stake.is-burnt .burn-stake-status {
+  color: #fca5a5;
+}
+
+.burn-stake.is-returned .burn-stake-status {
+  color: #86efac;
+}
+
+.burn-stake-question {
+  margin: 0.65rem 0 0.45rem;
+  font-size: 0.8rem;
+  color: #e7cbb6;
+}
+
+.burn-vote-row {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.burn-vote-btn {
+  flex: 1;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid #7c2d12;
+  background: #1c120c;
+  color: #fed7aa;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.burn-vote-btn:hover:not(:disabled) {
+  border-color: #f97316;
+  color: #fff7ed;
+}
+
+.burn-vote-btn--yes.is-selected {
+  background: rgba(22, 163, 74, 0.28);
+  border-color: #22c55e;
+  color: #bbf7d0;
+}
+
+.burn-vote-btn--no.is-selected {
+  background: rgba(220, 38, 38, 0.3);
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.burn-vote-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.burn-vote-tally {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  color: #fdba74;
+}
+
+.burn-stake-empty {
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px dashed #7c2d12;
+  font-size: 0.82rem;
+  color: #e7cbb6;
+  text-align: center;
+}
+
+.burn-ledger-window {
+  margin-top: 1rem;
+}
+
+.burn-deposit-panel {
+  border-top-color: #5c2a12;
+  background: rgba(127, 29, 29, 0.18);
+}
+
+.burn-deposit-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.burn-deposit-medallion-btn:hover:not(:disabled) {
+  border-color: #fbbf24;
+}
+
+.burn-deposit-actions .vault-deposit-btn {
+  width: auto;
+}
+
 .wb-contract-btn-icon {
   display: flex;
   align-items: center;
@@ -637,12 +1433,14 @@
   color: #000000;
 }
 
-.wb-contract-type-btn.is-selected {
+.wb-contract-type-btn.is-selected,
+.wb-contract-type-btn.is-setup {
   background: #f5f5f5;
   color: #000000;
 }
 
-.wb-contract-type-btn.is-selected .wb-contract-type-icon {
+.wb-contract-type-btn.is-selected .wb-contract-type-icon,
+.wb-contract-type-btn.is-setup .wb-contract-type-icon {
   background: #e5e5e5;
   color: #000000;
 }
@@ -3555,9 +4353,11 @@
   text-align: center;
   width: 100%;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .wb-poll-widget-body {
@@ -4829,7 +5629,8 @@
   }
 
   .wb-contract-popover,
-  .wb-consensus-popover {
+  .wb-consensus-popover,
+  .wb-burn-setup-popover {
     min-width: 11.5rem;
     max-width: calc(100vw - 5rem);
   }

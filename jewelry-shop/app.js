@@ -1,4 +1,4 @@
-/* PastelGems — jewelry storefront */
+﻿/* PastelGems â€” jewelry storefront */
 
 const PRODUCTS = [
   {
@@ -9,11 +9,11 @@ const PRODUCTS = [
     was: 429.99,
     rating: 4.8,
     reviews: 1247,
-    image: "https://images.unsplash.com/photo-1605100804763-247f67b35585?w=400&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=400&h=400&fit=crop",
     deal: true,
     bestseller: true,
     isNew: false,
-    desc: "Stunning rose gold band with a brilliant-cut center stone and micro-pavé halo. Perfect for engagements or anniversaries.",
+    desc: "Stunning rose gold band with a brilliant-cut center stone and micro-pavÃ© halo. Perfect for engagements or anniversaries.",
   },
   {
     id: "p2",
@@ -41,7 +41,7 @@ const PRODUCTS = [
     deal: false,
     bestseller: true,
     isNew: false,
-    desc: "Three delicate chains in 18k vermeil — wear together or separately. Adjustable 16–18 inch length.",
+    desc: "Three delicate chains in 18k vermeil â€” wear together or separately. Adjustable 16â€“18 inch length.",
   },
   {
     id: "p4",
@@ -51,7 +51,7 @@ const PRODUCTS = [
     was: 199.0,
     rating: 4.5,
     reviews: 534,
-    image: "https://images.unsplash.com/photo-1611591437281-460bfbe9ed0c?w=400&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=400&h=400&fit=crop",
     deal: true,
     bestseller: false,
     isNew: true,
@@ -65,7 +65,7 @@ const PRODUCTS = [
     was: null,
     rating: 4.7,
     reviews: 421,
-    image: "https://images.unsplash.com/photo-1603561591411-07134e9227c9?w=400&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1598560917505-59a3ad559071?w=400&h=400&fit=crop",
     deal: false,
     bestseller: true,
     isNew: false,
@@ -79,7 +79,7 @@ const PRODUCTS = [
     was: 44.99,
     rating: 4.4,
     reviews: 678,
-    image: "https://images.unsplash.com/photo-1617038260897-41a0084a9a85?w=400&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=400&h=400&fit=crop",
     deal: true,
     bestseller: false,
     isNew: true,
@@ -121,7 +121,7 @@ const PRODUCTS = [
     was: 550.0,
     rating: 4.9,
     reviews: 198,
-    image: "https://images.unsplash.com/photo-1588444837495-c6cfeb1f8e1f?w=400&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1589674781759-c21c37956a44?w=400&h=400&fit=crop",
     deal: true,
     bestseller: false,
     isNew: false,
@@ -139,7 +139,7 @@ const PRODUCTS = [
     deal: false,
     bestseller: false,
     isNew: true,
-    desc: "Sleek horizontal bar on a fine chain. Available engraving — add initials at checkout.",
+    desc: "Sleek horizontal bar on a fine chain. Available engraving â€” add initials at checkout.",
   },
   {
     id: "p11",
@@ -149,7 +149,7 @@ const PRODUCTS = [
     was: 34.99,
     rating: 4.6,
     reviews: 1102,
-    image: "https://images.unsplash.com/photo-1630019851112-04ae03eb2d4a?w=400&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1630019852942-f89202989a59?w=400&h=400&fit=crop",
     deal: true,
     bestseller: true,
     isNew: false,
@@ -208,7 +208,7 @@ function formatPrice(n) {
 function stars(rating) {
   const full = Math.floor(rating);
   const half = rating % 1 >= 0.5 ? 1 : 0;
-  return "★".repeat(full) + (half ? "½" : "") + "☆".repeat(5 - full - half);
+  return "â˜…".repeat(full) + (half ? "Â½" : "") + "â˜†".repeat(5 - full - half);
 }
 
 function getProduct(id) {
@@ -265,7 +265,7 @@ function renderProductCard(product) {
       <div class="product-price">
         <span class="price-current">${formatPrice(product.price)}</span>
         ${wasPrice}
-        <span class="prime-tag">✦ PastelPrime</span>
+        <span class="prime-tag">âœ¦ PastelPrime</span>
       </div>
       <button type="button" class="btn-add" data-add="${product.id}">Add to Cart</button>
     </article>
@@ -279,7 +279,7 @@ function renderGrid(containerId, products) {
   if (!products.length) {
     el.innerHTML = `
       <div class="empty-state">
-        <span>💎</span>
+        <span>ðŸ’Ž</span>
         <p>No jewelry found. Try another search or category.</p>
       </div>
     `;
@@ -333,7 +333,7 @@ function updateCartUI() {
 
   const body = $("#cartItems");
   if (!cart.length) {
-    body.innerHTML = `<p class="cart-empty">Your cart is empty.<br />Add some sparkle! ✨</p>`;
+    body.innerHTML = `<p class="cart-empty">Your cart is empty.<br />Add some sparkle! âœ¨</p>`;
     return;
   }
 
@@ -348,7 +348,7 @@ function updateCartUI() {
             <p class="cart-item-title">${p.title}</p>
             <p class="cart-item-price">${formatPrice(p.price)}</p>
             <div class="cart-item-qty">
-              <button type="button" data-qty-minus="${item.id}" aria-label="Decrease">−</button>
+              <button type="button" data-qty-minus="${item.id}" aria-label="Decrease">âˆ’</button>
               <span>${item.qty}</span>
               <button type="button" data-qty-plus="${item.id}" aria-label="Increase">+</button>
             </div>
@@ -365,7 +365,7 @@ function addToCart(id, qty = 1) {
   else cart.push({ id, qty });
   saveCart();
   updateCartUI();
-  showToast("Added to cart ✨");
+  showToast("Added to cart âœ¨");
 }
 
 function setQty(id, delta) {
@@ -413,7 +413,7 @@ function openProductModal(id) {
       </div>
       <p class="modal-price">${formatPrice(p.price)}${p.was ? ` <span class="price-was">${formatPrice(p.was)}</span>` : ""}</p>
       <p class="modal-desc">${p.desc}</p>
-      <span class="prime-tag">✦ Free PastelPrime delivery</span>
+      <span class="prime-tag">âœ¦ Free PastelPrime delivery</span>
       <br /><br />
       <button type="button" class="btn btn-primary" data-add="${p.id}">Add to Cart</button>
     </div>
@@ -528,7 +528,7 @@ $("#checkoutBtn").addEventListener("click", () => {
     showToast("Your cart is empty");
     return;
   }
-  showToast("Checkout is a demo — thanks for shopping! 💖");
+  showToast("Checkout is a demo â€” thanks for shopping! ðŸ’–");
   closeCart();
 });
 
@@ -556,7 +556,7 @@ function renderAccountHistory() {
       <li>
         <div>
           <p class="account-history-title">${item.title}</p>
-          <p class="account-history-meta">${item.date} · ${item.status}</p>
+          <p class="account-history-meta">${item.date} Â· ${item.status}</p>
         </div>
         <span class="account-history-amount">${formatPrice(item.amount)}</span>
       </li>
@@ -624,7 +624,7 @@ $("#logoutBtn").addEventListener("click", () => {
 $("#signInBtn").addEventListener("click", () => {
   localStorage.removeItem(AUTH_KEY);
   updateAccountUI();
-  showToast("Welcome back, Sparkle! ✨");
+  showToast("Welcome back, Sparkle! âœ¨");
 });
 
 $("#accountDropdown").addEventListener("click", (e) => {
@@ -632,8 +632,8 @@ $("#accountDropdown").addEventListener("click", (e) => {
   if (!item) return;
 
   const actions = {
-    orders: "Opening your orders…",
-    wishlist: "Your wish list is empty — add some favorites!",
+    orders: "Opening your ordersâ€¦",
+    wishlist: "Your wish list is empty â€” add some favorites!",
     settings: "Account settings (demo)",
     payment: "Payment methods (demo)",
     addresses: "Your saved addresses (demo)",
@@ -656,7 +656,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 $("#ordersBtn").addEventListener("click", () =>
-  showToast("No orders yet — start shopping!")
+  showToast("No orders yet â€” start shopping!")
 );
 
 $("#deliverBtn").addEventListener("click", () => {

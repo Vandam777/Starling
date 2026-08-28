@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="starling-store.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Member Profile — Starling</title>
@@ -145,23 +146,10 @@
 
       <section class="profile-panel" id="panel-medallions" role="tabpanel" aria-labelledby="tab-medallions" hidden>
         <div class="profile-panel-block profile-medallions-block">
-          <div class="profile-medallions-hero" aria-label="Medallions collection header">
-            <div class="profile-medallions-avatar" aria-hidden="true">
-              <img src="assets/logo-bird.svg" alt="" class="profile-medallions-avatar-img" />
-            </div>
-            <div class="profile-medallions-hero-meta">
-              <h2 class="profile-medallions-hero-title">Medallions</h2>
-              <p class="profile-medallions-hero-lead">
-                Starling bird keepsakes minted by the community. Photos from
-                <a href="https://commons.wikimedia.org/wiki/Category:Starlings" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>.
-              </p>
-            </div>
-          </div>
-
           <div class="profile-medallions-toolbar" aria-label="Medallions controls">
             <div class="profile-medallions-control">
               <label class="visually-hidden" for="medallions-search">Search medallions</label>
-              <input id="medallions-search" type="search" class="profile-medallions-input" placeholder="Search by name or trait" />
+              <input id="medallions-search" type="search" class="profile-medallions-input" placeholder="Search gems, diamonds, or traits" />
             </div>
             <div class="profile-medallions-control">
               <label class="profile-medallions-label" for="medallions-sort">Sort</label>
@@ -174,7 +162,7 @@
             </div>
           </div>
 
-          <div class="profile-medallions-grid" id="profile-medallions-grid" aria-label="Starling medallions grid"></div>
+          <div class="profile-medallions-grid" id="profile-medallions-grid" aria-label="Starling medallions board"></div>
 
           <p class="profile-empty profile-medallions-empty" id="profile-medallions-empty" hidden>
             No medallions match your search.

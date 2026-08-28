@@ -476,7 +476,9 @@
       }
     }
     document.title =
-      (team.name || "Team") + " — Publish — Starling";
+      (window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+        ? window.StarlingUserTeams.displayGroupName(team)
+        : team.groupName || team.name || "Team") + " — Publish — Starling";
   }
 
   function init() {

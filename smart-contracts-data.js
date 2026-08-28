@@ -79,14 +79,14 @@
     },
     {
       id: "proof-gated",
-      label: "Proof gated transfers",
+      label: "Covenant",
       summary:
-        "Releases payment only when cryptographic proof is supplied — a document hash, credential, or verified attestation.",
-      bestFor: "Credential-verified payouts, document-completed payments, and compliance-sensitive transfers.",
+        "A destruction chamber: every member can stake cash and medallions. Keep the agreement and the stake is returned; fail it and a majority vote burns the stake.",
+      bestFor: "Accountability pacts, performance bonds, and any promise where the penalty for breaking faith is losing the stake.",
       howItWorks:
-        "The payer funds the contract. The recipient submits proof that meets the gate. The contract verifies and releases automatically.",
+        "Members deposit Kaspa and medallions into the covenant. The team votes yes or no on whether each member kept their end. Majority yes returns the stake automatically. Majority no permanently burns it.",
       vsOthers:
-        "Ideal when release hinges on evidence, not votes or calendars. Combine with escrow when a human must also confirm quality after proof is shown.",
+        "Unlike escrow or the team vault, this contract is built to destroy holdings — not to pay a counterparty. Nothing leaves as a payout; it is either returned to the depositor or burnt.",
     },
   ];
 
@@ -127,9 +127,9 @@
       note: "Transfer-on-death after a verified event.",
     },
     {
-      question: "Pay only when proof is submitted?",
+      question: "Stake funds that burn if someone breaks a promise?",
       pick: "proof-gated",
-      note: "Cryptographic proof unlocks the transfer.",
+      note: "Majority no vote destroys the member's cash and medallions.",
     },
   ];
 

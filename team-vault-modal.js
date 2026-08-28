@@ -573,7 +573,12 @@
     var contractKas = contractKasBalance(team);
     var medallionCount = contractMedallionCount(team);
 
-    if (el.team) el.team.textContent = team.name || vaultTreasuryFallback();
+    if (el.team) {
+      el.team.textContent =
+        window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+          ? window.StarlingUserTeams.displayGroupName(team, vaultTreasuryFallback())
+          : team.groupName || team.name || vaultTreasuryFallback();
+    }
     if (el.address) el.address.textContent = vaultContractAddress(team);
     var titleEl = document.getElementById("vault-modal-title");
     if (titleEl) titleEl.textContent = vaultProductName();

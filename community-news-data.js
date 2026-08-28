@@ -23,7 +23,7 @@
     work: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&h=500&fit=crop&q=80",
     creative: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&h=500&fit=crop&q=80",
     "business-coop": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&h=500&fit=crop&q=80",
-    government: "https://images.unsplash.com/photo-1541873676-a0e06ab34ca9?w=800&h=500&fit=crop&q=80",
+    government: "https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=800&h=500&fit=crop&q=80",
   };
 
   var TEMPLATES = [
@@ -42,7 +42,7 @@
       title: "What our team accomplished this month",
       subtitle: "A short recap for neighbors and collaborators following our work.",
       body:
-        "## Highlights\n\nSummarize your biggest wins this period — deals closed, people helped, or milestones reached.\n\n## What comes next\n\nOutline the next initiative your team is pursuing and how readers can stay involved.\n\n## How to participate\n\nExplain who can join, what time commitment looks like, and where to reach your team.",
+        "## Highlights\n\nSummarize your biggest wins this period - deals closed, people helped, or milestones reached.\n\n## What comes next\n\nOutline the next initiative your team is pursuing and how readers can stay involved.\n\n## How to participate\n\nExplain who can join, what time commitment looks like, and where to reach your team.",
     },
     {
       id: "deal",
@@ -60,7 +60,7 @@
       title: "A playbook for running this kind of project",
       subtitle: "Step-by-step notes from a team that has done it before.",
       body:
-        "## The problem\n\nSet the scene — what challenge were you solving for your community?\n\n## Our approach\n\nBreak the work into phases: planning, fundraising, execution, and follow-up.\n\n## Outcome\n\nShare measurable results and honest lessons about what you would do differently.",
+        "## The problem\n\nSet the scene - what challenge were you solving for your community?\n\n## Our approach\n\nBreak the work into phases: planning, fundraising, execution, and follow-up.\n\n## Outcome\n\nShare measurable results and honest lessons about what you would do differently.",
     },
     {
       id: "impact",
@@ -205,7 +205,7 @@
         window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
           ? window.StarlingUserTeams.displayGroupName(team)
           : team.name || "Team",
-      teamEmoji: team.emoji || "🐦",
+      teamEmoji: team.emoji || "ðŸ¦",
       authorId: (author && author.id) || "u-self",
       authorName: (author && author.name) || "You",
       title: template.title,
@@ -282,7 +282,7 @@
       .replace(/\n+/g, " ")
       .trim();
     if (plain.length <= max) return plain;
-    return plain.slice(0, max).trim() + "…";
+    return plain.slice(0, max).trim() + "...";
   }
 
   window.StarlingCommunityNews = {

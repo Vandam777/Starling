@@ -384,7 +384,7 @@
   }
 
   function constitutionPdfFilename() {
-    var name = (team && team.name) || "team";
+    var name = (team && (team.groupName || team.name)) || "team";
     var safe = name
       .replace(/[^\w\s-]/g, "")
       .trim()
@@ -1476,7 +1476,18 @@
 
   function renderPrioritiesPreview() {
     if (!el.prioritiesPreviewList || !window.StarlingPriorities) return;
+    var beforeIds = (team.priorities || [])
+      .map(function (item) {
+        return item && item.id;
+      })
+      .join(",");
     var items = window.StarlingPriorities.ensurePriorities(team);
+    var afterIds = (team.priorities || [])
+      .map(function (item) {
+        return item && item.id;
+      })
+      .join(",");
+    if (beforeIds !== afterIds) saveTeam();
     var pageUrl = window.StarlingPriorities.prioritiesPageUrl(team);
     el.prioritiesPreviewList.innerHTML = "";
 
@@ -2119,7 +2130,7 @@
 
   function shareTeam() {
     var url = getInviteUrl();
-    var title = "Join " + (team.name || "my team") + " on Starling";
+    var title = "Join " + (team.groupName || team.name || "my team") + " on Starling";
     if (navigator.share) {
       navigator.share({ title: title, url: url }).catch(function () {});
     } else {
@@ -2301,7 +2312,7 @@
   function welcomePostText() {
     return (
       "Welcome to " +
-      (team.name || "your team") +
+      (team.groupName || team.name || "your team") +
       "! This is your team feed — share updates, photos, and videos with everyone here."
     );
   }

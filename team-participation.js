@@ -230,7 +230,12 @@
     var emojiEl = document.getElementById("tp-team-emoji");
     var metaEl = document.getElementById("tp-team-meta");
     var openTeam = document.getElementById("tp-open-team");
-    if (titleEl) titleEl.textContent = team.name || team.groupName || "Team";
+    if (titleEl) {
+      titleEl.textContent =
+        window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName
+          ? window.StarlingUserTeams.displayGroupName(team)
+          : team.groupName || team.name || "Team";
+    }
     if (emojiEl) {
       emojiEl.textContent = team.emoji || "🐦";
       emojiEl.style.background = (team.color || "#000000") + "22";

@@ -265,6 +265,70 @@
     return rankLabels;
   }
 
+  function applyGroupNameToDocument(team) {
+    var label = displayName(team);
+    if (titleEl) titleEl.textContent = label + " settings";
+    document.title = label + " settings — Starling";
+  }
+
+  function saveSettingsFromForm(form, team, statusEl, card, options) {
+    options = options || {};
+    var existing =
+      window.StarlingUserTeams && window.StarlingUserTeams.getTeamById
+        ? window.StarlingUserTeams.getTeamById(team.id)
+        : null;
+    if (!existing) {
+      if (statusEl && !options.quiet) {
+        statusEl.textContent = "Team not found.";
+        statusEl.className = "team-settings-status is-error";
+      }
+      return null;
+    }
+
+    var data = new FormData(form);
+    var groupName = String(data.get("groupName") || "").trim();
+    if (!groupName) {
+      if (statusEl && !options.quiet) {
+        statusEl.textContent = "Enter a group name.";
+        statusEl.className = "team-settings-status is-error";
+      }
+      return null;
+    }
+    var updated = Object.assign({}, existing, {
+      name: groupName,
+      groupName: groupName,
+      rankLabels: collectRankLabels(form, existing),
+      mission: String(data.get("mission") || "").trim(),
+      emoji: String(data.get("emoji") || "").trim() || existing.emoji,
+      color: String(data.get("color") || "").trim() || existing.color,
+      isPublic: form.querySelector('[name="isPublic"]').checked,
+      settingsUpdatedAt: new Date().toISOString(),
+    });
+
+    if (!window.StarlingUserTeams.upsertTeam(updated)) {
+      if (statusEl && !options.quiet) {
+        statusEl.textContent = "Could not save. Try again.";
+        statusEl.className = "team-settings-status is-error";
+      }
+      return null;
+    }
+
+    if (statusEl && !options.quiet) {
+      statusEl.textContent = "Saved.";
+      statusEl.className = "team-settings-status";
+    }
+    var titleNode = card.querySelector(".team-settings-card-title");
+    if (titleNode) titleNode.textContent = displayName(updated);
+    var avatar = card.querySelector(".team-settings-card-avatar");
+    if (avatar) {
+      avatar.textContent = updated.emoji;
+      avatar.style.background = updated.color + "22";
+      avatar.style.color = updated.color;
+    }
+    applyGroupNameToDocument(updated);
+    return updated;
+  }
+
   function buildCard(team) {
     var card = document.createElement("article");
     card.className = "team-settings-card";
@@ -494,42 +558,27 @@
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var existing =
-        window.StarlingUserTeams && window.StarlingUserTeams.getTeamById
-          ? window.StarlingUserTeams.getTeamById(team.id)
-          : null;
-      if (!existing) {
-        statusEl.textContent = "Team not found.";
-        statusEl.className = "team-settings-status is-error";
-        return;
-      }
-
-      var data = new FormData(form);
-      var groupName = String(data.get("groupName") || "").trim();
-      var updated = Object.assign({}, existing, {
-        name: groupName || existing.name,
-        groupName: groupName || existing.groupName,
-        rankLabels: collectRankLabels(form, existing),
-        mission: String(data.get("mission") || "").trim(),
-        emoji: String(data.get("emoji") || "").trim() || existing.emoji,
-        color: String(data.get("color") || "").trim() || existing.color,
-        isPublic: form.querySelector('[name="isPublic"]').checked,
-      });
-
-      if (window.StarlingUserTeams.upsertTeam(updated)) {
-        statusEl.textContent = "Saved.";
-        statusEl.className = "team-settings-status";
-        card.querySelector(".team-settings-card-title").textContent = displayName(updated);
-        var avatar = card.querySelector(".team-settings-card-avatar");
-        avatar.textContent = updated.emoji;
-        avatar.style.background = updated.color + "22";
-        avatar.style.color = updated.color;
-        team = updated;
-      } else {
-        statusEl.textContent = "Could not save. Try again.";
-        statusEl.className = "team-settings-status is-error";
-      }
+      var updated = saveSettingsFromForm(form, team, statusEl, card);
+      if (updated) team = updated;
     });
+
+    var groupInput = form.querySelector('[name="groupName"]');
+    var nameSaveTimer = null;
+    function saveGroupNameSoon() {
+      window.clearTimeout(nameSaveTimer);
+      nameSaveTimer = window.setTimeout(function () {
+        var updated = saveSettingsFromForm(form, team, statusEl, card, { quiet: true });
+        if (updated) team = updated;
+      }, 400);
+    }
+    if (groupInput) {
+      groupInput.addEventListener("input", saveGroupNameSoon);
+      groupInput.addEventListener("change", function () {
+        window.clearTimeout(nameSaveTimer);
+        var updated = saveSettingsFromForm(form, team, statusEl, card);
+        if (updated) team = updated;
+      });
+    }
 
     return card;
   }

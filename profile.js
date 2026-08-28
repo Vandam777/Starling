@@ -418,150 +418,209 @@
     var sortSelect = document.getElementById("medallions-sort");
     var empty = document.getElementById("profile-medallions-empty");
 
-    function wikimediaPhoto(filename, width) {
+    function unsplashPhoto(id) {
       return (
-        "https://commons.wikimedia.org/wiki/Special:FilePath/" +
-        encodeURIComponent(filename) +
-        "?width=" +
-        (width || 800)
+        "https://images.unsplash.com/" +
+        id +
+        "?auto=format&fit=crop&w=900&q=80"
       );
     }
 
-    // High-quality starling photos from Wikimedia Commons (CC licensed).
+    function pexelsPhoto(id) {
+      return (
+        "https://images.pexels.com/photos/" +
+        id +
+        "/pexels-photo-" +
+        id +
+        ".jpeg?auto=compress&cs=tinysrgb&w=900"
+      );
+    }
+
+    function mixkitVideo(id) {
+      return "https://assets.mixkit.co/videos/" + id + "/" + id + "-720.mp4";
+    }
+
+    // Gem and diamond pins. Photos from Unsplash/Pexels; hover videos from Mixkit.
     var all = [
       {
-        tokenId: 101,
-        name: "Medallion #101 — Central Park",
-        trait: "European starling",
-        rarity: "Common",
-        price: 0.018,
-        priceLabel: "0.018 KAS",
-        image: wikimediaPhoto("European_starling_in_CP_(33849).jpg"),
-        imageAlt: "European starling in Central Park, New York",
-      },
-      {
-        tokenId: 102,
-        name: "Medallion #102 — Crissy Field",
-        trait: "Juvenile plumage",
-        rarity: "Common",
-        price: 0.021,
-        priceLabel: "0.021 KAS",
-        image: wikimediaPhoto("Sturnus_vulgaris_-California-8.jpg"),
-        imageAlt: "Juvenile European starling at Crissy Field, San Francisco",
-      },
-      {
-        tokenId: 103,
-        name: "Medallion #103 — Bodega Head",
-        trait: "Sonoma coast",
-        rarity: "Uncommon",
-        price: 0.035,
-        priceLabel: "0.035 KAS",
-        image: wikimediaPhoto(
-          "Sturnus_vulgaris_(European_starling)_at_Bodega_Head-1209.jpg"
-        ),
-        imageAlt: "European starling perched at Bodega Head, California",
-      },
-      {
-        tokenId: 104,
-        name: "Medallion #104 — Breeding Gloss",
-        trait: "Winter plumage",
-        rarity: "Uncommon",
-        price: 0.026,
-        priceLabel: "0.026 KAS",
-        image: wikimediaPhoto("European_Starling_in_breeding_plumage.jpg"),
-        imageAlt: "European starling in breeding plumage, California",
-      },
-      {
-        tokenId: 105,
-        name: "Medallion #105 — Orange Beak",
-        trait: "Early summer",
-        rarity: "Common",
-        price: 0.029,
-        priceLabel: "0.029 KAS",
-        image: wikimediaPhoto("European_Starling_early_summar_orange_beak.JPG"),
-        imageAlt: "European starling with orange beak in early summer",
-      },
-      {
-        tokenId: 106,
-        name: "Medallion #106 — Superb Starling",
-        trait: "Lamprotornis superbus",
+        tokenId: 118,
+        name: "Brilliant cut diamond",
+        trait: "Colorless D / VVS1",
         rarity: "Rare",
-        price: 0.041,
-        priceLabel: "0.041 KAS",
-        image: wikimediaPhoto(
-          "Superb_Starling_(Lamprotornis_superbus)_-_Flickr_-_Lip_Kee_(0).jpg"
-        ),
-        imageAlt: "Superb starling showing iridescent blue and orange plumage",
+        aspect: "3 / 4",
+        image: unsplashPhoto("photo-1605100804763-247f67b3557e"),
+        imageAlt: "Close-up of a brilliant cut diamond ring",
+        video: mixkitVideo(5220),
       },
       {
-        tokenId: 107,
-        name: "Medallion #107 — Blue & Orange",
-        trait: "East Africa",
+        tokenId: 117,
+        name: "Ceylon sapphire",
+        trait: "Cornflower blue",
         rarity: "Rare",
-        price: 0.047,
-        priceLabel: "0.047 KAS",
-        image: wikimediaPhoto(
-          "Superb_Starling_Blue_and_Orange_Bird_2_(4872080963).jpg"
-        ),
-        imageAlt: "Superb starling with vivid blue and orange feathers",
+        aspect: "4 / 5",
+        image: pexelsPhoto(1457801),
+        imageAlt: "Blue sapphire gemstone jewelry",
+        video: mixkitVideo(5215),
       },
       {
-        tokenId: 108,
-        name: "Medallion #108 — Violet Back",
-        trait: "Cinnyricinclus leucogaster",
+        tokenId: 116,
+        name: "Colombian emerald",
+        trait: "Muzo green",
         rarity: "Rare",
-        price: 0.024,
-        priceLabel: "0.024 KAS",
-        image: wikimediaPhoto(
-          "Violet-backed_starling_(Cinnyricinclus_leucogaster_verreauxi)_female.jpg"
-        ),
-        imageAlt: "Female violet-backed starling in Damaraland, Namibia",
+        aspect: "5 / 6",
+        image: unsplashPhoto("photo-1573408301185-9146fe634ad0"),
+        imageAlt: "Green emerald and mixed gemstones",
+        video: mixkitVideo(5212),
       },
       {
-        tokenId: 109,
-        name: "Medallion #109 — Amethyst Wing",
-        trait: "Male violet-backed",
+        tokenId: 115,
+        name: "Pigeon-blood ruby",
+        trait: "Corundum crystal",
+        rarity: "Rare",
+        aspect: "2 / 3",
+        image: unsplashPhoto("photo-1617038260897-41a1f14a8ca0"),
+        imageAlt: "Ruby-red gemstones in a collection",
+        video: mixkitVideo(5218),
+      },
+      {
+        tokenId: 114,
+        name: "Mt. Antero aquamarine",
+        trait: "Colorado 6.90 ct",
         rarity: "Uncommon",
-        price: 0.019,
-        priceLabel: "0.019 KAS",
-        image: wikimediaPhoto(
-          "Violet-backed_Starling_(Cinnyricinclus_leucogaster)_(45672417075).jpg"
-        ),
-        imageAlt: "Male violet-backed starling with metallic purple plumage",
+        aspect: "3 / 5",
+        image: pexelsPhoto(265906),
+        imageAlt: "Diamonds and pale blue gemstones on black velvet",
+        video: mixkitVideo(20877),
       },
       {
-        tokenId: 110,
-        name: "Medallion #110 — Hildebrandt",
-        trait: "Tanzania",
+        tokenId: 113,
+        name: "Carmen Lúcia ruby",
+        trait: "Pigeon-blood red",
         rarity: "Rare",
-        price: 0.027,
-        priceLabel: "0.027 KAS",
-        image: wikimediaPhoto("Lamprotornis_hildebrandti_-Tanzania-8-2c.jpg"),
-        imageAlt: "Hildebrandt's starling in Tanzania",
-      },
-      {
-        tokenId: 111,
-        name: "Medallion #111 — Red-Winged",
-        trait: "Onychognathus morio",
-        rarity: "Uncommon",
-        price: 0.016,
-        priceLabel: "0.016 KAS",
-        image: wikimediaPhoto(
-          "Red-winged starling (Onychognathus morio morio) male Mount Sheba.jpg"
-        ),
-        imageAlt: "Male red-winged starling at Mount Sheba, South Africa",
+        aspect: "1 / 1",
+        image: unsplashPhoto("photo-1599643478518-a784e5dc4c8f"),
+        imageAlt: "Gold jewelry set with gemstones",
+        video: mixkitVideo(26779),
       },
       {
         tokenId: 112,
-        name: "Medallion #112 — Cape Glossy",
-        trait: "Lamprotornis nitens",
+        name: "Museum aquamarine",
+        trait: "Sea-glass blue",
+        rarity: "Uncommon",
+        aspect: "3 / 4",
+        image: unsplashPhoto("photo-1602173574767-37ac01994b2a"),
+        imageAlt: "Diamond jewelry close-up",
+        video: mixkitVideo(46235),
+      },
+      {
+        tokenId: 111,
+        name: "Imperial topaz",
+        trait: "Golden sherry",
+        rarity: "Uncommon",
+        aspect: "1 / 1",
+        image: unsplashPhoto("photo-1535632066927-ab7c9ab60908"),
+        imageAlt: "Gold gemstone earrings",
+        video: mixkitVideo(47288),
+      },
+      {
+        tokenId: 110,
+        name: "White diamond tray",
+        trait: "Brilliant melee",
+        rarity: "Common",
+        aspect: "4 / 3",
+        image: pexelsPhoto(1232931),
+        imageAlt: "Loose white diamonds on a tray",
+        video: mixkitVideo(47476),
+      },
+      {
+        tokenId: 109,
+        name: "Emerald suite",
+        trait: "Colombian green",
         rarity: "Rare",
-        price: 0.045,
-        priceLabel: "0.045 KAS",
-        image: wikimediaPhoto(
-          "Cape Glossy Starling (Lamprotornis nitens) (31655330124).jpg"
-        ),
-        imageAlt: "Cape glossy starling with iridescent plumage",
+        aspect: "4 / 5",
+        image: unsplashPhoto("photo-1611591437281-460bfbe1220a"),
+        imageAlt: "Gemstone jewelry suite",
+        video: mixkitVideo(12373),
+      },
+      {
+        tokenId: 108,
+        name: "Ruby parcel",
+        trait: "Burmese red",
+        rarity: "Uncommon",
+        aspect: "5 / 4",
+        image: pexelsPhoto(1458867),
+        imageAlt: "Ruby-red gemstone jewelry",
+        video: mixkitVideo(13058),
+      },
+      {
+        tokenId: 107,
+        name: "Sapphire tray",
+        trait: "Kashmir blue",
+        rarity: "Rare",
+        aspect: "3 / 4",
+        image: unsplashPhoto("photo-1601121141461-9d6647bca1ed"),
+        imageAlt: "Blue gemstone jewelry",
+        video: mixkitVideo(34213),
+      },
+      {
+        tokenId: 106,
+        name: "Fancy yellow diamonds",
+        trait: "Canary gold",
+        rarity: "Uncommon",
+        aspect: "5 / 3",
+        image: unsplashPhoto("photo-1602751584552-8ba73aad10e1"),
+        imageAlt: "Yellow gold diamond jewelry",
+        video: mixkitVideo(34611),
+      },
+      {
+        tokenId: 105,
+        name: "Zircon spike",
+        trait: "High-fire zircon",
+        rarity: "Common",
+        aspect: "2 / 5",
+        image: pexelsPhoto(942317),
+        imageAlt: "Crystal gemstone close-up",
+        video: mixkitVideo(25044),
+      },
+      {
+        tokenId: 104,
+        name: "Mixed gem scatter",
+        trait: "Cabinet stones",
+        rarity: "Common",
+        aspect: "4 / 3",
+        image: unsplashPhoto("photo-1630019852942-f89202989a59"),
+        imageAlt: "Scattered gemstones and crystals",
+        video: mixkitVideo(26757),
+      },
+      {
+        tokenId: 103,
+        name: "Jewel-box gems",
+        trait: "Mixed cuts",
+        rarity: "Common",
+        aspect: "3 / 4",
+        image: pexelsPhoto(2735970),
+        imageAlt: "Assorted cut gemstones",
+        video: mixkitVideo(47282),
+      },
+      {
+        tokenId: 102,
+        name: "Hall sapphire necklace",
+        trait: "Sapphire and diamond",
+        rarity: "Rare",
+        aspect: "5 / 4",
+        image: pexelsPhoto(8891951),
+        imageAlt: "Sapphire and diamond necklace",
+        video: mixkitVideo(47283),
+      },
+      {
+        tokenId: 101,
+        name: "Rosser Reeves ruby",
+        trait: "Star ruby",
+        rarity: "Rare",
+        aspect: "1 / 1",
+        image: unsplashPhoto("photo-1615655406736-b37c4fabf923"),
+        imageAlt: "Ruby gemstone jewelry",
+        video: mixkitVideo(47289),
       },
     ];
 
@@ -643,23 +702,35 @@
 
     allocateRankPoints(all, totalRankPoints);
 
-    function getMedallionFocus(m) {
-      // Tuned per photo to keep the bird head centered in the star window.
-      var map = {
-        101: { x: 53, y: 34 },
-        102: { x: 51, y: 36 },
-        103: { x: 49, y: 32 },
-        104: { x: 50, y: 33 },
-        105: { x: 52, y: 34 },
-        106: { x: 50, y: 35 },
-        107: { x: 48, y: 34 },
-        108: { x: 49, y: 36 },
-        109: { x: 52, y: 35 },
-        110: { x: 50, y: 34 },
-        111: { x: 50, y: 33 },
-        112: { x: 50, y: 34 },
-      };
-      return map[m.tokenId] || { x: 50, y: 35 };
+    function bindPinHover() {
+      var reduceMotion =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      grid.querySelectorAll(".profile-medallion-card").forEach(function (card) {
+        var video = card.querySelector(".profile-medallion-video");
+        if (!video) return;
+
+        function play() {
+          if (reduceMotion) return;
+          card.classList.add("is-playing");
+          var playPromise = video.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch(function () {});
+          }
+        }
+
+        function stop() {
+          card.classList.remove("is-playing");
+          video.pause();
+        }
+
+        card.addEventListener("mouseenter", play);
+        card.addEventListener("mouseleave", stop);
+        card.addEventListener("focusin", play);
+        card.addEventListener("focusout", function (event) {
+          if (!card.contains(event.relatedTarget)) stop();
+        });
+      });
     }
 
     function renderList(list) {
@@ -672,28 +743,29 @@
 
       grid.innerHTML = list
         .map(function (m) {
-          var focus = getMedallionFocus(m);
           return (
             '<a class="profile-medallion-card" href="#" aria-label="' +
             escapeHtml(m.name) +
             '">' +
-            '<div class="profile-medallion-cover">' +
-            '<div class="profile-medallion-starframe" aria-hidden="true">' +
-            '<div class="profile-medallion-starframe-clip">' +
+            '<div class="profile-medallion-media">' +
             '<img class="profile-medallion-photo" src="' +
             escapeHtml(m.image) +
             '" alt="' +
             escapeHtml(m.imageAlt || m.name) +
-            '" style="object-position:' +
-            String(focus.x) +
-            "% " +
-            String(focus.y) +
-            '%" loading="lazy" decoding="async" />' +
-            "</div>" +
-            "</div>" +
-            '<span class="profile-medallion-badge" aria-hidden="true">' +
+            '" loading="lazy" decoding="async" />' +
+            '<video class="profile-medallion-video" muted loop playsinline preload="none" poster="' +
+            escapeHtml(m.image) +
+            '">' +
+            '<source src="' +
+            escapeHtml(m.video) +
+            '" type="video/mp4" />' +
+            "</video>" +
+            '<div class="profile-medallion-overlay">' +
+            '<span class="profile-medallion-badge">' +
             escapeHtml(m.rarity) +
             "</span>" +
+            '<span class="profile-medallion-playhint">Watch</span>' +
+            "</div>" +
             "</div>" +
             '<div class="profile-medallion-body">' +
             '<div class="profile-medallion-name">' +
@@ -712,6 +784,13 @@
           );
         })
         .join("");
+
+      bindPinHover();
+      grid.querySelectorAll(".profile-medallion-card").forEach(function (card) {
+        card.addEventListener("click", function (event) {
+          event.preventDefault();
+        });
+      });
     }
 
     function applyFilterAndRender() {

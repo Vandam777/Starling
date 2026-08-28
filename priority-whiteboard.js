@@ -54,6 +54,7 @@
   var CONTRACT_SCROLL_ICON_SRC = "assets/contract-scroll-icon.png";
   var TEAM_VAULT_ICON_SRC = "assets/team-vault-icon.png";
   var TEAM_VAULT_OPEN_ICON_SRC = "assets/team-vault-icon-open.png";
+  var BURN_CONTRACT_ICON_SRC = "assets/burn-contract-icon.png";
 
   var TEAM_VAULT_TYPE = {
     id: "team-vault",
@@ -70,11 +71,22 @@
     { id: "staged-release", label: "Staged release", summary: "Unlocks funds in phases as milestones are completed." },
     { id: "vesting", label: "Vesting Logic", summary: "Gradually releases funds or ownership over a schedule." },
     { id: "multisig", label: "Multisig (Shared Control)", summary: "Requires multiple signers to approve every transfer." },
-    { id: "proof-gated", label: "Proof gated transfers", summary: "Releases payment only when cryptographic proof is supplied." },
+    { id: "proof-gated", label: "Covenant", summary: "Stake cash and medallions that return if you keep the agreement, or burn if the team votes no." },
   ];
 
   var contractTypeHintEl = null;
   var contractTypeHintHideTimer = null;
+
+  function isBurnContractType(typeId) {
+    if (window.StarlingBurnContractModal && window.StarlingBurnContractModal.isBurnType) {
+      return window.StarlingBurnContractModal.isBurnType(typeId);
+    }
+    return typeId === "proof-gated" || typeId === "burn";
+  }
+
+  function isBurnContract(item) {
+    return !!(item && isBurnContractType(item.typeId));
+  }
 
   function contractTypeIconHtml(typeId, size) {
     var iconSize = size || 20;
@@ -82,6 +94,17 @@
       return (
         '<img class="wb-contract-team-vault-icon" src="' +
         TEAM_VAULT_ICON_SRC +
+        '" width="' +
+        iconSize +
+        '" height="' +
+        iconSize +
+        '" alt="" aria-hidden="true" draggable="false" />'
+      );
+    }
+    if (isBurnContractType(typeId)) {
+      return (
+        '<img class="wb-contract-burn-icon" src="' +
+        BURN_CONTRACT_ICON_SRC +
         '" width="' +
         iconSize +
         '" height="' +
@@ -102,8 +125,10 @@
 
   function syncContractBtnIcon() {
     if (!el.contractBtnIcon) return;
-    var typeId = selectedContractType || CONTRACT_TYPES[0].id;
-    el.contractBtnIcon.innerHTML = contractTypeIconHtml(typeId, 22);
+    el.contractBtnIcon.innerHTML =
+      '<img class="wb-contract-scroll-icon" src="' +
+      CONTRACT_SCROLL_ICON_SRC +
+      '" width="22" height="22" alt="" aria-hidden="true" draggable="false" />';
   }
 
   function openTeamVaultContract(contractId) {
@@ -111,6 +136,29 @@
     if (contractId) selectContractMarker(contractId);
     var data = window.StarlingTeamVaultModal.buildVaultData(team);
     window.StarlingTeamVaultModal.open(team, data);
+  }
+
+  function openBurnContract(contractId) {
+    if (!window.StarlingBurnContractModal) return;
+    refreshTeamIdentity();
+    var contract = contractId ? findContractItem(contractId) : null;
+    if (contractId && !contract) return;
+    if (contract) selectContractMarker(contract.id);
+    if (contract && window.StarlingBurnContractModal.ensureState) {
+      window.StarlingBurnContractModal.ensureState(contract, team);
+      refreshBurnMarkerState(contract);
+    }
+    window.StarlingBurnContractModal.open(
+      contract || { typeId: "proof-gated", burnStakes: [], burnLedger: [] },
+      team,
+      {
+        onChange: function (updated) {
+          if (!updated) return;
+          refreshBurnMarkerState(updated);
+          scheduleSave();
+        },
+      }
+    );
   }
 
   function smartContractsGuideLink(typeId) {
@@ -179,6 +227,7 @@
 
   function showContractTypeHint(btn, type) {
     if (!btn || !type) return;
+    if (burnSetupPopoverOpen && isBurnContractType(type.id)) return;
     if (contractTypeHintHideTimer) {
       window.clearTimeout(contractTypeHintHideTimer);
       contractTypeHintHideTimer = null;
@@ -199,6 +248,18 @@
           e.preventDefault();
           e.stopPropagation();
           openTeamVaultContract();
+        };
+      } else if (isBurnContractType(type.id)) {
+        linkEl.href = "#";
+        linkEl.textContent = "Open burn contract";
+        linkEl.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var selected = selectedContractId ? findContractItem(selectedContractId) : null;
+          var burnItem = isBurnContract(selected)
+            ? selected
+            : (board.contracts || []).find(isBurnContract);
+          openBurnContract(burnItem ? burnItem.id : null);
         };
       } else {
         linkEl.onclick = null;
@@ -443,6 +504,10 @@
   var TEAM_VAULT_MARKER_LABEL = 12;
   var TEAM_VAULT_MARKER_W = TEAM_VAULT_MARKER_ICON + 4;
   var TEAM_VAULT_MARKER_H = TEAM_VAULT_MARKER_ICON + 20;
+  var BURN_MARKER_ICON = 128;
+  var BURN_MARKER_LABEL = 12;
+  var BURN_MARKER_W = BURN_MARKER_ICON + 4;
+  var BURN_MARKER_H = BURN_MARKER_ICON + 20;
   var AGREEMENT_BUBBLE_GAP = 22;
   var AGREEMENT_STAFF_PAD = 7;
   var AGREEMENT_CONTRACT_PAD = 6;
@@ -689,6 +754,8 @@
   var textResize = null;
   var selectedContractType = null;
   var contractPopoverOpen = false;
+  var burnSetupPopoverOpen = false;
+  var pendingBurnDraft = null;
   var selectedContractId = null;
   var contractDrag = null;
   var suppressContractLinkClick = false;
@@ -793,6 +860,10 @@
     contractBtn: document.getElementById("wb-contract-btn"),
     contractBtnIcon: document.getElementById("wb-contract-btn-icon"),
     contractPopover: document.getElementById("wb-contract-popover"),
+    burnSetupPopover: document.getElementById("wb-burn-setup-popover"),
+    burnSetupForm: document.getElementById("wb-burn-setup-form"),
+    burnMinCashInput: document.getElementById("wb-burn-min-cash"),
+    burnMinNftSelect: document.getElementById("wb-burn-min-nft"),
     contractVaultList: document.getElementById("wb-contract-vault-list"),
     contractTypesList: document.getElementById("wb-contract-types"),
     consensusBtn: document.getElementById("wb-consensus-btn"),
@@ -999,6 +1070,25 @@
       return JSON.parse(raw);
     } catch (e) {
       return null;
+    }
+  }
+
+  function refreshTeamIdentity() {
+    if (!team || !team.id || !window.StarlingUserTeams || !window.StarlingUserTeams.getTeamById) {
+      return;
+    }
+    var latest = window.StarlingUserTeams.getTeamById(team.id);
+    if (!latest) return;
+    team.name = latest.name;
+    team.groupName = latest.groupName;
+    team.mission = latest.mission;
+    team.emoji = latest.emoji;
+    team.color = latest.color;
+    team.isPublic = latest.isPublic;
+    team.rankLabels = latest.rankLabels;
+    team.settingsUpdatedAt = latest.settingsUpdatedAt;
+    if (el.subtitle) {
+      el.subtitle.textContent = teamDisplayName("Team") + " · collaborative board";
     }
   }
 
@@ -2451,6 +2541,13 @@
     return div.innerHTML;
   }
 
+  function teamDisplayName(fallback) {
+    if (window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName) {
+      return window.StarlingUserTeams.displayGroupName(team, fallback);
+    }
+    return (team && (team.groupName || team.name)) || fallback || "Team";
+  }
+
   function findTextItem(id) {
     return (board.texts || []).find(function (t) {
       return t.id === id;
@@ -2475,6 +2572,9 @@
     var typeId = item && item.typeId;
     if (typeId === TEAM_VAULT_TYPE.id) {
       return { w: TEAM_VAULT_MARKER_W, h: TEAM_VAULT_MARKER_H };
+    }
+    if (isBurnContractType(typeId)) {
+      return { w: BURN_MARKER_W, h: BURN_MARKER_H };
     }
     return { w: CONTRACT_MARKER_W, h: CONTRACT_MARKER_H };
   }
@@ -2503,11 +2603,15 @@
   }
 
   function contractMarkerIconSize(typeId) {
-    return typeId === TEAM_VAULT_TYPE.id ? TEAM_VAULT_MARKER_ICON : CONTRACT_MARKER_ICON;
+    if (typeId === TEAM_VAULT_TYPE.id) return TEAM_VAULT_MARKER_ICON;
+    if (isBurnContractType(typeId)) return BURN_MARKER_ICON;
+    return CONTRACT_MARKER_ICON;
   }
 
   function contractMarkerLabelSize(typeId) {
-    return typeId === TEAM_VAULT_TYPE.id ? TEAM_VAULT_MARKER_LABEL : 7;
+    if (typeId === TEAM_VAULT_TYPE.id) return TEAM_VAULT_MARKER_LABEL;
+    if (isBurnContractType(typeId)) return BURN_MARKER_LABEL;
+    return 7;
   }
 
   function applyContractMarkerStyles(markerEl, item) {
@@ -2518,7 +2622,7 @@
     markerEl.style.width = bounds.w + "px";
     markerEl.style.height = bounds.h + "px";
     var shellEl = markerEl.querySelector(".wb-contract-shell");
-    if (shellEl && item.typeId !== TEAM_VAULT_TYPE.id) {
+    if (shellEl && item.typeId !== TEAM_VAULT_TYPE.id && !isBurnContractType(item.typeId)) {
       applyObjectMoveBarScale(
         shellEl,
         Math.max(
@@ -2560,6 +2664,23 @@
           (open ? " — Open, unlocked by an approved vote" : " — Secured, not yet accessible");
       }
     }
+    if (isBurnContract(item)) {
+      var burnState =
+        window.StarlingBurnContractModal && window.StarlingBurnContractModal.markerState
+          ? window.StarlingBurnContractModal.markerState(item)
+          : "holding";
+      markerEl.classList.toggle("is-burning", burnState === "burning");
+      markerEl.classList.toggle("is-cleared", burnState === "cleared");
+      var burnLink = markerEl.querySelector(".wb-contract-link");
+      if (burnLink) {
+        burnLink.title =
+          burnState === "burning"
+            ? "Covenant — majority voted no; a stake was destroyed"
+            : burnState === "cleared"
+              ? "Covenant — stakes returned after yes votes"
+              : "Covenant — stake cash and medallions; majority no burns them";
+      }
+    }
   }
 
   function selectContractMarker(id) {
@@ -2592,13 +2713,14 @@
     var link = markerEl.querySelector(".wb-contract-link");
     if (!link) return;
     var isTeamVault = item.typeId === TEAM_VAULT_TYPE.id;
+    var isBurn = isBurnContract(item);
 
     function onMarkerPointerDown(e) {
       if (e.button !== 0) return;
       e.stopPropagation();
-      if (isTeamVault) e.preventDefault();
+      if (isTeamVault || isBurn) e.preventDefault();
       selectContractMarker(item.id);
-      if (isTeamVault) beginContractMarkerDrag(e, item);
+      if (isTeamVault || isBurn) beginContractMarkerDrag(e, item);
     }
 
     markerEl.addEventListener("mousedown", onMarkerPointerDown);
@@ -2614,11 +2736,16 @@
         openTeamVaultContract(item.id);
         return;
       }
+      if (isBurn) {
+        e.preventDefault();
+        openBurnContract(item.id);
+        return;
+      }
       e.preventDefault();
       openContractDocument(item.id);
     });
 
-    if (!isTeamVault) {
+    if (!isTeamVault && !isBurn) {
       bindObjectMoveBar(markerEl, item, {
         select: selectContractMarker,
         startDrag: function (e) {
@@ -2637,14 +2764,19 @@
     if (typeId === TEAM_VAULT_TYPE.id) {
       markerEl.classList.add("wb-contract-marker--team-vault");
     }
+    if (isBurnContractType(typeId)) {
+      markerEl.classList.add("wb-contract-marker--burn");
+    }
     markerEl.setAttribute("data-id", item.id);
     var linkTitle =
       typeId === TEAM_VAULT_TYPE.id
         ? label + " — Secured, not yet accessible"
-        : label;
+        : isBurnContractType(typeId)
+          ? label + " — stake cash and medallions; majority no burns them"
+          : label;
     markerEl.innerHTML =
       '<div class="wb-contract-shell">' +
-      (typeId === TEAM_VAULT_TYPE.id ? "" : objectMoveBarHtml()) +
+      (typeId === TEAM_VAULT_TYPE.id || isBurnContractType(typeId) ? "" : objectMoveBarHtml()) +
       '<a href="' +
       href +
       '" class="wb-contract-link" title="' +
@@ -2656,6 +2788,9 @@
       '<span class="wb-contract-link-label"></span>' +
       (typeId === TEAM_VAULT_TYPE.id
         ? '<span class="wb-contract-vault-safety-light" aria-hidden="true"></span>'
+        : "") +
+      (isBurnContractType(typeId)
+        ? '<span class="wb-contract-burn-ember" aria-hidden="true"></span>'
         : "") +
       "</a>" +
       "</div>";
@@ -3002,6 +3137,7 @@
     if (event.target.closest(".wb-float-sidebar")) return false;
     if (event.target.closest(".wb-connector-popover")) return false;
     if (event.target.closest(".wb-contract-popover")) return false;
+    if (event.target.closest(".wb-burn-setup-popover")) return false;
     if (event.target.closest(".wb-consensus-popover")) return false;
     if (event.target.closest(".wb-poll-popover")) return false;
     if (event.target.closest(".wb-hire-popover")) return false;
@@ -3603,7 +3739,7 @@
   }
 
   function getPartyASignerName() {
-    return (team && team.name) || "Organizing team";
+    return teamDisplayName("Organizing team");
   }
 
   function getPartyBSignerName() {
@@ -4588,6 +4724,11 @@
   function openContractDocument(contractId) {
     var contract = findContractItem(contractId);
     if (!contract || !el.contractDocDialog) return;
+    refreshTeamIdentity();
+    if (isBurnContract(contract)) {
+      openBurnContract(contract.id);
+      return;
+    }
     var typeId = contract.typeId || CONTRACT_TYPES[0].id;
     var meta = getContractTypeMeta(typeId);
     activeContractDocId = contractId;
@@ -4601,7 +4742,7 @@
         "Agreement between your team and the counterparty.";
     }
     if (el.contractDocTeam) {
-      el.contractDocTeam.textContent = (team && team.name) || "Team";
+      el.contractDocTeam.textContent = teamDisplayName("Team");
     }
     renderPartyAPaymentSource();
     renderPartyBProfile(contract);
@@ -5006,7 +5147,14 @@
       typeId: typeId,
       href: "#",
     };
+    if (isBurnContract(item) && pendingBurnDraft) {
+      item.minKas = pendingBurnDraft.minKas;
+      item.minNftLevel = pendingBurnDraft.minNftLevel;
+    }
     if (!board.contracts) board.contracts = [];
+    if (isBurnContract(item) && window.StarlingBurnContractModal && window.StarlingBurnContractModal.ensureState) {
+      window.StarlingBurnContractModal.ensureState(item, team);
+    }
     board.contracts.push(item);
     pushHistory("contract");
     renderContractMarker(item);
@@ -5136,6 +5284,10 @@
     if (!contract || !el.contractsLayer) return;
     var markerEl = el.contractsLayer.querySelector('[data-id="' + contract.id + '"]');
     if (markerEl) applyContractMarkerStyles(markerEl, contract);
+  }
+
+  function refreshBurnMarkerState(contract) {
+    refreshVaultMarkerState(contract);
   }
 
   function refreshLinkedVaultForConsensus(consensus) {
@@ -7634,6 +7786,11 @@
 
   function refitOpenFloatPopovers() {
     if (contractPopoverOpen && el.contractPopover) scheduleFloatPopoverFit(el.contractPopover);
+    if (burnSetupPopoverOpen) {
+      window.requestAnimationFrame(function () {
+        positionBurnSetupPopover();
+      });
+    }
     if (connectorPopoverOpen && el.connectorPopover) scheduleFloatPopoverFit(el.connectorPopover);
     if (consensusPopoverOpen && el.consensusPopover) scheduleFloatPopoverFit(el.consensusPopover);
     if (pollPopoverOpen && el.pollPopover) scheduleFloatPopoverFit(el.pollPopover);
@@ -12303,6 +12460,7 @@
     if (event.target.closest(".wb-staff-roster-popover")) return true;
     if (event.target.closest(".wb-meeting-popover")) return true;
     if (event.target.closest(".wb-contract-popover")) return true;
+    if (event.target.closest(".wb-burn-setup-popover")) return true;
     if (event.target.closest(".wb-consensus-popover")) return true;
     if (event.target.closest(".wb-connector-popover")) return true;
     if (event.target.closest(".wb-context-menu")) return true;
@@ -12892,9 +13050,94 @@
     renderAllConnectors();
   }
 
+  var NFT_LEVEL_RANK = { common: 1, uncommon: 2, rare: 3 };
+
+  function normalizeNftLevel(level) {
+    var key = String(level || "common").toLowerCase();
+    return NFT_LEVEL_RANK[key] ? key : "common";
+  }
+
+  function nftLevelLabel(level) {
+    var key = normalizeNftLevel(level);
+    return key.charAt(0).toUpperCase() + key.slice(1);
+  }
+
+  function closeBurnSetupPopover() {
+    if (!el.burnSetupPopover) return;
+    el.burnSetupPopover.hidden = true;
+    resetFloatPopoverPosition(el.burnSetupPopover);
+    burnSetupPopoverOpen = false;
+    document.querySelectorAll('[data-contract-type="proof-gated"]').forEach(function (btn) {
+      btn.classList.remove("is-setup");
+    });
+  }
+
+  function positionBurnSetupPopover() {
+    var popover = el.burnSetupPopover;
+    if (!popover || popover.hidden || !el.contractPopover) return;
+    var parent = popover.offsetParent;
+    if (!parent) return;
+    resetFloatPopoverPosition(popover);
+    var clip = getFloatPopoverClipRect();
+    var parentRect = parent.getBoundingClientRect();
+    var typesRect = el.contractPopover.getBoundingClientRect();
+    var rect = popover.getBoundingClientRect();
+    var gap = 8;
+    var left = typesRect.right + gap;
+    if (left + rect.width > clip.right) {
+      left = Math.max(clip.left, typesRect.left - rect.width - gap);
+    }
+    var top = typesRect.bottom - rect.height;
+    var burnBtn = el.contractTypesList
+      ? el.contractTypesList.querySelector('[data-contract-type="proof-gated"]')
+      : null;
+    if (burnBtn) {
+      var burnRect = burnBtn.getBoundingClientRect();
+      top = burnRect.top + burnRect.height / 2 - rect.height / 2;
+    }
+    top = Math.max(clip.top, Math.min(top, clip.bottom - rect.height));
+    popover.style.left = left - parentRect.left + "px";
+    popover.style.top = top - parentRect.top + "px";
+    popover.style.transform = "none";
+  }
+
+  function openBurnSetupPopover() {
+    if (!el.burnSetupPopover) return;
+    hideContractTypeHint();
+    if (pendingBurnDraft) {
+      if (el.burnMinCashInput) el.burnMinCashInput.value = String(pendingBurnDraft.minKas);
+      if (el.burnMinNftSelect) el.burnMinNftSelect.value = pendingBurnDraft.minNftLevel;
+    } else {
+      if (el.burnMinCashInput && !el.burnMinCashInput.value) el.burnMinCashInput.value = "100";
+      if (el.burnMinNftSelect && !el.burnMinNftSelect.value) el.burnMinNftSelect.value = "uncommon";
+    }
+    document.querySelectorAll('[data-contract-type="proof-gated"]').forEach(function (btn) {
+      btn.classList.add("is-setup");
+    });
+    el.burnSetupPopover.hidden = false;
+    burnSetupPopoverOpen = true;
+    window.requestAnimationFrame(function () {
+      positionBurnSetupPopover();
+      window.requestAnimationFrame(positionBurnSetupPopover);
+      if (el.burnMinCashInput) el.burnMinCashInput.focus();
+    });
+  }
+
+  function submitBurnSetup(event) {
+    if (event) event.preventDefault();
+    var minKas = Math.max(0, Math.round(Number(el.burnMinCashInput && el.burnMinCashInput.value) || 0));
+    var minNftLevel = normalizeNftLevel(el.burnMinNftSelect && el.burnMinNftSelect.value);
+    pendingBurnDraft = { minKas: minKas, minNftLevel: minNftLevel };
+    setSelectedContractType("proof-gated");
+    setFloatShape("contract");
+    closeBurnSetupPopover();
+    closeContractPopover();
+  }
+
   function closeContractPopover() {
     if (!el.contractPopover) return;
     hideContractTypeHint();
+    closeBurnSetupPopover();
     el.contractPopover.hidden = true;
     resetFloatPopoverPosition(el.contractPopover);
     contractPopoverOpen = false;
@@ -13116,6 +13359,12 @@
     });
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
+      if (isBurnContractType(type.id)) {
+        openBurnSetupPopover();
+        return;
+      }
+      closeBurnSetupPopover();
+      pendingBurnDraft = null;
       setSelectedContractType(type.id);
       setFloatShape("contract");
       closeContractPopover();
@@ -13226,15 +13475,34 @@
       });
     }
 
+    if (el.burnSetupPopover) {
+      el.burnSetupPopover.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+      el.burnSetupPopover.addEventListener("mousedown", function (e) {
+        e.stopPropagation();
+      });
+    }
+
+    if (el.burnSetupForm) {
+      el.burnSetupForm.addEventListener("submit", submitBurnSetup);
+    }
+
     document.addEventListener("mousedown", function (e) {
-      if (!contractPopoverOpen) return;
+      if (!contractPopoverOpen && !burnSetupPopoverOpen) return;
       if (el.contractPopover && el.contractPopover.contains(e.target)) return;
+      if (el.burnSetupPopover && el.burnSetupPopover.contains(e.target)) return;
       if (el.contractBtn && el.contractBtn.contains(e.target)) return;
       closeContractPopover();
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && contractPopoverOpen) closeContractPopover();
+      if (e.key !== "Escape") return;
+      if (burnSetupPopoverOpen) {
+        closeBurnSetupPopover();
+        return;
+      }
+      if (contractPopoverOpen) closeContractPopover();
     });
   }
 
@@ -13479,7 +13747,7 @@
 
     if (el.title) el.title.textContent = priority.title || "Agenda item";
     if (el.subtitle) {
-      el.subtitle.textContent = (team.name || "Team") + " · collaborative board";
+      el.subtitle.textContent = teamDisplayName("Team") + " · collaborative board";
     }
     if (el.thumb) {
       el.thumb.textContent =
@@ -13494,6 +13762,11 @@
     var contractsNormalized = false;
     (board.contracts || []).forEach(function (contractItem) {
       if (normalizeContractItem(contractItem)) contractsNormalized = true;
+      if (isBurnContract(contractItem) && window.StarlingBurnContractModal && window.StarlingBurnContractModal.ensureState) {
+        var wasSeeded = !!contractItem.burnSeeded;
+        window.StarlingBurnContractModal.ensureState(contractItem, team);
+        if (!wasSeeded && contractItem.burnSeeded) contractsNormalized = true;
+      }
     });
     if (contractsNormalized) scheduleSave();
     if (!board.consensus) board.consensus = [];
@@ -13593,6 +13866,9 @@
     if (window.StarlingTeamVaultModal) {
       window.StarlingTeamVaultModal.init();
     }
+    if (window.StarlingBurnContractModal) {
+      window.StarlingBurnContractModal.init();
+    }
     ensurePenStrokeIds();
     renderAllStrokeOverlays();
     renderAllTextBoxes();
@@ -13628,6 +13904,7 @@
 
     window.addEventListener("beforeunload", saveTeam);
     window.addEventListener("focus", function () {
+      refreshTeamIdentity();
       var changed = false;
       if (processHireNominationQueue()) changed = true;
       if (processHireSourceQueue()) changed = true;

@@ -430,7 +430,8 @@
     svg.setAttribute("role", "img");
     svg.setAttribute(
       "aria-label",
-      "Team delegation structure for " + (team.name || "team")
+      "Team delegation structure for " +
+        (team.groupName || team.name || "team")
     );
     svg.innerHTML = "";
 

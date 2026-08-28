@@ -219,11 +219,44 @@
     return 40 + (hashString(team.id || team.name || "team") % 460);
   }
 
-  function displayGroupName(team) {
-    if (!team) return "Team";
+  function displayGroupName(team, fallback) {
+    if (!team) return fallback || "Team";
     var group = (team.groupName || "").trim();
     if (group) return group;
-    return (team.name || "").trim() || "Team";
+    var name = (team.name || "").trim();
+    if (name) return name;
+    return fallback || "Team";
+  }
+
+  var SETTINGS_IDENTITY_FIELDS = [
+    "name",
+    "groupName",
+    "mission",
+    "emoji",
+    "color",
+    "isPublic",
+    "rankLabels",
+  ];
+
+  function settingsIdentityTime(team) {
+    return Date.parse((team && team.settingsUpdatedAt) || "") || 0;
+  }
+
+  function applySettingsIdentity(merged, primary, secondary) {
+    if (!merged) return merged;
+    var pAt = settingsIdentityTime(primary);
+    var sAt = settingsIdentityTime(secondary);
+    var source = null;
+    if (sAt > pAt) source = secondary;
+    else if (pAt > sAt) source = primary;
+    if (!source) return merged;
+    SETTINGS_IDENTITY_FIELDS.forEach(function (key) {
+      if (Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined) {
+        merged[key] = source[key];
+      }
+    });
+    merged.settingsUpdatedAt = source.settingsUpdatedAt;
+    return merged;
   }
 
   function getRankLabelsForTeam(team) {
@@ -813,6 +846,7 @@
     } else if (primary.delegationVersion != null) {
       merged.delegationVersion = primary.delegationVersion;
     }
+    applySettingsIdentity(merged, primary, secondary);
     return merged;
   }
 
@@ -1205,6 +1239,7 @@
         source: "demo-seed",
         category: "charity",
         myPoints: 248,
+        prioritiesProfile: "union",
         members: [
           {
             id: "u-self",
@@ -1264,6 +1299,7 @@
       category: "charity",
       myPoints: 248,
       isPublic: true,
+      prioritiesProfile: "union",
     };
 
     var changed = false;
@@ -2264,6 +2300,44 @@
     return teams;
   }
 
+  function patchUnionDemoTeams(teams) {
+    var changed = false;
+    var charityTitles = {
+      "Secure annual funding and grant applications": true,
+      "Recruit and onboard volunteers": true,
+      "Plan fundraising events and donor outreach": true,
+      "Deliver food and supplies to families in need": true,
+      "Build partnerships with shelters and clinics": true,
+      "Track program outcomes and impact reporting": true,
+      "Maintain nonprofit compliance and governance": true,
+    };
+    teams.forEach(function (t) {
+      if (!t || t.id !== "team-demo-amazon-accountability") return;
+      if (t.prioritiesProfile !== "union") {
+        t.prioritiesProfile = "union";
+        changed = true;
+      }
+      if (
+        t.priorities &&
+        t.priorities.length &&
+        t.priorities.some(function (item) {
+          return item && charityTitles[item.title];
+        })
+      ) {
+        t.priorities = t.priorities.filter(function (item) {
+          return item && !charityTitles[item.title];
+        });
+        if (!t.priorities.length) delete t.priorities;
+        changed = true;
+      }
+    });
+    if (changed) {
+      writeJson(STORAGE_KEY, teams);
+      writeCanonicalTeamsBackup(teams);
+    }
+    return teams;
+  }
+
   function sortTeamsForDisplay(teams) {
     return (teams || []).slice().sort(function (a, b) {
       var aCreated = isUserCreatedTeam(a) ? 1 : 0;
@@ -2295,6 +2369,7 @@
     var teams = syncTeamsCredibility(readAccountTeams());
     if (isDonovanOwner()) {
       teams = patchBakeryDemoTeams(teams);
+      teams = patchUnionDemoTeams(teams);
     }
     var userCreatedChanged = false;
     teams = teams.map(function (team) {
