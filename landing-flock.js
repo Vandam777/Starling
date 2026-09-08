@@ -61,7 +61,7 @@
   function createBird(index, tiny) {
     var angle = random(0, Math.PI * 2);
     var speed = random(0.65, MAX_SPEED);
-    var size = tiny ? random(1.2, 1.75) : random(1.55, 2.35);
+    var size = tiny ? random(1.45, 2.1) : random(1.85, 2.85);
     return {
       x: random(0, width),
       y: random(0, height),
@@ -79,7 +79,7 @@
 
   // Promote 7 of the smallest birds so they become the largest of all.
   var GIANT_COUNT = 7;
-  var GIANT_SIZE = 4.15;
+  var GIANT_SIZE = 4.35;
 
   function enlargeSmallestBirds() {
     if (birds.length < GIANT_COUNT) return;

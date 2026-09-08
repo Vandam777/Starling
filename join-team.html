@@ -158,52 +158,104 @@
     </section>
 
     <div class="join-layout">
-      <aside class="join-sidebar" aria-label="Team categories">
+      <aside class="join-sidebar" aria-label="Team filters">
         <h2 class="join-sidebar-title">Team type</h2>
-        <ul class="join-type-list" role="list">
+        <ul class="join-type-list" id="joinTypeList" role="list">
           <li>
             <button type="button" class="join-type-btn is-active" data-category="all" aria-pressed="true">
               All teams
-              <span class="join-type-count">18</span>
+              <span class="join-type-count" data-category-count="all">54</span>
             </button>
           </li>
           <li>
             <button type="button" class="join-type-btn" data-category="charity" aria-pressed="false">
               Charity &amp; causes
-              <span class="join-type-count">5</span>
+              <span class="join-type-count" data-category-count="charity">11</span>
             </button>
           </li>
           <li>
             <button type="button" class="join-type-btn" data-category="business" aria-pressed="false">
               Business ventures
-              <span class="join-type-count">4</span>
+              <span class="join-type-count" data-category-count="business">10</span>
             </button>
           </li>
           <li>
             <button type="button" class="join-type-btn" data-category="bulk" aria-pressed="false">
               Bulk buying &amp; deals
-              <span class="join-type-count">3</span>
+              <span class="join-type-count" data-category-count="bulk">9</span>
             </button>
           </li>
           <li>
             <button type="button" class="join-type-btn" data-category="neighborhood" aria-pressed="false">
               Neighborhood projects
-              <span class="join-type-count">2</span>
+              <span class="join-type-count" data-category-count="neighborhood">8</span>
             </button>
           </li>
           <li>
             <button type="button" class="join-type-btn" data-category="learning" aria-pressed="false">
               Learning &amp; skills
-              <span class="join-type-count">2</span>
+              <span class="join-type-count" data-category-count="learning">8</span>
             </button>
           </li>
           <li>
             <button type="button" class="join-type-btn" data-category="food" aria-pressed="false">
               Food &amp; retail co-ops
-              <span class="join-type-count">2</span>
+              <span class="join-type-count" data-category-count="food">8</span>
             </button>
           </li>
         </ul>
+
+        <h2 class="join-sidebar-title">Join access</h2>
+        <ul class="join-filter-list" id="joinAccessFilters" role="list">
+          <li>
+            <button type="button" class="join-filter-btn is-active" data-access="all" aria-pressed="true">Any access</button>
+          </li>
+          <li>
+            <button type="button" class="join-filter-btn" data-access="open" aria-pressed="false">Open join</button>
+          </li>
+          <li>
+            <button type="button" class="join-filter-btn" data-access="permissioned" aria-pressed="false">Permissioned</button>
+          </li>
+        </ul>
+
+        <h2 class="join-sidebar-title">Members</h2>
+        <ul class="join-filter-list" id="joinMemberFilters" role="list">
+          <li>
+            <button type="button" class="join-filter-btn is-active" data-members="all" aria-pressed="true">Any size</button>
+          </li>
+          <li>
+            <button type="button" class="join-filter-btn" data-members="small" aria-pressed="false">Small (1–15)</button>
+          </li>
+          <li>
+            <button type="button" class="join-filter-btn" data-members="medium" aria-pressed="false">Medium (16–30)</button>
+          </li>
+          <li>
+            <button type="button" class="join-filter-btn" data-members="large" aria-pressed="false">Large (31+)</button>
+          </li>
+        </ul>
+
+        <div class="join-investment-filter">
+          <label class="join-investment-label" for="joinInvestmentMax">Max avg. investment</label>
+          <div class="join-investment-slider-wrap">
+            <input
+              type="range"
+              id="joinInvestmentMax"
+              class="join-investment-slider"
+              min="0"
+              max="1500"
+              step="25"
+              value="1500"
+              aria-valuemin="0"
+              aria-valuemax="1500"
+              aria-valuenow="1500"
+              aria-label="Maximum average individual investment per member"
+            />
+            <output id="joinInvestmentMaxLabel" class="join-investment-value" for="joinInvestmentMax">Any amount</output>
+          </div>
+          <p class="join-investment-hint">Filter teams by typical member contribution to shared accounts.</p>
+        </div>
+
+        <button type="button" class="join-clear-filters" id="joinClearFilters">Clear filters</button>
       </aside>
 
       <section class="join-results" aria-labelledby="join-results-title">
@@ -221,7 +273,7 @@
           </form>
         </div>
 
-        <p class="join-results-meta" id="join-results-meta">Showing 18 teams</p>
+        <p class="join-results-meta" id="join-results-meta">Showing 1–18 of 54 teams</p>
 
         <div class="join-table-wrap">
           <table class="join-table">
@@ -235,244 +287,11 @@
                 <th scope="col"><span class="visually-hidden">Action</span></th>
               </tr>
             </thead>
-            <tbody id="join-team-rows">
-              <tr class="join-row" data-category="charity" data-name="riverside food pantry coalition" data-team-number="1042">
-                <td class="join-team-number">1042</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Riverside Food Pantry Coalition</span>
-                  <span class="join-team-desc">Coordinate donations, delivery routes, and weekend packing shifts.</span>
-                </td>
-                <td><span class="join-tag join-tag--charity">Charity</span></td>
-                <td class="join-members">42</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="charity" data-name="youth mentorship network" data-team-number="1187">
-                <td class="join-team-number">1187</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Youth Mentorship Network</span>
-                  <span class="join-team-desc">Match mentors with students for tutoring and career workshops.</span>
-                </td>
-                <td><span class="join-tag join-tag--charity">Charity</span></td>
-                <td class="join-members">31</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="charity" data-name="neighborhood clean-up crew" data-team-number="1293">
-                <td class="join-team-number">1293</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Neighborhood Clean-Up Crew</span>
-                  <span class="join-team-desc">Plan monthly litter picks and supply runs for local parks.</span>
-                </td>
-                <td><span class="join-tag join-tag--charity">Charity</span></td>
-                <td class="join-members">18</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="charity" data-name="warm homes winter drive" data-team-number="1456">
-                <td class="join-team-number">1456</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Warm Homes Winter Drive</span>
-                  <span class="join-team-desc">Collect heaters, blankets, and weatherization supplies for seniors.</span>
-                </td>
-                <td><span class="join-tag join-tag--charity">Charity</span></td>
-                <td class="join-members">27</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="charity" data-name="animal rescue transport" data-team-number="1578">
-                <td class="join-team-number">1578</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Animal Rescue Transport</span>
-                  <span class="join-team-desc">Volunteer drivers and fosters for regional shelter transfers.</span>
-                </td>
-                <td><span class="join-tag join-tag--charity">Charity</span></td>
-                <td class="join-members">14</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="business" data-name="mobile food truck collective" data-team-number="2034">
-                <td class="join-team-number">2034</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Mobile Food Truck Collective</span>
-                  <span class="join-team-desc">Share permits, commissary costs, and event booking calendars.</span>
-                </td>
-                <td><span class="join-tag join-tag--business">Business</span></td>
-                <td class="join-members">7</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="business" data-name="handmade market sellers" data-team-number="2167">
-                <td class="join-team-number">2167</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Handmade Market Sellers</span>
-                  <span class="join-team-desc">Joint booth fees, wholesale supply orders, and craft fair planning.</span>
-                </td>
-                <td><span class="join-tag join-tag--business">Business</span></td>
-                <td class="join-members">15</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="business" data-name="community garden startup" data-team-number="2289">
-                <td class="join-team-number">2289</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Community Garden Startup</span>
-                  <span class="join-team-desc">Split seed orders, tool library, and weekend work sessions.</span>
-                </td>
-                <td><span class="join-tag join-tag--business">Business</span></td>
-                <td class="join-members">9</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="business" data-name="freelance designers guild" data-team-number="2412">
-                <td class="join-team-number">2412</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Freelance Designers Guild</span>
-                  <span class="join-team-desc">Refer overflow work, share contracts, and negotiate software licenses.</span>
-                </td>
-                <td><span class="join-tag join-tag--business">Business</span></td>
-                <td class="join-members">22</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="bulk" data-name="parent group bulk buy" data-team-number="2673">
-                <td class="join-team-number">2673</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Parent Group Bulk Buy</span>
-                  <span class="join-team-desc">Classroom supplies and snack packs at district volume pricing.</span>
-                </td>
-                <td><span class="join-tag join-tag--bulk">Bulk buying</span></td>
-                <td class="join-members">24</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="bulk" data-name="green energy buyers club" data-team-number="2784">
-                <td class="join-team-number">2784</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Green Energy Buyers Club</span>
-                  <span class="join-team-desc">Solar panel and heat-pump group purchase for suburban blocks.</span>
-                </td>
-                <td><span class="join-tag join-tag--bulk">Bulk buying</span></td>
-                <td class="join-members">19</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="bulk" data-name="home office co-op" data-team-number="2891">
-                <td class="join-team-number">2891</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Home Office Co-op</span>
-                  <span class="join-team-desc">Ergonomic furniture and monitor arms at negotiated rates.</span>
-                </td>
-                <td><span class="join-tag join-tag--bulk">Bulk buying</span></td>
-                <td class="join-members">12</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="neighborhood" data-name="park restoration project" data-team-number="3124">
-                <td class="join-team-number">3124</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Park Restoration Project</span>
-                  <span class="join-team-desc">Fundraise for playground repairs and organize volunteer build days.</span>
-                </td>
-                <td><span class="join-tag join-tag--neighborhood">Neighborhood</span></td>
-                <td class="join-members">22</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="neighborhood" data-name="crossing guard schedule team" data-team-number="3245">
-                <td class="join-team-number">3245</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Crossing Guard Schedule Team</span>
-                  <span class="join-team-desc">Coordinate parent volunteers for school crosswalk coverage.</span>
-                </td>
-                <td><span class="join-tag join-tag--neighborhood">Neighborhood</span></td>
-                <td class="join-members">6</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="learning" data-name="adult esl conversation circle" data-team-number="3456">
-                <td class="join-team-number">3456</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Adult ESL Conversation Circle</span>
-                  <span class="join-team-desc">Weekly practice groups and shared curriculum resources.</span>
-                </td>
-                <td><span class="join-tag join-tag--learning">Learning</span></td>
-                <td class="join-members">16</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="learning" data-name="trade skills apprenticeship" data-team-number="3567">
-                <td class="join-team-number">3567</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Trade Skills Apprenticeship</span>
-                  <span class="join-team-desc">Electricians and carpenters mentoring evening learners.</span>
-                </td>
-                <td><span class="join-tag join-tag--learning">Learning</span></td>
-                <td class="join-members">11</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="food" data-name="farmers market split orders" data-team-number="3789">
-                <td class="join-team-number">3789</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Farmers Market Split Orders</span>
-                  <span class="join-team-desc">Combine wholesale produce buys for weekend market stalls.</span>
-                </td>
-                <td><span class="join-tag join-tag--food">Food co-op</span></td>
-                <td class="join-members">13</td>
-                <td><span class="join-access join-access--open">Open</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--join">Join Team</button>
-                </td>
-              </tr>
-              <tr class="join-row" data-category="food" data-name="corner store collective" data-team-number="3912">
-                <td class="join-team-number">3912</td>
-                <td class="join-team-cell">
-                  <span class="join-team-name">Corner Store Collective</span>
-                  <span class="join-team-desc">Independent shops sharing distributors and delivery routes.</span>
-                </td>
-                <td><span class="join-tag join-tag--food">Food co-op</span></td>
-                <td class="join-members">8</td>
-                <td><span class="join-access join-access--permissioned">Permissioned</span></td>
-                <td class="join-action-cell">
-                  <button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="join-team-rows"></tbody>
           </table>
         </div>
+
+        <nav class="join-pagination" id="joinPagination" aria-label="Team list pages"></nav>
 
         <p class="join-empty is-hidden" id="join-empty">No teams match your search. Try another category or keyword.</p>
       </section>
@@ -542,7 +361,8 @@
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
   <script src="user-teams.js"></script>
-  <script src="join-team.js"></script>
+  <script src="join-teams-data.js?v=join-pages"></script>
+  <script src="join-team.js?v=join-filters"></script>
   <script src="join-team-map.js"></script>
 </body>
 </html>

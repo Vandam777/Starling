@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="starling-store.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="constitution.css" />
+  <link rel="stylesheet" href="board-document.css" />
+</head>
+<body class="constitution-page board-document-page">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">The Commons</a>
+        <a class="top-bar-tab" href="my-teams.html">Teams</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wiki-layout">
+    <header class="wiki-header">
+      <a href="priority-whiteboard.html" class="wiki-back" id="wiki-back">← Back to whiteboard</a>
+      <h1 class="wiki-title" id="wiki-title">Document</h1>
+      <p class="wiki-subtitle" id="wiki-subtitle">Board document</p>
+
+      <nav class="wiki-tabs" aria-label="Document views">
+        <button type="button" class="wiki-tab is-active" data-view="article" id="wiki-tab-article">Article</button>
+        <button type="button" class="wiki-tab" data-view="edit" id="wiki-tab-edit">Edit source</button>
+        <button type="button" class="wiki-tab" data-view="preview" id="wiki-tab-preview">Preview</button>
+      </nav>
+    </header>
+
+    <div class="wiki-body">
+      <section class="wiki-view" id="wiki-view-article" aria-labelledby="wiki-tab-article">
+        <div class="wiki-columns">
+          <aside class="wiki-toc" id="wiki-toc-article" aria-label="Table of contents" hidden>
+            <h2 class="wiki-toc-title">Contents</h2>
+            <nav class="wiki-toc-nav" id="wiki-toc-nav-article"></nav>
+          </aside>
+          <article class="wiki-content" id="wiki-article-content">
+            <p class="wiki-empty">Loading…</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wiki-view" id="wiki-view-edit" hidden aria-labelledby="wiki-tab-edit">
+        <div class="wiki-edit-split">
+          <div class="wiki-edit-panel wiki-edit-panel--source">
+            <div
+              class="wiki-toolbar wiki-toolbar--structure"
+              id="wiki-structure-toolbar"
+              role="toolbar"
+              aria-label="Document structure"
+            >
+              <button
+                type="button"
+                class="wiki-tool wiki-tool--wide wiki-tool--structure"
+                data-structure="chapters"
+                aria-pressed="false"
+              >
+                Edit chapters
+              </button>
+              <button
+                type="button"
+                class="wiki-tool wiki-tool--wide wiki-tool--structure"
+                data-structure="paragraphs"
+                aria-pressed="false"
+              >
+                Edit paragraphs
+              </button>
+              <button
+                type="button"
+                class="wiki-tool wiki-tool--wide wiki-tool--structure is-active"
+                data-structure="sentences"
+                aria-pressed="true"
+              >
+                Edit sentences
+              </button>
+            </div>
+
+            <div class="wiki-toolbar wiki-toolbar--format" role="toolbar" aria-label="Formatting">
+              <button type="button" class="wiki-tool" data-action="bold" title="Bold"><strong>B</strong></button>
+              <button type="button" class="wiki-tool" data-action="italic" title="Italic"><em>I</em></button>
+              <span class="wiki-tool-sep" aria-hidden="true"></span>
+              <button type="button" class="wiki-tool" data-action="h2" title="Section heading">H2</button>
+              <button type="button" class="wiki-tool" data-action="h3" title="Subsection heading">H3</button>
+              <span class="wiki-tool-sep" aria-hidden="true"></span>
+              <button type="button" class="wiki-tool" data-action="link" title="Link">Link</button>
+              <button type="button" class="wiki-tool" data-action="bullet" title="Bullet list">• List</button>
+              <button type="button" class="wiki-tool" data-action="number" title="Numbered list">1. List</button>
+              <span class="wiki-tool-sep" aria-hidden="true"></span>
+              <button type="button" class="wiki-tool" data-action="quote" title="Block quote">Quote</button>
+              <button type="button" class="wiki-tool" data-action="rule" title="Horizontal rule">—</button>
+              <button type="button" class="wiki-tool" data-action="blank-line" title="Insert blank line after selected unit">¶</button>
+              <span class="wiki-tool-sep" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="wiki-tool wiki-tool--wide wiki-tool--toggle is-active"
+                id="wiki-word-wrap-btn"
+                data-action="toggle-wrap"
+                title="Wrap long lines in the document"
+                aria-pressed="true"
+              >
+                Soft wrap
+              </button>
+            </div>
+
+            <label class="visually-hidden" for="wiki-editor">Document source</label>
+            <div class="wiki-editor-wrap" id="wiki-editor-wrap" data-word-wrap="on" data-structure="sentences">
+              <div class="wiki-editor-gutter" id="wiki-editor-gutter" aria-hidden="true">
+                <pre class="wiki-editor-line-numbers" id="wiki-line-numbers"></pre>
+              </div>
+              <textarea
+                class="wiki-editor"
+                id="wiki-editor"
+                readonly
+                spellcheck="false"
+                aria-label="Document source (read-only). Select a unit in the panel to propose changes."
+              ></textarea>
+            </div>
+
+            <div class="wiki-edit-meta">
+              <label class="wiki-edit-summary-label" for="wiki-edit-summary">Edit summary</label>
+              <input
+                type="text"
+                class="wiki-edit-summary"
+                id="wiki-edit-summary"
+                placeholder="Briefly describe your changes"
+                maxlength="200"
+              />
+            </div>
+
+            <div class="wiki-edit-actions">
+              <button type="button" class="wiki-btn wiki-btn--primary" id="wiki-save-btn">Save document</button>
+              <button type="button" class="wiki-btn" id="wiki-cancel-btn">Cancel</button>
+              <span class="wiki-edit-status" id="wiki-edit-status" aria-live="polite"></span>
+            </div>
+
+            <p class="wiki-edit-help">
+              The source is read-only here — select a chapter, paragraph, or sentence in the panel and propose
+              alternatives. Vote suggestions up or down to rank them; the leading suggestion is applied automatically.
+              <button type="button" class="wiki-help-link" id="wiki-show-cheatsheet">Formatting help</button>
+            </p>
+            <div class="wiki-cheatsheet" id="wiki-cheatsheet" hidden>
+              <dl>
+                <dt><code>## Heading</code></dt><dd>Chapter / section title</dd>
+                <dt><code>**bold**</code></dt><dd><strong>Bold text</strong></dd>
+                <dt><code>*italic*</code></dt><dd><em>Italic text</em></dd>
+                <dt><code>[label](url)</code></dt><dd>Hyperlink</dd>
+                <dt><code>- item</code></dt><dd>Bullet list</dd>
+                <dt><code>1. item</code></dt><dd>Numbered list</dd>
+                <dt><code>&gt; quote</code></dt><dd>Block quotation</dd>
+                <dt><code>¶ Blank line</code></dt><dd>Toolbar button — inserts an empty line after the selected unit</dd>
+                <dt><em>Suggest blank</em></dt><dd>Vote to clear the selected unit to an empty line</dd>
+              </dl>
+            </div>
+          </div>
+
+          <aside class="wiki-edit-panel wiki-edit-panel--structure" aria-label="Structure and suggestions">
+            <div class="wiki-structure-head">
+              <h2 class="wiki-structure-title" id="wiki-structure-title">Sentences</h2>
+              <p class="wiki-structure-lead" id="wiki-structure-lead">
+                Select a sentence in the list or click in the source to propose changes.
+              </p>
+              <p class="wiki-line-suggester" id="wiki-unit-suggester" hidden>
+                <span class="wiki-line-suggester-label">Leading suggestion by</span>
+                <strong id="wiki-unit-suggester-name"></strong>
+              </p>
+              <button type="button" class="wiki-btn wiki-btn--structure" id="wiki-renumber-btn">
+                Apply numbers
+              </button>
+            </div>
+
+            <ol class="wiki-structure-list" id="wiki-structure-list" aria-label="Document units"></ol>
+            <p class="wiki-empty" id="wiki-structure-empty" hidden>No units found in this mode.</p>
+
+            <div class="wiki-suggestions-current">
+              <div class="wiki-suggestions-label" id="wiki-structure-current-label">Current sentence</div>
+              <div class="wiki-suggestions-current-text" id="wiki-current-unit">Select a unit to view it.</div>
+            </div>
+
+            <form class="wiki-suggestions-form" id="wiki-suggestion-form">
+              <label class="visually-hidden" for="wiki-suggestion-input">New suggestion</label>
+              <textarea
+                class="wiki-suggestion-input"
+                id="wiki-suggestion-input"
+                rows="3"
+                placeholder="Propose an alternative for the selected unit…"
+                required
+              ></textarea>
+              <button type="submit" class="wiki-suggestion-add-btn">Add suggestion</button>
+              <button type="button" class="wiki-suggestion-add-btn wiki-suggestion-add-btn--secondary" id="wiki-suggest-blank-btn">
+                Suggest blank
+              </button>
+              <div class="wiki-suggestion-hint">
+                Formatting buttons apply here. Vote suggestions up or down to rank them. Hover the vote total to see who voted.
+              </div>
+            </form>
+
+            <ol class="wiki-suggestions-list" id="wiki-suggestions-list" aria-label="Ranked suggestions"></ol>
+            <p class="wiki-empty" id="wiki-suggestions-empty" hidden>No suggestions yet for this unit.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="wiki-view" id="wiki-view-preview" hidden aria-labelledby="wiki-tab-preview">
+        <div class="wiki-columns">
+          <aside class="wiki-toc" id="wiki-toc-preview" aria-label="Table of contents" hidden>
+            <h2 class="wiki-toc-title">Contents</h2>
+            <nav class="wiki-toc-nav" id="wiki-toc-nav-preview"></nav>
+          </aside>
+          <article class="wiki-content wiki-content--preview" id="wiki-preview-content"></article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="user-teams.js?v=keep-delete"></script>
+  <script src="team-priorities-data.js?v=keep-delete"></script>
+  <script src="board-document.js?v=blank-apply"></script>
+</body>
+</html>

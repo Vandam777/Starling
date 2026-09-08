@@ -99,6 +99,13 @@
   function applyPrioritiesSnapshot(snapshot) {
     if (!team) return;
     team.priorities = JSON.parse(JSON.stringify(snapshot || []));
+    var liveIds = {};
+    (team.priorities || []).forEach(function (item) {
+      if (item && item.id) liveIds[item.id] = true;
+    });
+    team.removedPriorityIds = (team.removedPriorityIds || []).filter(function (id) {
+      return !liveIds[id];
+    });
     if (window.StarlingPriorities && window.StarlingPriorities.sortByVotes) {
       team.priorities = window.StarlingPriorities.sortByVotes(team.priorities);
     }

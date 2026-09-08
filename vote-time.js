@@ -2,9 +2,16 @@
   var select = document.getElementById("vote-min-days");
   var form = document.getElementById("vote-time-form");
 
+  function skipsVoteTime(consensusKey) {
+    return consensusKey === "dictatorship" || consensusKey === "authoritarian";
+  }
+
   try {
-    if (!sessionStorage.getItem("starling-draft-consensus-system")) {
+    var consensus = sessionStorage.getItem("starling-draft-consensus-system");
+    if (!consensus) {
       window.location.replace("consensus-system.html");
+    } else if (skipsVoteTime(consensus)) {
+      window.location.replace("team-mission.html");
     }
   } catch (e) {
     /* ignore */

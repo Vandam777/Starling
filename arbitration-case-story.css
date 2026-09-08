@@ -1,0 +1,336 @@
+/* Public arbitration case story — Commons article layout */
+
+.acs-page {
+  --cd-ink: #111;
+  --cd-text: #1a1a1a;
+  --cd-muted: #5c5c5c;
+  --cd-line: #d8d8d8;
+  --cd-line-strong: #bdbdbd;
+  --cd-paper: #fff;
+  --cd-band: #e7f3ff;
+  --cd-serif: "Libre Baskerville", Georgia, serif;
+  --cd-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  margin: 0;
+  color: var(--cd-text);
+  font-family: var(--cd-sans);
+  background: var(--cd-paper);
+}
+
+.acs-page .cd-header {
+  margin-bottom: 0;
+}
+
+.acs-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3.5rem;
+}
+
+.acs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  color: var(--cd-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.acs-back:hover,
+.acs-back:focus-visible {
+  color: var(--cd-ink);
+}
+
+.acs-kicker {
+  margin: 0 0 0.65rem;
+  color: var(--cd-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.acs-title {
+  margin: 0 0 0.75rem;
+  color: var(--cd-ink);
+  font-family: var(--cd-serif);
+  font-size: clamp(1.65rem, 3.5vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.acs-dek {
+  margin: 0 0 1.1rem;
+  color: var(--cd-text);
+  font-family: var(--cd-serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.acs-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+  align-items: center;
+  margin: 0 0 1.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--cd-line);
+  color: var(--cd-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.acs-meta-tag {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--cd-line);
+  color: var(--cd-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.acs-hero {
+  display: block;
+  width: 100%;
+  margin: 0 0 1.75rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #eee;
+}
+
+.acs-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.acs-section {
+  margin: 0 0 2rem;
+}
+
+.acs-section-title {
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--cd-line-strong);
+  color: var(--cd-ink);
+  font-family: var(--cd-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.acs-prose {
+  margin: 0;
+  color: var(--cd-text);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.acs-prose + .acs-prose {
+  margin-top: 0.85rem;
+}
+
+.acs-facts {
+  display: grid;
+  gap: 0.65rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acs-facts li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--cd-line);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.acs-facts dt,
+.acs-facts .acs-fact-label {
+  color: var(--cd-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.acs-facts .acs-fact-value {
+  color: var(--cd-ink);
+  font-weight: 600;
+}
+
+.acs-issues {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--cd-text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.acs-issues li + li {
+  margin-top: 0.45rem;
+}
+
+.acs-docs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acs-doc {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.65rem 0.85rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--cd-line);
+}
+
+.acs-doc-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--cd-line);
+  color: var(--cd-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.acs-doc-body {
+  min-width: 0;
+}
+
+.acs-doc-name {
+  margin: 0;
+  color: var(--cd-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.acs-doc-meta {
+  margin: 0.15rem 0 0;
+  color: var(--cd-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.acs-doc-action {
+  color: var(--cd-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.acs-doc-action:hover,
+.acs-doc-action:focus-visible {
+  color: #0b57d0;
+}
+
+.acs-ruling {
+  padding: 1.15rem 1.2rem;
+  border: 1px solid var(--cd-line-strong);
+  background: var(--cd-band);
+}
+
+.acs-ruling-outcome {
+  margin: 0 0 0.35rem;
+  color: var(--cd-ink);
+  font-family: var(--cd-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.acs-ruling-date {
+  margin: 0 0 0.85rem;
+  color: var(--cd-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.acs-ruling-text {
+  margin: 0;
+  color: var(--cd-text);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.acs-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1.75rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--cd-line);
+  border-bottom: 1px solid var(--cd-line);
+}
+
+.acs-toc a {
+  color: var(--cd-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.acs-toc a:hover,
+.acs-toc a:focus-visible {
+  text-decoration: underline;
+}
+
+.acs-empty[hidden],
+.acs-shell[hidden] {
+  display: none !important;
+}
+
+.acs-empty {
+  max-width: 32rem;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+  text-align: center;
+}
+
+.acs-empty h1 {
+  margin: 0 0 0.65rem;
+  font-family: var(--cd-serif);
+  font-size: 1.6rem;
+}
+
+.acs-empty p {
+  margin: 0 0 1.25rem;
+  color: var(--cd-muted);
+  line-height: 1.55;
+}
+
+.acs-empty a {
+  color: var(--cd-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .acs-facts li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .acs-doc {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .acs-doc-action {
+    grid-column: 2;
+  }
+}

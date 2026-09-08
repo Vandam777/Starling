@@ -271,6 +271,50 @@
     document.title = label + " settings — Starling";
   }
 
+  function currentGroupType(team) {
+    if (
+      window.StarlingUserTeams &&
+      window.StarlingUserTeams.normalizeGroupType
+    ) {
+      return window.StarlingUserTeams.normalizeGroupType(
+        team && (team.groupType || team.category),
+        team
+      );
+    }
+    return String((team && (team.groupType || team.category)) || "neighborhood")
+      .toLowerCase()
+      .trim();
+  }
+
+  function buildGroupTypeOptionsHtml(team) {
+    var selected = currentGroupType(team);
+    var options =
+      window.StarlingUserTeams && window.StarlingUserTeams.getGroupTypeOptions
+        ? window.StarlingUserTeams.getGroupTypeOptions()
+        : [
+            { id: "charity", label: "Charity" },
+            { id: "business", label: "Business" },
+            { id: "private", label: "Private" },
+            { id: "bulk", label: "Bulk buy" },
+            { id: "neighborhood", label: "Neighborhood" },
+            { id: "learning", label: "Learning" },
+            { id: "food", label: "Food" },
+          ];
+    return options
+      .map(function (opt) {
+        return (
+          '<option value="' +
+          escapeHtml(opt.id) +
+          '"' +
+          (opt.id === selected ? " selected" : "") +
+          ">" +
+          escapeHtml(opt.label) +
+          "</option>"
+        );
+      })
+      .join("");
+  }
+
   function saveSettingsFromForm(form, team, statusEl, card, options) {
     options = options || {};
     var existing =
@@ -294,6 +338,14 @@
       }
       return null;
     }
+    var groupType =
+      window.StarlingUserTeams && window.StarlingUserTeams.normalizeGroupType
+        ? window.StarlingUserTeams.normalizeGroupType(data.get("groupType"), existing)
+        : String(data.get("groupType") || existing.category || "neighborhood")
+            .toLowerCase()
+            .trim();
+    var isPublic = form.querySelector('[name="isPublic"]').checked;
+    if (groupType === "private") isPublic = false;
     var updated = Object.assign({}, existing, {
       name: groupName,
       groupName: groupName,
@@ -301,7 +353,9 @@
       mission: String(data.get("mission") || "").trim(),
       emoji: String(data.get("emoji") || "").trim() || existing.emoji,
       color: String(data.get("color") || "").trim() || existing.color,
-      isPublic: form.querySelector('[name="isPublic"]').checked,
+      category: groupType,
+      groupType: groupType,
+      isPublic: isPublic,
       settingsUpdatedAt: new Date().toISOString(),
     });
 
@@ -325,6 +379,8 @@
       avatar.style.background = updated.color + "22";
       avatar.style.color = updated.color;
     }
+    var publicInput = form.querySelector('[name="isPublic"]');
+    if (publicInput) publicInput.checked = updated.isPublic !== false;
     applyGroupNameToDocument(updated);
     return updated;
   }
@@ -368,6 +424,16 @@
       '" name="groupName" value="' +
       escapeHtml(displayName(team)) +
       '" required maxlength="80" />' +
+      "</div>" +
+      '<div class="team-settings-field">' +
+      '<label for="team-group-type-' +
+      escapeHtml(team.id) +
+      '">Group type</label>' +
+      '<select id="team-group-type-' +
+      escapeHtml(team.id) +
+      '" name="groupType">' +
+      buildGroupTypeOptionsHtml(team) +
+      "</select>" +
       "</div>" +
       '<div class="team-settings-field">' +
       '<label for="team-mission-' +
@@ -437,6 +503,16 @@
     var dissolveStatusEl = card.querySelector(".team-settings-dissolve-status");
 
     refreshDissolveUi(card, team, dissolveVotesEl, dissolveStatusEl);
+
+    var groupTypeSelect = form.querySelector('[name="groupType"]');
+    var publicInput = form.querySelector('[name="isPublic"]');
+    if (groupTypeSelect && publicInput) {
+      groupTypeSelect.addEventListener("change", function () {
+        if (groupTypeSelect.value === "private") {
+          publicInput.checked = false;
+        }
+      });
+    }
 
     openLink.addEventListener("click", function () {
       if (window.StarlingUserTeams) {

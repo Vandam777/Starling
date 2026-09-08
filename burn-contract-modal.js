@@ -171,18 +171,25 @@
     return members[0] || { id: "u-self", name: "You", emoji: "🐦", color: "#000000" };
   }
 
-  function portraitFor(memberId) {
-    var h = hash(memberId || "member");
-    var gender = h % 2 === 0 ? "women" : "men";
-    return "https://randomuser.me/api/portraits/" + gender + "/" + (h % 99) + ".jpg";
+  function isFacePhotoUrl(url) {
+    var s = String(url || "").toLowerCase();
+    if (!s) return true;
+    return (
+      s.indexOf("randomuser.me") !== -1 ||
+      s.indexOf("/portraits/") !== -1 ||
+      s.indexOf("images.unsplash.com/photo-") !== -1 ||
+      s.indexOf("data:image/svg+xml") === 0
+    );
   }
 
   function memberPhotoUrl(member, stake) {
-    if (stake && stake.memberPhoto) return stake.memberPhoto;
+    var stored = stake && stake.memberPhoto;
+    if (stored && !isFacePhotoUrl(stored)) return stored;
     if (member && (member.photo || member.avatar || member.picture)) {
-      return member.photo || member.avatar || member.picture;
+      var url = member.photo || member.avatar || member.picture;
+      if (url && !isFacePhotoUrl(url)) return url;
     }
-    return portraitFor((member && member.id) || (stake && stake.memberId) || "member");
+    return "";
   }
 
   function stakeIsPlaced(stake) {
@@ -271,12 +278,17 @@
     if (!contract) return contract;
     if (!Array.isArray(contract.burnStakes)) contract.burnStakes = [];
     if (!Array.isArray(contract.burnLedger)) contract.burnLedger = [];
+    if (contract.termsLocked !== true) contract.termsLocked = true;
     if (typeof contract.terms !== "string" || !contract.terms.trim()) {
       contract.terms = DEFAULT_TERMS;
     }
     contract.minKas = minKasRequired(contract);
     contract.minNftLevel = minNftRequired(contract);
     seedDemoStakes(contract, team);
+    (contract.burnStakes || []).forEach(function (stake) {
+      if (!stake) return;
+      if (isFacePhotoUrl(stake.memberPhoto)) stake.memberPhoto = "";
+    });
     if (!isUserCreatedTeam(team)) contract.burnSeeded = true;
     contract.burnStakes.forEach(function (stake) {
       if (!stake.votes || typeof stake.votes !== "object") stake.votes = {};
@@ -554,7 +566,7 @@
       el.depositHint.textContent =
         "Stake at least " +
         formatKas(minKas) +
-        " and a " +
+        " or a " +
         nftLevelLabel(minNft) +
         " NFT or higher to enter.";
     }
@@ -595,15 +607,17 @@
             escapeHtml(staker.name) +
             '">' +
             '<span class="burn-stakers-face-fallback" style="background:' +
-            escapeHtml(staker.color || "#000") +
-            '33">' +
-            escapeHtml(staker.emoji || "👤") +
+            escapeHtml(staker.color || "#000000") +
+            '">' +
+            escapeHtml(staker.emoji || "🐦") +
             "</span>" +
-            '<img src="' +
-            escapeHtml(staker.photo) +
-            '" alt="' +
-            escapeHtml(staker.name) +
-            '" width="38" height="38" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
+            (staker.photo
+              ? '<img src="' +
+                escapeHtml(staker.photo) +
+                '" alt="' +
+                escapeHtml(staker.name) +
+                '" width="38" height="38" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
+              : "") +
             "</li>"
           );
         })
@@ -860,6 +874,8 @@
     }
     if (el.terms && document.activeElement !== el.terms) {
       el.terms.value = activeContract.terms || DEFAULT_TERMS;
+      el.terms.readOnly = true;
+      el.terms.setAttribute("aria-readonly", "true");
     }
     if (el.kas) el.kas.textContent = formatKas(totals.kas);
     if (el.medallions) el.medallions.textContent = String(totals.medallions.length);
@@ -952,15 +968,6 @@
       el.modal.addEventListener("cancel", function (event) {
         event.preventDefault();
         close();
-      });
-    }
-
-    if (el.terms) {
-      el.terms.addEventListener("input", function () {
-        if (!activeContract) return;
-        activeContract.terms = el.terms.value;
-        if (termsTimer) window.clearTimeout(termsTimer);
-        termsTimer = window.setTimeout(persist, 250);
       });
     }
 

@@ -39,36 +39,12 @@
       desc: "Exhibits binder: screenshots, files, and attachments",
     },
     {
-      id: "chronology",
-      ext: "DOC",
-      kind: "doc",
-      group: "Work product",
-      name: "Case chronology",
-      desc: "Timeline of key events for the panel",
-    },
-    {
-      id: "misrep-exhibits",
-      ext: "PDF",
-      kind: "pdf",
-      group: "Evidence",
-      name: "Misrepresentation exhibits",
-      desc: "Ads, listings, and promises versus delivery",
-    },
-    {
       id: "delivery-records",
       ext: "PDF",
       kind: "pdf",
       group: "Evidence",
       name: "Delivery and performance records",
       desc: "Shipping, access logs, milestones, incomplete work",
-    },
-    {
-      id: "counterparty-response",
-      ext: "PDF",
-      kind: "pdf",
-      group: "Filings",
-      name: "Counterparty response",
-      desc: "Answer, defenses, and attached exhibits",
     },
     {
       id: "demand-letter",
@@ -981,30 +957,6 @@
           title +
           "\n\n[Demo preview ? ZIP contents listing only.]"
         );
-      case "chronology":
-        return (
-          "CASE CHRONOLOGY ? Case " +
-          number +
-          "\n\n1. Agreement executed / deposit placed\n" +
-          "2. Performance period begins\n" +
-          "3. Alleged delay, shortfall, or misrepresentation surfaces\n" +
-          "4. Demand / chat escalation\n" +
-          "5. Case filed with panel ? " +
-          title +
-          "\n\nNarrative seed:\n" +
-          summary +
-          "\n\n[Demo preview ? editable chronology doc would open here.]"
-        );
-      case "misrep-exhibits":
-        return (
-          "MISREPRESENTATION EXHIBITS ? Case " +
-          number +
-          "\n\nCompares marketing claims, listing copy, and oral/written promises against " +
-          "actual delivery for: " +
-          title +
-          ".\n\nUse with chat log and agreement to show reliance and falsity elements " +
-          "where fraud is alleged.\n\n[Demo preview ? exhibit PDF would open here.]"
-        );
       case "delivery-records":
         return (
           "DELIVERY AND PERFORMANCE RECORDS ? Case " +
@@ -1013,16 +965,6 @@
           "and incomplete-work documentation tied to the agreement.\n\n" +
           summary +
           "\n\n[Demo preview ? performance PDF would open here.]"
-        );
-      case "counterparty-response":
-        return (
-          "COUNTERPARTY RESPONSE ? Case " +
-          number +
-          "\n\nRespondent: " +
-          counterparty +
-          "\n\nTypical contents: answer to claim, affirmative defenses, " +
-          "performance narrative, and attached exhibits.\n\n" +
-          "[Demo preview ? response PDF would open here.]"
         );
       case "demand-letter":
         return (

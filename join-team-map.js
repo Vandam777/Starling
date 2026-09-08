@@ -62,7 +62,7 @@
 
   function visibleTeamIds() {
     var ids = [];
-    document.querySelectorAll(".join-row:not(.is-hidden)").forEach(function (row) {
+    document.querySelectorAll(".join-row").forEach(function (row) {
       var teamNumber = row.getAttribute("data-team-number") || "";
       var nameEl = row.querySelector(".join-team-name");
       var name = nameEl ? nameEl.textContent.trim() : "team";
@@ -142,6 +142,7 @@
         window.setTimeout(syncMapHighlights, 0);
       });
     }
+    document.addEventListener("jointeams:updated", syncMapHighlights);
   }
 
   function init() {

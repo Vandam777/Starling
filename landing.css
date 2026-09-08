@@ -268,8 +268,11 @@ a {
 }
 
 .landing-eyebrow {
+  display: inline-block;
   margin: 0 0 1.1rem;
-  color: var(--landing-ink);
+  padding: 0.28rem 0.5rem;
+  color: #000;
+  background: #49eacb;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.12em;

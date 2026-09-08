@@ -26,6 +26,7 @@
     <div class="top-bar-inner">
       <nav class="top-bar-tabs" aria-label="Site sections">
         <a class="top-bar-tab" href="index.html">The Commons</a>
+        <a class="top-bar-tab is-active" href="hire.html" aria-current="page">Hire</a>
         <a class="top-bar-tab" href="my-teams.html">Teams</a>
       </nav>
       <div class="top-bar-actions">
@@ -80,6 +81,7 @@
         <button type="button" class="hire-mode-btn is-active" role="tab" aria-selected="true" aria-controls="hireBrowsePanel" id="hireModeBrowse">Service</button>
         <button type="button" class="hire-mode-btn" role="tab" aria-selected="false" aria-controls="hirePostPanel" id="hireModePost">Bid</button>
         <button type="button" class="hire-mode-btn" role="tab" aria-selected="false" aria-controls="hireProductsPanel" id="hireModeProducts">Shopping</button>
+        <button type="button" class="hire-mode-btn" role="tab" aria-selected="false" aria-controls="hireRentalPanel" id="hireModeRental">Rental</button>
       </div>
       <a class="hire-open-bids-link" href="hire-bid.html" id="hireOpenBidsLink">
         <span class="hire-open-bids-label">Open bids</span>
@@ -366,10 +368,8 @@
 
     <section class="hire-panel is-active" id="hireBrowsePanel" role="tabpanel" aria-labelledby="hireModeBrowse">
       <div class="hire-filters">
-        <div class="hire-sort-wrap hire-category-select-wrap">
-          <label class="hire-sort-label" for="jobCategory" id="hireCategoryLabel">Category</label>
-          <select name="category" class="field hire-sort-select" id="jobCategory"></select>
-        </div>
+        <div class="hire-categories" id="hireServiceCategories" aria-label="Filter by category"></div>
+        <select name="category" class="visually-hidden" id="jobCategory" tabindex="-1" aria-hidden="true"></select>
         <div class="hire-sort-wrap">
           <label class="hire-sort-label" for="hireSort">Sort by</label>
           <select id="hireSort" class="field hire-sort-select">
@@ -413,6 +413,25 @@
       <p class="hire-results-summary" id="hireProductsSummary" aria-live="polite"></p>
       <ul class="hire-business-grid" id="hireBusinessGrid" aria-label="Local sellers"></ul>
       <p class="hire-empty" id="hireProductsEmpty" hidden>No sellers match your filters in this area. Try a different category or expand your search radius.</p>
+    </section>
+
+    <section class="hire-panel" id="hireRentalPanel" role="tabpanel" aria-labelledby="hireModeRental" hidden>
+      <div class="hire-filters">
+        <div class="hire-categories" id="hireRentalCategories" aria-label="Filter by rental type"></div>
+        <div class="hire-sort-wrap">
+          <label class="hire-sort-label" for="hireRentalSort">Sort by</label>
+          <select id="hireRentalSort" class="field hire-sort-select">
+            <option value="recommended">Recommended</option>
+            <option value="rating">Highest rated</option>
+            <option value="distance">Nearest first</option>
+            <option value="reviews">Most reviews</option>
+          </select>
+        </div>
+      </div>
+      <p class="hire-shop-geo-note" id="hireRentalGeoNote">Results use your map search area. Expand <strong>Search area</strong> above to change location or radius.</p>
+      <p class="hire-results-summary" id="hireRentalSummary" aria-live="polite"></p>
+      <ul class="hire-rental-grid" id="hireRentalGrid" aria-label="Local rental listings"></ul>
+      <p class="hire-empty" id="hireRentalEmpty" hidden>No rentals match your search in this area. Try another keyword or expand your search radius.</p>
     </section>
 
     <section class="hire-panel" id="hireOfferPanel" role="tabpanel" aria-labelledby="hireOfferTitle" hidden>
@@ -503,6 +522,7 @@
   <script src="hire-notes.js"></script>
   <script src="hire-pro-files.js"></script>
   <script src="hire-favorites.js"></script>
+  <script src="hire-rentals-data.js?v=rental-photos"></script>
   <script src="hire.js"></script>
 </body>
 </html>

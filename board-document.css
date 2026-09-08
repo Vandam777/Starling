@@ -1,0 +1,195 @@
+.board-document-page .wiki-toolbar--structure {
+  position: sticky;
+  top: 0;
+  z-index: 13;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+  background: #eef2f7;
+  border-color: #c5ced9;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.board-document-page .wiki-toolbar--format {
+  top: 3.1rem;
+}
+
+.board-document-page .wiki-tool--structure {
+  min-width: auto;
+  padding: 0 0.75rem;
+  border: 1px solid #c5ced9;
+  background: #fff;
+  font-weight: 600;
+}
+
+.board-document-page .wiki-tool--structure.is-active,
+.board-document-page .wiki-tool--structure[aria-pressed="true"] {
+  border-color: #3366cc;
+  background: #eaf1fb;
+  color: #1a4ea3;
+}
+
+.board-document-page .wiki-edit-panel--structure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #c8ccd1;
+  border-radius: 0;
+  background: #f5f5f5;
+}
+
+.board-document-page .wiki-structure-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.board-document-page .wiki-structure-title {
+  margin: 0;
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 1.125rem;
+  color: #202122;
+}
+
+.board-document-page .wiki-structure-lead {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #54595d;
+}
+
+.board-document-page .wiki-btn--structure {
+  align-self: flex-start;
+}
+
+.board-document-page .wiki-structure-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 10rem;
+  overflow: auto;
+  border: 1px solid #c8ccd1;
+  background: #fff;
+}
+
+.board-document-page .wiki-structure-item {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.board-document-page .wiki-structure-item:last-child {
+  border-bottom: none;
+}
+
+.board-document-page .wiki-structure-item:hover,
+.board-document-page .wiki-structure-item:focus {
+  background: #f6f8fa;
+  outline: none;
+}
+
+.board-document-page .wiki-structure-item.is-selected {
+  background: #eaf1fb;
+  box-shadow: inset 3px 0 0 #3366cc;
+}
+
+.board-document-page .wiki-structure-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #3366cc;
+}
+
+.board-document-page .wiki-structure-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #202122;
+  font-size: 0.875rem;
+}
+
+.board-document-page .wiki-structure-current {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #dcdfe5;
+}
+
+.board-document-page .wiki-edit-panel--structure .wiki-suggestions-current {
+  margin-top: 0;
+}
+
+.board-document-page .wiki-edit-panel--structure .wiki-suggestions-form {
+  margin-bottom: 0.25rem;
+}
+
+.board-document-page .wiki-edit-panel--structure .wiki-suggestions-list {
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.board-document-page .wiki-suggestion-add-btn--secondary {
+  margin-left: 0.35rem;
+  background: #f8f9fa;
+}
+
+.board-document-page .wiki-suggestions-current-text[data-empty="true"]::before {
+  content: "(empty line)";
+  color: #72777d;
+  font-style: italic;
+}
+
+.board-document-page .wiki-editor[readonly] {
+  background: #fafafa;
+  cursor: default;
+}
+
+.board-document-page .wiki-editor {
+  flex: 1;
+  min-width: 0;
+  min-height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0.75rem;
+  border: none;
+  resize: none;
+  outline: none;
+  box-sizing: border-box;
+  font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #202122;
+  background: #fff;
+  overflow: auto;
+}
+
+.board-document-page .wiki-editor-wrap[data-word-wrap="on"] .wiki-editor {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.board-document-page .wiki-editor-wrap[data-word-wrap="off"] .wiki-editor {
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.board-document-page .wiki-editor-line-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 979px) {
+  .board-document-page .wiki-toolbar--format {
+    top: 0;
+  }
+}

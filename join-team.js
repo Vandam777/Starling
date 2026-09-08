@@ -1,6 +1,14 @@
 (function () {
+  var PAGE_SIZE = 18;
+  var TEAMS = window.STARLING_JOIN_TEAMS || [];
+  var tbody = document.getElementById("join-team-rows");
   var typeButtons = document.querySelectorAll(".join-type-btn");
-  var rows = document.querySelectorAll(".join-row");
+  var accessButtons = document.querySelectorAll("#joinAccessFilters .join-filter-btn");
+  var memberButtons = document.querySelectorAll("#joinMemberFilters .join-filter-btn");
+  var investmentSlider = document.getElementById("joinInvestmentMax");
+  var investmentLabel = document.getElementById("joinInvestmentMaxLabel");
+  var clearFiltersBtn = document.getElementById("joinClearFilters");
+  var paginationEl = document.getElementById("joinPagination");
   var searchInput = document.getElementById("join-query");
   var meta = document.getElementById("join-results-meta");
   var emptyState = document.getElementById("join-empty");
@@ -8,9 +16,14 @@
   var dialogClose = document.getElementById("joinTeamDialogClose");
   var dialogPdf = document.getElementById("joinTeamDialogPdf");
   var activeCategory = "all";
+  var activeAccess = "all";
+  var activeMembers = "all";
+  var maxInvestment = 1500;
   var searchQuery = "";
+  var currentPage = 1;
   var activePreview = null;
   var pdfExporting = false;
+  var filteredTeams = TEAMS.slice();
 
   var CONSENSUS_OPTIONS = [
     "Democratic vote",
@@ -20,6 +33,7 @@
     "Delegate system",
     "Fist to five",
     "Rotating leadership",
+    "Dictatorship",
   ];
 
   var VOTE_TIME_OPTIONS = ["1 day", "3 days", "5 days", "7 days"];
@@ -31,6 +45,15 @@
     neighborhood: "Neighborhood projects",
     learning: "Learning & skills",
     food: "Food & retail co-ops",
+  };
+
+  var TAG_LABELS = {
+    charity: "Charity",
+    business: "Business",
+    bulk: "Bulk buying",
+    neighborhood: "Neighborhood",
+    learning: "Learning",
+    food: "Food co-op",
   };
 
   function escapeHtml(str) {
@@ -51,37 +74,214 @@
     return Math.abs(h);
   }
 
-  function rowMatches(row) {
-    var category = row.getAttribute("data-category");
-    var name = (row.getAttribute("data-name") || "").toLowerCase();
-    var teamNumber = row.getAttribute("data-team-number") || "";
-    var desc = row.querySelector(".join-team-desc");
-    var descText = desc ? desc.textContent.toLowerCase() : "";
-    var categoryOk = activeCategory === "all" || category === activeCategory;
+  function avgInvestmentForTeam(team) {
+    var seed = hashSeed(String(team.teamNumber) + "::" + team.name);
+    return Math.round(140 + (seed % 760) + team.members * 3.5);
+  }
+
+  function accessLabel(access) {
+    return access === "permissioned" ? "Permissioned" : "Open";
+  }
+
+  function memberSizeBucket(count) {
+    if (count <= 15) return "small";
+    if (count <= 30) return "medium";
+    return "large";
+  }
+
+  function teamMatchesFilters(team) {
+    if (activeCategory !== "all" && team.category !== activeCategory) return false;
+    if (activeAccess !== "all" && team.access !== activeAccess) return false;
+    if (activeMembers !== "all" && memberSizeBucket(team.members) !== activeMembers) return false;
+    if (avgInvestmentForTeam(team) > maxInvestment) return false;
+
     var q = searchQuery.trim().toLowerCase();
-    var searchOk =
-      !q ||
-      name.indexOf(q) !== -1 ||
-      descText.indexOf(q) !== -1 ||
-      category.indexOf(q) !== -1 ||
-      teamNumber.indexOf(q) !== -1;
-    return categoryOk && searchOk;
+    if (!q) return true;
+    var hay = (
+      team.name +
+      " " +
+      team.desc +
+      " " +
+      team.category +
+      " " +
+      String(team.teamNumber)
+    ).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function computeFilteredTeams() {
+    return TEAMS.filter(teamMatchesFilters);
+  }
+
+  function totalPages(count) {
+    return Math.max(1, Math.ceil(count / PAGE_SIZE));
+  }
+
+  function formatInvestmentLabel(value) {
+    if (value >= 1500) return "Any amount";
+    if (value <= 0) return "Up to $0";
+    return "Up to $" + Number(value).toLocaleString("en-US");
+  }
+
+  function teamRowHtml(team, pageHidden) {
+    var isRequest = team.access === "permissioned";
+    var tag = TAG_LABELS[team.category] || team.category;
+    return (
+      '<tr class="join-row' +
+      (pageHidden ? " is-page-hidden" : "") +
+      '" data-category="' +
+      escapeHtml(team.category) +
+      '" data-name="' +
+      escapeHtml(team.name.toLowerCase()) +
+      '" data-team-number="' +
+      escapeHtml(String(team.teamNumber)) +
+      '" data-access="' +
+      escapeHtml(team.access) +
+      '" data-members="' +
+      escapeHtml(String(team.members)) +
+      '" data-avg-investment="' +
+      escapeHtml(String(avgInvestmentForTeam(team))) +
+      '">' +
+      '<td class="join-team-number">' +
+      escapeHtml(String(team.teamNumber)) +
+      "</td>" +
+      '<td class="join-team-cell">' +
+      '<span class="join-team-name">' +
+      escapeHtml(team.name) +
+      "</span>" +
+      '<span class="join-team-desc">' +
+      escapeHtml(team.desc) +
+      "</span></td>" +
+      '<td><span class="join-tag join-tag--' +
+      escapeHtml(team.category) +
+      '">' +
+      escapeHtml(tag) +
+      "</span></td>" +
+      '<td class="join-members">' +
+      escapeHtml(String(team.members)) +
+      "</td>" +
+      '<td><span class="join-access join-access--' +
+      (isRequest ? "permissioned" : "open") +
+      '">' +
+      escapeHtml(accessLabel(team.access)) +
+      "</span></td>" +
+      '<td class="join-action-cell">' +
+      '<button type="button" class="btn-join-action btn-join-action--' +
+      (isRequest ? "request" : "join") +
+      '">' +
+      (isRequest ? "Request to Join" : "Join Team") +
+      "</button></td></tr>"
+    );
+  }
+
+  function renderPagination(pageCount) {
+    if (!paginationEl) return;
+    if (pageCount <= 1) {
+      paginationEl.innerHTML = "";
+      paginationEl.hidden = true;
+      return;
+    }
+    paginationEl.hidden = false;
+    var html = "";
+    html +=
+      '<button type="button" class="join-page-btn join-page-btn--prev" data-page="prev"' +
+      (currentPage <= 1 ? " disabled" : "") +
+      ">Previous</button>";
+    html += '<span class="join-page-list" role="group" aria-label="Pages">';
+    for (var p = 1; p <= pageCount; p++) {
+      html +=
+        '<button type="button" class="join-page-btn' +
+        (p === currentPage ? " is-active" : "") +
+        '" data-page="' +
+        p +
+        '" aria-current="' +
+        (p === currentPage ? "page" : "false") +
+        '">' +
+        p +
+        "</button>";
+    }
+    html += "</span>";
+    html +=
+      '<button type="button" class="join-page-btn join-page-btn--next" data-page="next"' +
+      (currentPage >= pageCount ? " disabled" : "") +
+      ">Next</button>";
+    paginationEl.innerHTML = html;
+  }
+
+  function updateMeta(filteredCount) {
+    if (!meta) return;
+    if (!filteredCount) {
+      meta.textContent = "No teams match your filters";
+      return;
+    }
+    var pages = totalPages(filteredCount);
+    if (currentPage > pages) currentPage = pages;
+    var start = (currentPage - 1) * PAGE_SIZE + 1;
+    var end = Math.min(filteredCount, currentPage * PAGE_SIZE);
+    meta.textContent =
+      "Showing " +
+      start +
+      "\u2013" +
+      end +
+      " of " +
+      filteredCount +
+      (filteredCount === 1 ? " team" : " teams") +
+      (pages > 1 ? " \u00b7 page " + currentPage + " of " + pages : "");
+  }
+
+  function renderTable() {
+    filteredTeams = computeFilteredTeams();
+    var pages = totalPages(filteredTeams.length);
+    if (currentPage > pages) currentPage = pages;
+    if (currentPage < 1) currentPage = 1;
+
+    if (!tbody) return;
+    var html = "";
+    filteredTeams.forEach(function (team, index) {
+      var page = Math.floor(index / PAGE_SIZE) + 1;
+      html += teamRowHtml(team, page !== currentPage);
+    });
+    tbody.innerHTML = html;
+
+    markClickableCells();
+    wireTeamPreview();
+    wireJoinButtons();
+    renderPagination(pages);
+    updateMeta(filteredTeams.length);
+
+    if (emptyState) {
+      emptyState.classList.toggle("is-hidden", filteredTeams.length > 0);
+    }
+
+    document.dispatchEvent(new CustomEvent("jointeams:updated"));
+  }
+
+  function setActiveButton(group, activeBtn) {
+    group.forEach(function (btn) {
+      var isActive = btn === activeBtn;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
   }
 
   function updateResults() {
-    var visible = 0;
-    rows.forEach(function (row) {
-      var show = rowMatches(row);
-      row.classList.toggle("is-hidden", !show);
-      if (show) visible += 1;
-    });
-    if (meta) {
-      meta.textContent =
-        visible === 1 ? "Showing 1 team" : "Showing " + visible + " teams";
-    }
-    if (emptyState) {
-      emptyState.classList.toggle("is-hidden", visible > 0);
-    }
+    renderTable();
+  }
+
+  function resetFilters() {
+    activeCategory = "all";
+    activeAccess = "all";
+    activeMembers = "all";
+    maxInvestment = 1500;
+    searchQuery = "";
+    currentPage = 1;
+    if (searchInput) searchInput.value = "";
+    if (investmentSlider) investmentSlider.value = "1500";
+    if (investmentLabel) investmentLabel.textContent = formatInvestmentLabel(1500);
+    setActiveButton(typeButtons, document.querySelector('.join-type-btn[data-category="all"]'));
+    setActiveButton(accessButtons, document.querySelector('#joinAccessFilters .join-filter-btn[data-access="all"]'));
+    setActiveButton(memberButtons, document.querySelector('#joinMemberFilters .join-filter-btn[data-members="all"]'));
+    updateResults();
   }
 
   function buildMission(name, shortDesc) {
@@ -237,7 +437,9 @@
       1,
       Math.min(prioritiesTotal - 1, Math.round(prioritiesTotal * (0.25 + (seed % 45) / 100)))
     );
-    var avgInvestment = Math.round(140 + (seed % 760) + members * 3.5);
+    var avgInvestment =
+      parseInt(row.getAttribute("data-avg-investment") || "0", 10) ||
+      Math.round(140 + (seed % 760) + members * 3.5);
     var hiresMade = 2 + (seed % 18) + Math.floor(members / 8);
     var completedTransactions = 4 + (seed % 36) + Math.floor(members / 4);
 
@@ -299,7 +501,7 @@
     settingsEl.innerHTML = rowsData
       .map(function (pair) {
         return (
-          "<div class=\"join-team-dialog-setting\">" +
+          '<div class="join-team-dialog-setting">' +
           "<dt>" +
           escapeHtml(pair[0]) +
           "</dt>" +
@@ -400,7 +602,7 @@
     var wrap = document.createElement("div");
     wrap.className = "join-team-pdf-export";
     wrap.innerHTML =
-      '<h1>' +
+      "<h1>" +
       escapeHtml(activePreview.name) +
       " — Constitution</h1>" +
       '<p class="join-team-pdf-sub">Team #' +
@@ -410,7 +612,8 @@
       constitutionToHtml(activePreview.constitution) +
       "</div>";
     wrap.setAttribute("aria-hidden", "true");
-    wrap.style.cssText = "position:fixed;left:-10000px;top:0;width:42rem;background:#fff;color:#111;padding:1rem;font-family:Georgia,serif;";
+    wrap.style.cssText =
+      "position:fixed;left:-10000px;top:0;width:42rem;background:#fff;color:#111;padding:1rem;font-family:Georgia,serif;";
     document.body.appendChild(wrap);
 
     pdfExporting = true;
@@ -423,7 +626,10 @@
       "constitution-team-" +
       activePreview.teamNumber +
       "-" +
-      activePreview.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") +
+      activePreview.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") +
       ".pdf";
 
     function finishPdfExport() {
@@ -453,61 +659,48 @@
   }
 
   function wireTeamPreview() {
-    rows.forEach(function (row) {
-      var cell = row.querySelector(".join-team-cell");
-      if (!cell) return;
+    if (!tbody || tbody.dataset.previewWired === "1") return;
+    tbody.dataset.previewWired = "1";
+
+    tbody.addEventListener("click", function (event) {
+      var cell = event.target.closest(".join-team-cell");
+      if (!cell || !tbody.contains(cell)) return;
+      var row = cell.closest(".join-row");
+      if (!row) return;
+      openPreview(previewFromRow(row));
+    });
+
+    tbody.addEventListener("keydown", function (event) {
+      var cell = event.target.closest(".join-team-cell");
+      if (!cell || !tbody.contains(cell)) return;
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      var row = cell.closest(".join-row");
+      if (row) openPreview(previewFromRow(row));
+    });
+  }
+
+  function markClickableCells() {
+    if (!tbody) return;
+    tbody.querySelectorAll(".join-team-cell").forEach(function (cell) {
       cell.classList.add("is-clickable");
       cell.setAttribute("role", "button");
       cell.setAttribute("tabindex", "0");
+      var nameEl = cell.querySelector(".join-team-name");
       cell.setAttribute(
         "aria-label",
-        "View details for " +
-          ((row.querySelector(".join-team-name") || {}).textContent || "team").trim()
+        "View details for " + (nameEl ? nameEl.textContent.trim() : "team")
       );
-
-      function openFromRow() {
-        openPreview(previewFromRow(row));
-      }
-
-      cell.addEventListener("click", openFromRow);
-      cell.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openFromRow();
-        }
-      });
-    });
-
-    if (dialogClose) dialogClose.addEventListener("click", closePreview);
-    if (dialogPdf) dialogPdf.addEventListener("click", downloadConstitutionPdf);
-    if (dialog) {
-      dialog.addEventListener("click", function (event) {
-        if (event.target === dialog) closePreview();
-      });
-    }
-  }
-
-  typeButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      activeCategory = btn.getAttribute("data-category") || "all";
-      typeButtons.forEach(function (other) {
-        var isActive = other === btn;
-        other.classList.toggle("is-active", isActive);
-        other.setAttribute("aria-pressed", isActive ? "true" : "false");
-      });
-      updateResults();
-    });
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener("input", function () {
-      searchQuery = searchInput.value;
-      updateResults();
     });
   }
 
-  document.querySelectorAll(".btn-join-action").forEach(function (button) {
-    button.addEventListener("click", function () {
+  function wireJoinButtons() {
+    if (!tbody || tbody.dataset.joinWired === "1") return;
+    tbody.dataset.joinWired = "1";
+
+    tbody.addEventListener("click", function (event) {
+      var button = event.target.closest(".btn-join-action");
+      if (!button || !tbody.contains(button)) return;
       var row = button.closest(".join-row");
       var teamName = row
         ? row.querySelector(".join-team-name").textContent
@@ -533,8 +726,84 @@
 
       window.alert("You joined: " + teamName + " (preview)");
     });
-  });
+  }
 
+  function wireFilters() {
+    typeButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeCategory = btn.getAttribute("data-category") || "all";
+        currentPage = 1;
+        setActiveButton(typeButtons, btn);
+        updateResults();
+      });
+    });
+
+    accessButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeAccess = btn.getAttribute("data-access") || "all";
+        currentPage = 1;
+        setActiveButton(accessButtons, btn);
+        updateResults();
+      });
+    });
+
+    memberButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeMembers = btn.getAttribute("data-members") || "all";
+        currentPage = 1;
+        setActiveButton(memberButtons, btn);
+        updateResults();
+      });
+    });
+
+    if (investmentSlider) {
+      investmentSlider.addEventListener("input", function () {
+        maxInvestment = parseInt(investmentSlider.value, 10) || 1500;
+        if (investmentLabel) {
+          investmentLabel.textContent = formatInvestmentLabel(maxInvestment);
+        }
+        investmentSlider.setAttribute("aria-valuenow", String(maxInvestment));
+        currentPage = 1;
+        updateResults();
+      });
+    }
+
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener("click", resetFilters);
+    }
+
+    if (paginationEl) {
+      paginationEl.addEventListener("click", function (event) {
+        var btn = event.target.closest(".join-page-btn");
+        if (!btn || btn.disabled) return;
+        var target = btn.getAttribute("data-page");
+        var pages = totalPages(filteredTeams.length);
+        if (target === "prev") currentPage = Math.max(1, currentPage - 1);
+        else if (target === "next") currentPage = Math.min(pages, currentPage + 1);
+        else currentPage = parseInt(target, 10) || 1;
+        updateResults();
+      });
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      searchQuery = searchInput.value;
+      currentPage = 1;
+      updateResults();
+    });
+  }
+
+  if (dialogClose) dialogClose.addEventListener("click", closePreview);
+  if (dialogPdf) dialogPdf.addEventListener("click", downloadConstitutionPdf);
+  if (dialog) {
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) closePreview();
+    });
+  }
+
+  wireFilters();
   wireTeamPreview();
+  wireJoinButtons();
   updateResults();
 })();

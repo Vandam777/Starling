@@ -66,20 +66,31 @@
       var selected = fieldset.querySelector('input[name="consensusSystem"]:checked');
       if (!selected) return;
 
+      var system = selected.value;
+      var skipsVoteTime = system === "dictatorship" || system === "authoritarian";
+
       try {
-        sessionStorage.setItem("starling-draft-consensus-system", selected.value);
+        sessionStorage.setItem("starling-draft-consensus-system", system);
+        if (skipsVoteTime) {
+          sessionStorage.setItem("starling-draft-vote-min-days", "none");
+        } else {
+          sessionStorage.removeItem("starling-draft-vote-min-days");
+        }
       } catch (e) {
         /* ignore */
       }
 
-      window.location.href = "vote-time.html";
+      window.location.href = skipsVoteTime ? "team-mission.html" : "vote-time.html";
     });
   }
 
   try {
     var teamName = sessionStorage.getItem("starling-draft-team-name");
+    var teamCategory = sessionStorage.getItem("starling-draft-team-category");
     if (!teamName) {
       window.location.replace("create-team.html");
+    } else if (!teamCategory) {
+      window.location.replace("create-team-type.html");
     }
   } catch (e) {
     /* ignore */

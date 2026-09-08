@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="starling-store.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose team type — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="create-team-type.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+</head>
+<body class="team-type-page">
+  <main class="team-type-main">
+    <header class="team-type-header">
+      <h1>Choose your team type</h1>
+      <p class="team-type-subtitle">
+        Pick the category that best describes your group. This helps members find you and sets your team emoji.
+      </p>
+    </header>
+
+    <form class="team-type-form" id="team-type-form" novalidate>
+      <fieldset class="team-type-options" id="team-type-options">
+        <legend class="visually-hidden">Team type</legend>
+
+        <label class="team-type-card is-selected" data-type="charity">
+          <input type="radio" name="teamCategory" value="charity" checked class="team-type-radio" />
+          <span class="team-type-emoji" aria-hidden="true">❤️</span>
+          <span class="team-type-body">
+            <span class="team-type-title">Charity &amp; causes</span>
+            <span class="team-type-desc">Volunteer work, fundraising, and giving back.</span>
+          </span>
+          <span class="team-type-radio-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="team-type-card" data-type="business">
+          <input type="radio" name="teamCategory" value="business" class="team-type-radio" />
+          <span class="team-type-emoji" aria-hidden="true">💼</span>
+          <span class="team-type-body">
+            <span class="team-type-title">Business ventures</span>
+            <span class="team-type-desc">Co-ops, startups, and shared commercial projects.</span>
+          </span>
+          <span class="team-type-radio-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="team-type-card" data-type="bulk">
+          <input type="radio" name="teamCategory" value="bulk" class="team-type-radio" />
+          <span class="team-type-emoji" aria-hidden="true">📦</span>
+          <span class="team-type-body">
+            <span class="team-type-title">Bulk buying &amp; deals</span>
+            <span class="team-type-desc">Group orders and volume discounts.</span>
+          </span>
+          <span class="team-type-radio-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="team-type-card" data-type="neighborhood">
+          <input type="radio" name="teamCategory" value="neighborhood" class="team-type-radio" />
+          <span class="team-type-emoji" aria-hidden="true">🏘️</span>
+          <span class="team-type-body">
+            <span class="team-type-title">Neighborhood projects</span>
+            <span class="team-type-desc">Block clubs, parks, and local improvements.</span>
+          </span>
+          <span class="team-type-radio-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="team-type-card" data-type="learning">
+          <input type="radio" name="teamCategory" value="learning" class="team-type-radio" />
+          <span class="team-type-emoji" aria-hidden="true">📚</span>
+          <span class="team-type-body">
+            <span class="team-type-title">Learning &amp; skills</span>
+            <span class="team-type-desc">Classes, mentorship, and study circles.</span>
+          </span>
+          <span class="team-type-radio-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="team-type-card" data-type="food">
+          <input type="radio" name="teamCategory" value="food" class="team-type-radio" />
+          <span class="team-type-emoji" aria-hidden="true">🥕</span>
+          <span class="team-type-body">
+            <span class="team-type-title">Food &amp; retail co-ops</span>
+            <span class="team-type-desc">Shared buying for markets, kitchens, and shops.</span>
+          </span>
+          <span class="team-type-radio-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="team-type-card" data-type="private">
+          <input type="radio" name="teamCategory" value="private" class="team-type-radio" />
+          <span class="team-type-emoji" aria-hidden="true">🔒</span>
+          <span class="team-type-body">
+            <span class="team-type-title">Private</span>
+            <span class="team-type-desc">Invite-only team not listed in public browse.</span>
+          </span>
+          <span class="team-type-radio-ui" aria-hidden="true"></span>
+        </label>
+      </fieldset>
+
+      <footer class="team-type-footer">
+        <a href="create-team.html" class="team-type-back">Back</a>
+        <button type="submit" class="team-type-continue">Continue</button>
+      </footer>
+    </form>
+  </main>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="create-team-type.js"></script>
+</body>
+</html>

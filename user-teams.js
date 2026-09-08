@@ -234,9 +234,36 @@
     "mission",
     "emoji",
     "color",
+    "category",
+    "groupType",
     "isPublic",
     "rankLabels",
   ];
+
+  function getGroupTypeOptions() {
+    return [
+      { id: "charity", label: CATEGORY_LABELS.charity },
+      { id: "business", label: CATEGORY_LABELS.business },
+      { id: "private", label: CATEGORY_LABELS.private },
+      { id: "bulk", label: CATEGORY_LABELS.bulk },
+      { id: "neighborhood", label: CATEGORY_LABELS.neighborhood },
+      { id: "learning", label: CATEGORY_LABELS.learning },
+      { id: "food", label: CATEGORY_LABELS.food },
+    ];
+  }
+
+  function normalizeGroupType(value, team) {
+    var key = String(value || "").toLowerCase().trim();
+    if (CATEGORY_LABELS[key] && key !== "default" && key !== "public") return key;
+    if (team) {
+      var existing = String(team.groupType || team.category || "").toLowerCase();
+      if (CATEGORY_LABELS[existing] && existing !== "default" && existing !== "public") {
+        return existing;
+      }
+      if (team.isPublic === false) return "private";
+    }
+    return "neighborhood";
+  }
 
   function settingsIdentityTime(team) {
     return Date.parse((team && team.settingsUpdatedAt) || "") || 0;
@@ -721,25 +748,27 @@
     "team-demo-amazon-accountability",
   ];
 
+  var WHITEBOARD_COLLECTION_KEYS = [
+    "strokes",
+    "texts",
+    "contracts",
+    "consensus",
+    "polls",
+    "heatMaps",
+    "images",
+    "hires",
+    "staff",
+    "staffTiles",
+    "meetings",
+    "connectors",
+    "folders",
+    "history",
+  ];
+
   function whiteboardRichness(whiteboard) {
     if (!whiteboard) return 0;
     var score = 0;
-    var keys = [
-      "strokes",
-      "texts",
-      "contracts",
-      "consensus",
-      "polls",
-      "heatMaps",
-      "hires",
-      "staff",
-      "staffTiles",
-      "meetings",
-      "connectors",
-      "folders",
-      "history",
-    ];
-    keys.forEach(function (key) {
+    WHITEBOARD_COLLECTION_KEYS.forEach(function (key) {
       if (whiteboard[key] && whiteboard[key].length) {
         score += whiteboard[key].length;
       }
@@ -772,6 +801,40 @@
     }, 0);
   }
 
+  function mergeRemovedPriorityIds(left, right) {
+    var seen = {};
+    var next = [];
+    (left || []).concat(right || []).forEach(function (id) {
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      next.push(id);
+    });
+    return next;
+  }
+
+  function filterRemovedPriorities(priorities, removedIds) {
+    var removed = {};
+    (removedIds || []).forEach(function (id) {
+      if (id) removed[id] = true;
+    });
+    return (priorities || []).filter(function (priority) {
+      if (!priority) return false;
+      var id = priority.id || priority.title;
+      return !removed[id];
+    });
+  }
+
+  function applyRemovedPriorities(team) {
+    if (!team) return team;
+    var removedIds = team.removedPriorityIds || [];
+    if (!removedIds.length) return team;
+    var next = filterRemovedPriorities(team.priorities, removedIds);
+    if (next.length === (team.priorities || []).length) return team;
+    var copy = Object.assign({}, team);
+    copy.priorities = next;
+    return copy;
+  }
+
   function mergePrioritiesList(left, right) {
     var byId = {};
     (left || []).concat(right || []).forEach(function (priority) {
@@ -784,7 +847,7 @@
         return;
       }
       var keepNew =
-        whiteboardRichness(priority.whiteboard) >
+        whiteboardRichness(priority.whiteboard) >=
         whiteboardRichness(existing.whiteboard);
       var merged = keepNew ? priority : existing;
       if (existing.completed || priority.completed) {
@@ -795,6 +858,150 @@
     return Object.keys(byId).map(function (id) {
       return byId[id];
     });
+  }
+
+  function applyIncomingPriorityBoards(mergedPriorities, incomingPriorities) {
+    var incomingById = {};
+    (incomingPriorities || []).forEach(function (priority) {
+      if (!priority) return;
+      var id = priority.id || priority.title;
+      if (id) incomingById[id] = priority;
+    });
+    return (mergedPriorities || []).map(function (priority) {
+      if (!priority) return priority;
+      var incoming = incomingById[priority.id || priority.title];
+      if (!incoming) return priority;
+      var next = Object.assign({}, priority, incoming);
+      if (priority.completed || incoming.completed) next.completed = true;
+      return next;
+    });
+  }
+
+  function overlayTeamsList(mergedTeams, incomingTeams) {
+    var byId = {};
+    (incomingTeams || []).forEach(function (team) {
+      if (team && team.id) byId[team.id] = team;
+    });
+    return (mergedTeams || []).map(function (team) {
+      var incoming = team && byId[team.id];
+      if (!incoming) return applyRemovedPriorities(team);
+      var next = Object.assign({}, team, incoming);
+      next.removedPriorityIds = mergeRemovedPriorityIds(
+        team.removedPriorityIds,
+        incoming.removedPriorityIds
+      );
+      next.priorities = filterRemovedPriorities(
+        applyIncomingPriorityBoards(team.priorities, incoming.priorities),
+        next.removedPriorityIds
+      );
+      return next;
+    });
+  }
+
+  function whiteboardStoreKey(teamId, priorityId) {
+    return "starling-whiteboard:" + String(teamId) + ":" + String(priorityId);
+  }
+
+  function readPriorityWhiteboard(teamId, priorityId) {
+    if (!teamId || !priorityId) return null;
+    try {
+      var raw = localStorage.getItem(whiteboardStoreKey(teamId, priorityId));
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function removePriorityWhiteboardStore(teamId, priorityId) {
+    if (!teamId || !priorityId) return;
+    try {
+      localStorage.removeItem(whiteboardStoreKey(teamId, priorityId));
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function writePriorityWhiteboardStore(teamId, priorityId, whiteboard) {
+    if (!teamId || !priorityId || !whiteboard) return false;
+    try {
+      localStorage.setItem(
+        whiteboardStoreKey(teamId, priorityId),
+        JSON.stringify(whiteboard)
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function patchTeamWhiteboard(team, priorityId, whiteboard) {
+    if (!team || !priorityId || !whiteboard) return team;
+    var found = false;
+    var priorities = (team.priorities || []).map(function (priority) {
+      if (!priority) return priority;
+      if ((priority.id || priority.title) !== priorityId) return priority;
+      found = true;
+      return Object.assign({}, priority, { whiteboard: whiteboard });
+    });
+    if (!found) return team;
+    var next = Object.assign({}, team);
+    next.priorities = priorities;
+    return next;
+  }
+
+  function applyStoredWhiteboards(teams) {
+    return (teams || []).map(function (team) {
+      if (!team || !team.id || !team.priorities || !team.priorities.length) return team;
+      var changed = false;
+      var priorities = team.priorities.map(function (priority) {
+        if (!priority) return priority;
+        var stored = readPriorityWhiteboard(team.id, priority.id || priority.title);
+        if (!stored) return priority;
+        changed = true;
+        return Object.assign({}, priority, { whiteboard: stored });
+      });
+      if (!changed) return team;
+      var next = Object.assign({}, team);
+      next.priorities = priorities;
+      return next;
+    });
+  }
+
+  function savePriorityWhiteboard(teamId, priorityId, whiteboard) {
+    if (!teamId || !priorityId || !whiteboard || !canAccessTeamData()) return false;
+    writePriorityWhiteboardStore(teamId, priorityId, whiteboard);
+
+    var teams = readAccountTeams().map(normalizeTeamMembers);
+    var index = teams.findIndex(function (t) {
+      return t && t.id === teamId;
+    });
+    if (index !== -1) {
+      teams[index] = patchTeamWhiteboard(teams[index], priorityId, whiteboard);
+      writeAccountTeams(teams);
+    }
+
+    if (isDonovanOwner()) {
+      var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
+      var backupIndex = backup.findIndex(function (t) {
+        return t && t.id === teamId;
+      });
+      if (backupIndex !== -1) {
+        backup[backupIndex] = patchTeamWhiteboard(
+          backup[backupIndex],
+          priorityId,
+          whiteboard
+        );
+        writeCanonicalTeamsBackup(backup);
+      }
+    }
+
+    var active = readAccountActive();
+    if (active && active.id === teamId) {
+      writeAccountActive(patchTeamWhiteboard(active, priorityId, whiteboard));
+    }
+    return true;
   }
 
   function mergeDelegatesByContextMaps(primary, secondary) {
@@ -847,6 +1054,14 @@
       merged.delegationVersion = primary.delegationVersion;
     }
     applySettingsIdentity(merged, primary, secondary);
+    merged.removedPriorityIds = mergeRemovedPriorityIds(
+      primary.removedPriorityIds,
+      secondary.removedPriorityIds
+    );
+    merged.priorities = filterRemovedPriorities(
+      merged.priorities,
+      merged.removedPriorityIds
+    );
     return merged;
   }
 
@@ -963,6 +1178,7 @@
       role: "founder",
       source: "canonical-seed",
       category: "private",
+      prioritiesProfile: "platform",
       myPoints: 186,
       members: [
         {
@@ -1028,6 +1244,7 @@
     merged = filterRemovedTeams(merged);
     merged = ensureDonovanCanonicalTeam(merged);
     merged = sortTeamsNewestFirst(merged);
+    merged = applyStoredWhiteboards(merged);
 
     writeJson(STORAGE_KEY, merged);
     if (merged.length) {
@@ -1289,6 +1506,7 @@
       category: "private",
       myPoints: 186,
       isPublic: false,
+      prioritiesProfile: "platform",
     };
     patches["team-demo-bakery-cherry-gardens"] = {
       category: "business",
@@ -1308,12 +1526,22 @@
       var patch = patches[team.id];
       var updated = team;
       if (patch) {
+        var fill = {};
+        if (!updated.category && patch.category) fill.category = patch.category;
+        if (updated.isPublic === undefined && patch.isPublic !== undefined) {
+          fill.isPublic = patch.isPublic;
+        }
+        if (!updated.prioritiesProfile && patch.prioritiesProfile) {
+          fill.prioritiesProfile = patch.prioritiesProfile;
+        }
         if (
-          updated.category !== patch.category ||
-          updated.myPoints !== patch.myPoints ||
-          updated.isPublic !== patch.isPublic
+          typeof updated.myPoints !== "number" &&
+          typeof patch.myPoints === "number"
         ) {
-          updated = Object.assign({}, updated, patch);
+          fill.myPoints = patch.myPoints;
+        }
+        if (Object.keys(fill).length) {
+          updated = Object.assign({}, updated, fill);
           changed = true;
         }
       } else if (!updated.category && updated.isPublic === false) {
@@ -2317,6 +2545,79 @@
         t.prioritiesProfile = "union";
         changed = true;
       }
+      var dropId = "pri-mt98uxfc";
+      var dropTitle = "rules for establishing our commitment";
+      if (!t.removedPriorityIds) t.removedPriorityIds = [];
+      if (t.removedPriorityIds.indexOf(dropId) === -1) {
+        t.removedPriorityIds.push(dropId);
+        changed = true;
+      }
+      if (t.priorities && t.priorities.length) {
+        var kept = t.priorities.filter(function (item) {
+          if (!item) return false;
+          var title = String(item.title || "").trim().toLowerCase();
+          if (item.id === dropId || title === dropTitle) {
+            if (item.id && t.removedPriorityIds.indexOf(item.id) === -1) {
+              t.removedPriorityIds.push(item.id);
+            }
+            return false;
+          }
+          return true;
+        });
+        if (kept.length !== t.priorities.length) {
+          t.priorities = kept;
+          changed = true;
+        }
+      }
+      try {
+        localStorage.removeItem(whiteboardStoreKey(t.id, dropId));
+      } catch (e) {
+        /* ignore */
+      }
+      if (
+        t.priorities &&
+        t.priorities.length &&
+        t.priorities.some(function (item) {
+          return item && charityTitles[item.title];
+        })
+      ) {
+        t.priorities = t.priorities.filter(function (item) {
+          return item && !charityTitles[item.title];
+        });
+        if (!t.priorities.length) delete t.priorities;
+        changed = true;
+      }
+    });
+    if (changed) {
+      writeJson(STORAGE_KEY, teams);
+      writeCanonicalTeamsBackup(teams);
+    }
+    return teams;
+  }
+
+  function patchPlatformTeam(teams) {
+    var changed = false;
+    var charityTitles = {
+      "Secure annual funding and grant applications": true,
+      "Recruit and onboard volunteers": true,
+      "Plan fundraising events and donor outreach": true,
+      "Deliver food and supplies to families in need": true,
+      "Build partnerships with shelters and clinics": true,
+      "Track program outcomes and impact reporting": true,
+      "Maintain nonprofit compliance and governance": true,
+    };
+    teams.forEach(function (t) {
+      if (!t) return;
+      var label = String(t.name || t.groupName || "").toLowerCase();
+      var isPlatform =
+        t.id === CANONICAL_DONOVAN_TEAM_ID ||
+        t.prioritiesProfile === "platform" ||
+        label.indexOf("better platform") !== -1;
+      if (!isPlatform) return;
+      if (t.prioritiesProfile !== "platform") {
+        t.prioritiesProfile = "platform";
+        changed = true;
+      }
       if (
         t.priorities &&
         t.priorities.length &&
@@ -2370,6 +2671,7 @@
     if (isDonovanOwner()) {
       teams = patchBakeryDemoTeams(teams);
       teams = patchUnionDemoTeams(teams);
+      teams = patchPlatformTeam(teams);
     }
     var userCreatedChanged = false;
     teams = teams.map(function (team) {
@@ -2403,7 +2705,9 @@
         }
       }
     }
-    return sortTeamsForDisplay(filterRemovedTeams(teams)).map(normalizeTeamMembers);
+    return applyStoredWhiteboards(
+      sortTeamsForDisplay(filterRemovedTeams(teams)).map(normalizeTeamMembers)
+    ).map(applyRemovedPriorities);
   }
 
   function saveTeams(teams) {
@@ -2417,7 +2721,7 @@
       teamsListScore(teams) >= teamsListScore(backup) ||
       hasUserCreated
     ) {
-      writeCanonicalTeamsBackup(mergeTeamsById([backup, teams]));
+      writeCanonicalTeamsBackup(overlayTeamsList(mergeTeamsById([backup, teams]), teams));
     } else {
       writeCanonicalTeamsBackup(backup);
     }
@@ -2442,6 +2746,28 @@
       teams.unshift(team);
     } else {
       var merged = mergeTeamRecords(teams[index], team);
+      if (Array.isArray(team.priorities)) {
+        var incomingPriorityIds = {};
+        team.priorities.forEach(function (priority) {
+          if (!priority) return;
+          var priorityId = priority.id || priority.title;
+          if (priorityId) incomingPriorityIds[priorityId] = true;
+        });
+        merged.priorities = filterRemovedPriorities(
+          applyIncomingPriorityBoards(merged.priorities, team.priorities).filter(
+            function (priority) {
+              if (!priority) return false;
+              return !!incomingPriorityIds[priority.id || priority.title];
+            }
+          ),
+          merged.removedPriorityIds
+        );
+      } else {
+        merged.priorities = filterRemovedPriorities(
+          applyIncomingPriorityBoards(merged.priorities, team.priorities),
+          merged.removedPriorityIds
+        );
+      }
       // Explicit upsert always wins for delegation (user just set these).
       if (team.delegatesByContext) {
         merged.delegatesByContext = team.delegatesByContext;
@@ -2461,7 +2787,10 @@
     setActiveTeam(team);
     if (isDonovanOwner() && isUserCreatedTeam(team)) {
       var backup = readJson(CANONICAL_TEAMS_BACKUP_KEY, []);
-      writeCanonicalTeamsBackup(mergeTeamsById([backup, teams]));
+      writeCanonicalTeamsBackup(overlayTeamsList(mergeTeamsById([backup, teams]), teams));
+    }
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
     }
     return true;
   }
@@ -2765,6 +3094,9 @@
     getDemoChatMembers: getDemoChatMembers,
     getTeamById: getTeamById,
     upsertTeam: upsertTeam,
+    savePriorityWhiteboard: savePriorityWhiteboard,
+    readPriorityWhiteboard: readPriorityWhiteboard,
+    removePriorityWhiteboard: removePriorityWhiteboardStore,
     removeTeam: removeTeam,
     removeTeamByName: removeTeamByName,
     setActiveTeam: setActiveTeam,
@@ -2773,6 +3105,9 @@
     defaultLaunchDate: defaultLaunchDate,
     displayGroupName: displayGroupName,
     getGroupTypeLabel: getGroupTypeLabel,
+    getGroupTypeOptions: getGroupTypeOptions,
+    normalizeGroupType: normalizeGroupType,
+    CATEGORY_LABELS: CATEGORY_LABELS,
     getMyPointsInTeam: getMyPointsInTeam,
     getMemberRanks: getMemberRanks,
     getMemberRankLabel: getMemberRankLabel,

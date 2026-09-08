@@ -24,7 +24,8 @@
   var CONSENSUS_LABELS = {
     "democratic-plus": "Democratic +",
     democratic: "Democratic vote",
-    authoritarian: "Authoritarian",
+    authoritarian: "Dictatorship",
+    dictatorship: "Dictatorship",
     delegate: "Delegate system",
     consensus: "Full consensus",
     supermajority: "Supermajority",
@@ -2726,6 +2727,7 @@
     document.body.innerHTML =
       '<div class="top-bar"><div class="top-bar-inner">' +
       '<nav class="top-bar-tabs"><a class="top-bar-tab" href="index.html">The Commons</a>' +
+      '<a class="top-bar-tab" href="hire.html">Hire</a>' +
       '<a class="top-bar-tab is-active" href="my-teams.html">Teams</a>' +
       '</nav>' +
       '<div class="top-bar-actions"><a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a></div></div></div>' +

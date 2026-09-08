@@ -12,6 +12,7 @@
     { id: "creative", label: "Creative collaborations" },
     { id: "business-coop", label: "Business co-op" },
     { id: "government", label: "Government" },
+    { id: "arbitration", label: "Arbitration" },
   ];
 
   var CATEGORY_IMAGES = {
@@ -24,6 +25,7 @@
     creative: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&h=500&fit=crop&q=80",
     "business-coop": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&h=500&fit=crop&q=80",
     government: "https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=800&h=500&fit=crop&q=80",
+    arbitration: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&h=500&fit=crop&q=80",
   };
 
   var TEMPLATES = [

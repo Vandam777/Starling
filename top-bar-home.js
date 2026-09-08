@@ -35,6 +35,58 @@
     }
   }
 
+  function isHirePage() {
+    var path = (location.pathname || "").replace(/\\/g, "/").toLowerCase();
+    var file = path.split("/").pop() || "";
+    return file === "hire.html" || file.indexOf("hire-") === 0;
+  }
+
+  function findCommonsLink(root, linkSelector) {
+    var links = root.querySelectorAll(linkSelector);
+    for (var i = 0; i < links.length; i++) {
+      var href = (links[i].getAttribute("href") || "").toLowerCase();
+      var text = (links[i].textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (text === "the commons" || /(?:^|\/)index\.html(?:$|[?#])/.test(href)) {
+        return links[i];
+      }
+    }
+    return null;
+  }
+
+  function ensureHireInNav(root, linkClass) {
+    if (!root) return;
+    if (root.querySelector('a[href*="hire.html"]')) return;
+
+    var commons = findCommonsLink(root, "a." + linkClass);
+    if (!commons) return;
+
+    var hire = document.createElement("a");
+    hire.className = linkClass;
+    hire.href = prefixHref(resolveBase(), "hire.html");
+    hire.textContent = "Hire";
+
+    if (isHirePage()) {
+      hire.classList.add("is-active");
+      hire.setAttribute("aria-current", "page");
+      root.querySelectorAll("a." + linkClass + ".is-active").forEach(function (link) {
+        if (link === hire) return;
+        link.classList.remove("is-active");
+        link.removeAttribute("aria-current");
+      });
+    }
+
+    commons.insertAdjacentElement("afterend", hire);
+  }
+
+  function ensureHireNav() {
+    document.querySelectorAll(".top-bar-tabs").forEach(function (tabs) {
+      ensureHireInNav(tabs, "top-bar-tab");
+    });
+    document.querySelectorAll(".cd-utility-nav").forEach(function (nav) {
+      ensureHireInNav(nav, "cd-utility-link");
+    });
+  }
+
   function mountLandingHome() {
     if (
       document.querySelector(".top-bar-home") ||
@@ -93,9 +145,14 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountLandingHome);
-  } else {
+  function boot() {
     mountLandingHome();
+    ensureHireNav();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();

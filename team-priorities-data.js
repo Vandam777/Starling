@@ -144,6 +144,73 @@
     },
   ];
 
+  var PLATFORM_DEFAULT_PRIORITIES = [
+    {
+      id: "plat-1",
+      thumb: "🧭",
+      title: "Agree on a destination platform that matches our values",
+      description:
+        "Compare alternatives on moderation, data practices, and community fit, then pick where we will reconvene.",
+      votes: 44,
+    },
+    {
+      id: "plat-2",
+      thumb: "🗺️",
+      title: "Map who we need to bring and where they are now",
+      description:
+        "List current networks, group admins, and people who would be left behind if we move without a plan.",
+      votes: 40,
+    },
+    {
+      id: "plat-3",
+      thumb: "📅",
+      title: "Set a shared migration timeline and cutover date",
+      description:
+        "Choose when new posts stop on the old networks and when the new home becomes the official one.",
+      votes: 36,
+    },
+    {
+      id: "plat-4",
+      thumb: "🔐",
+      title: "Create the new accounts, pages, and admin roles",
+      description:
+        "Register the group presence, assign trusted admins, and lock down recovery and two-factor authentication.",
+      votes: 32,
+    },
+    {
+      id: "plat-5",
+      thumb: "📦",
+      title: "Export archives and move essential content",
+      description:
+        "Save posts, media, member lists, and links we still need so nothing important is stranded on the old networks.",
+      votes: 28,
+    },
+    {
+      id: "plat-6",
+      thumb: "📣",
+      title: "Announce the move and keep the community informed",
+      description:
+        "Post a clear why, where, and when — and pin reminders until most people have arrived.",
+      votes: 24,
+    },
+    {
+      id: "plat-7",
+      thumb: "🤝",
+      title: "Help members join and verify their new accounts",
+      description:
+        "Share setup guides, answer questions, and confirm people can find each other on the new platform.",
+      votes: 20,
+    },
+    {
+      id: "plat-8",
+      thumb: "🔗",
+      title: "Redirect links and wind down the old presence",
+      description:
+        "Update bios, websites, and pinned posts, then freeze or delete old pages once the move is complete.",
+      votes: 16,
+    },
+  ];
+
   var BAKERY_DEFAULT_PRIORITIES = [
     {
       id: "bakery-1",
@@ -277,6 +344,10 @@
     "team-demo-amazon-accountability": true,
   };
 
+  var PLATFORM_TEAM_IDS = {
+    "team-mpc6qag0": true,
+  };
+
   var DEFAULT_THUMB_BY_ID = {};
   CHARITY_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
@@ -285,6 +356,9 @@
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
   UNION_DEFAULT_PRIORITIES.forEach(function (item) {
+    DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
+  });
+  PLATFORM_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
 
@@ -323,9 +397,18 @@
     return false;
   }
 
+  function isPlatformTeam(team) {
+    if (!team) return false;
+    if (PLATFORM_TEAM_IDS[team.id]) return true;
+    if (team.prioritiesProfile === "platform") return true;
+    var label = String(team.name || team.groupName || "").toLowerCase();
+    return label.indexOf("better platform") !== -1;
+  }
+
   function defaultPrioritiesForTeam(team) {
     if (isBakeryTeam(team)) return BAKERY_DEFAULT_PRIORITIES;
     if (isUnionTeam(team)) return UNION_DEFAULT_PRIORITIES;
+    if (isPlatformTeam(team)) return PLATFORM_DEFAULT_PRIORITIES;
     return CHARITY_DEFAULT_PRIORITIES;
   }
 
@@ -364,17 +447,37 @@
     });
   }
 
+  function removedPrioritySet(team) {
+    var removed = {};
+    if (!team || !team.removedPriorityIds) return removed;
+    team.removedPriorityIds.forEach(function (id) {
+      if (id) removed[id] = true;
+    });
+    return removed;
+  }
+
+  function isPriorityRemoved(team, item) {
+    if (!item) return false;
+    var removed = removedPrioritySet(team);
+    if (typeof item === "string") return !!removed[item];
+    return !!(removed[item.id] || (item.title && removed[item.title]));
+  }
+
   function cloneDefaults(team) {
     var source = team ? defaultPrioritiesForTeam(team) : CHARITY_DEFAULT_PRIORITIES;
-    return source.map(function (item) {
-      return {
-        id: item.id,
-        thumb: item.thumb,
-        title: item.title,
-        description: item.description,
-        votes: item.votes,
-      };
-    });
+    return source
+      .filter(function (item) {
+        return !isPriorityRemoved(team, item);
+      })
+      .map(function (item) {
+        return {
+          id: item.id,
+          thumb: item.thumb,
+          title: item.title,
+          description: item.description,
+          votes: item.votes,
+        };
+      });
   }
 
   function sortByVotes(items) {
@@ -392,6 +495,7 @@
     });
     template.forEach(function (item) {
       if (existingIds[item.id]) return;
+      if (isPriorityRemoved(team, item)) return;
       team.priorities.push({
         id: item.id,
         thumb: item.thumb,
@@ -408,6 +512,7 @@
 
   function ensurePriorities(team) {
     if (!team) return [];
+    stripRemovedPriorities(team);
     if (isUserCreatedTeam(team)) {
       if (!team.priorities) team.priorities = [];
       return sortByVotes(team.priorities);
@@ -432,7 +537,18 @@
       }
     } else if (isUnionTeam(team)) {
       appendMissingTemplateItems(team, UNION_DEFAULT_PRIORITIES);
+    } else if (isPlatformTeam(team) && hasCharityTemplateItems(team.priorities)) {
+      team.priorities = stripCharityTemplateItems(team.priorities);
+      if (!team.priorities.length) {
+        team.priorities = cloneDefaults(team);
+      } else {
+        appendMissingTemplateItems(team, PLATFORM_DEFAULT_PRIORITIES);
+      }
+    } else if (isPlatformTeam(team)) {
+      appendMissingTemplateItems(team, PLATFORM_DEFAULT_PRIORITIES);
     }
+    stripRemovedPriorities(team);
+    if (!team.priorities) team.priorities = [];
     ensureAllThumbs(team.priorities);
     return sortByVotes(team.priorities);
   }
@@ -483,11 +599,42 @@
     return sortByVotes(team.priorities);
   }
 
+  function markPriorityRemoved(team, id) {
+    if (!team || !id) return;
+    if (!team.removedPriorityIds) team.removedPriorityIds = [];
+    if (team.removedPriorityIds.indexOf(id) === -1) {
+      team.removedPriorityIds.push(id);
+    }
+  }
+
+  function stripRemovedPriorities(team) {
+    if (!team || !team.priorities || !team.removedPriorityIds || !team.removedPriorityIds.length) {
+      return;
+    }
+    var removed = {};
+    team.removedPriorityIds.forEach(function (id) {
+      if (id) removed[id] = true;
+    });
+    team.priorities = team.priorities.filter(function (item) {
+      if (!item) return false;
+      return !removed[item.id] && !removed[item.title];
+    });
+  }
+
   function removeItem(team, id) {
     if (!team || !team.priorities) return [];
+    markPriorityRemoved(team, id);
     team.priorities = team.priorities.filter(function (p) {
       return p.id !== id;
     });
+    if (
+      team.id &&
+      id &&
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.removePriorityWhiteboard === "function"
+    ) {
+      window.StarlingUserTeams.removePriorityWhiteboard(team.id, id);
+    }
     return sortByVotes(team.priorities);
   }
 
@@ -529,6 +676,7 @@
         meetings: [],
         connectors: [],
         folders: [],
+        documents: [],
         history: [],
         panX: 0,
         panY: 0,
@@ -548,6 +696,7 @@
     if (!item.whiteboard.meetings) item.whiteboard.meetings = [];
     if (!item.whiteboard.connectors) item.whiteboard.connectors = [];
     if (!item.whiteboard.folders) item.whiteboard.folders = [];
+    if (!item.whiteboard.documents) item.whiteboard.documents = [];
     if (!item.whiteboard.history) item.whiteboard.history = [];
     return item.whiteboard;
   }
@@ -569,13 +718,44 @@
         meetings: [],
         connectors: [],
         folders: [],
+        documents: [],
         history: [],
         panX: 0,
         panY: 0,
         zoom: 1,
       };
     }
+    if (
+      team &&
+      team.id &&
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.readPriorityWhiteboard === "function"
+    ) {
+      var stored = window.StarlingUserTeams.readPriorityWhiteboard(
+        team.id,
+        item.id || priorityId
+      );
+      if (stored) item.whiteboard = stored;
+    }
     return ensureWhiteboard(item);
+  }
+
+  function saveWhiteboard(team, priorityId, board) {
+    if (!team || !priorityId || !board) return false;
+    var item = getPriorityById(team, priorityId);
+    if (item) item.whiteboard = board;
+    if (
+      team.id &&
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.savePriorityWhiteboard === "function"
+    ) {
+      return window.StarlingUserTeams.savePriorityWhiteboard(
+        team.id,
+        item && item.id ? item.id : priorityId,
+        board
+      );
+    }
+    return false;
   }
 
   function whiteboardPageUrl(team, priorityId) {
@@ -589,13 +769,16 @@
     CHARITY_DEFAULT_PRIORITIES: CHARITY_DEFAULT_PRIORITIES,
     BAKERY_DEFAULT_PRIORITIES: BAKERY_DEFAULT_PRIORITIES,
     UNION_DEFAULT_PRIORITIES: UNION_DEFAULT_PRIORITIES,
+    PLATFORM_DEFAULT_PRIORITIES: PLATFORM_DEFAULT_PRIORITIES,
     isBakeryTeam: isBakeryTeam,
     isUnionTeam: isUnionTeam,
+    isPlatformTeam: isPlatformTeam,
     THUMB_EMOJI: THUMB_EMOJI,
     ensurePriorities: ensurePriorities,
     ensureItemThumb: ensureItemThumb,
     getPriorityById: getPriorityById,
     getWhiteboard: getWhiteboard,
+    saveWhiteboard: saveWhiteboard,
     ensureWhiteboard: ensureWhiteboard,
     sortByVotes: sortByVotes,
     vote: vote,

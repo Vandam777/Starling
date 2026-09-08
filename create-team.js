@@ -34,7 +34,7 @@
       } catch (e) {
         /* ignore */
       }
-      window.location.href = "consensus-system.html";
+      window.location.href = "create-team-type.html";
     });
   }
 

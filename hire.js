@@ -56,6 +56,17 @@
     { id: "individual", label: "Individuals" },
   ];
 
+  var RENTAL_CATEGORIES = [
+    { id: "all", label: "All" },
+    { id: "tools", label: "Tools & hardware" },
+    { id: "equipment", label: "Equipment & machinery" },
+    { id: "vehicles", label: "Trailers & vehicles" },
+    { id: "party", label: "Events & party" },
+    { id: "other", label: "Other" },
+  ];
+
+  var RENTAL_LISTINGS = window.STARLING_RENTAL_LISTINGS || [];
+
   var GOODS_CATEGORY_LEGACY_LABELS = {
     "grocery-food": "Food & groceries",
     "fresh-produce": "Food & groceries",
@@ -1082,6 +1093,8 @@
       id: "biz-heartland-ag-equipment",
       name: "Heartland Ag Equipment",
       supplierType: "ag-equipment-dealer",
+      offersRentals: true,
+      rentalCategory: "equipment",
       address: "4100 S 72nd St, Omaha, NE",
       distance: "1,420 km",
       distanceKm: 1420,
@@ -1098,12 +1111,16 @@
         "RoGator C Series sprayer",
         "Sprayer trade-ins",
         "Precision ag packages",
+        "Sprayer rental (daily) - $1,850",
+        "Combine rental (weekly) - $4,200",
       ],
     },
     {
       id: "biz-prairie-states-machinery",
       name: "Prairie States Machinery",
       supplierType: "ag-equipment-dealer",
+      offersRentals: true,
+      rentalCategory: "equipment",
       address: "2801 Main Ave, Fargo, ND",
       distance: "2,180 km",
       distanceKm: 2180,
@@ -1119,12 +1136,15 @@
         "Apache AS630 sprayer",
         "Sprayer demos and field days",
         "Extended warranty programs",
+        "Self-propelled sprayer rental (daily) - $1,650",
       ],
     },
     {
       id: "biz-great-plains-implement",
       name: "Great Plains Implement Co.",
       supplierType: "implement-dealer",
+      offersRentals: true,
+      rentalCategory: "equipment",
       address: "5902 Avenue A, Lubbock, TX",
       distance: "2,650 km",
       distanceKm: 2650,
@@ -1140,6 +1160,7 @@
         "RoGator G5 sprayer",
         "Pull-type sprayers",
         "Boom and nozzle upgrades",
+        "Sprayer rental (daily) - $1,420",
       ],
     },
     {
@@ -1382,6 +1403,8 @@
       sellerKind: "business",
       supplierType: "specialty-retailer",
       shopCategory: "tools-garden",
+      offersRentals: true,
+      rentalCategory: "tools",
       address: "501 Industrial Blvd, Riverside",
       distance: "3.8 km",
       distanceKm: 3.8,
@@ -2733,6 +2756,9 @@
     shopCategory: "all",
     shopSort: "total-cost",
     shopSellerType: "all",
+    rentalQuery: "",
+    rentalCategory: "all",
+    rentalSort: "recommended",
   };
 
   var lastAutoBidTitle = "";
@@ -3639,6 +3665,7 @@
     if (context === "browse") {
       select.value = "all";
       state.category = "all";
+      renderServiceCategories();
       return;
     }
     var previous = select.value || state.category;
@@ -4548,6 +4575,151 @@
     });
   }
 
+  function rentalListingInSearchArea(listing) {
+    var api = window.StarlingBusinessMap;
+    if (!api || !api.businessInSearchArea) return true;
+    return api.businessInSearchArea({
+      id: listing.id,
+      distanceKm: listing.distanceKm,
+    });
+  }
+
+  function matchesRentalQuery(listing, q) {
+    if (!q) return true;
+    var hay = (
+      listing.title +
+      " " +
+      listing.owner +
+      " " +
+      listing.address +
+      " " +
+      listing.size +
+      " " +
+      listing.rentalCategory
+    ).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function sortRentalListings(pool) {
+    var items = pool.slice();
+    switch (state.rentalSort) {
+      case "distance":
+        items.sort(function (a, b) {
+          return a.distanceKm - b.distanceKm;
+        });
+        break;
+      case "rating":
+      case "reviews":
+        items.sort(function (a, b) {
+          return a.price - b.price;
+        });
+        break;
+      default:
+        items.sort(function (a, b) {
+          return a.distanceKm - b.distanceKm || a.price - b.price;
+        });
+        break;
+    }
+    return items;
+  }
+
+  function filteredRentalListings() {
+    var q = state.rentalQuery.trim().toLowerCase();
+    var pool = RENTAL_LISTINGS.filter(function (listing) {
+      if (state.rentalCategory !== "all" && listing.rentalCategory !== state.rentalCategory) {
+        return false;
+      }
+      if (!matchesRentalQuery(listing, q)) return false;
+      return rentalListingInSearchArea(listing);
+    });
+    if (!pool.length && !q) {
+      pool = RENTAL_LISTINGS.filter(function (listing) {
+        if (state.rentalCategory !== "all" && listing.rentalCategory !== state.rentalCategory) {
+          return false;
+        }
+        return rentalListingInSearchArea(listing);
+      });
+    }
+    if (!pool.length) {
+      pool = RENTAL_LISTINGS.filter(function (listing) {
+        if (state.rentalCategory !== "all" && listing.rentalCategory !== state.rentalCategory) {
+          return false;
+        }
+        return matchesRentalQuery(listing, q);
+      });
+    }
+    return { results: sortRentalListings(pool) };
+  }
+
+  function rentalSizeLabel(size) {
+    if (size === "very-large") return "Very large";
+    if (size === "large") return "Large";
+    return "Small";
+  }
+
+  function rentalImageFallbackUrl(listing) {
+    return "https://picsum.photos/seed/" + encodeURIComponent(listing.id) + "/480/300";
+  }
+
+  function rentalListingCardHtml(listing) {
+    var fallback = rentalImageFallbackUrl(listing);
+    return (
+      '<li class="hire-rental-card" data-rental-id="' +
+      escapeHtml(listing.id) +
+      '">' +
+      '<div class="hire-rental-media">' +
+      '<img class="hire-rental-image" src="' +
+      escapeHtml(listing.image) +
+      '" alt="' +
+      escapeHtml(listing.title) +
+      '" width="320" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' +
+      escapeHtml(fallback) +
+      '\';" />' +
+      '<span class="hire-rental-size hire-rental-size--' +
+      escapeHtml(listing.size) +
+      '">' +
+      escapeHtml(rentalSizeLabel(listing.size)) +
+      "</span></div>" +
+      '<div class="hire-rental-body">' +
+      '<h3 class="hire-rental-title">' +
+      escapeHtml(listing.title) +
+      "</h3>" +
+      '<p class="hire-rental-owner">Listed by ' +
+      escapeHtml(listing.owner) +
+      "</p>" +
+      '<p class="hire-rental-address">' +
+      escapeHtml(listing.address) +
+      "</p>" +
+      '<div class="hire-rental-foot">' +
+      '<span class="hire-rental-price"><strong>$' +
+      String(listing.price) +
+      "</strong> / " +
+      escapeHtml(listing.rateUnit) +
+      "</span>" +
+      '<span class="hire-rental-distance">' +
+      listing.distanceKm.toFixed(1) +
+      " km away</span>" +
+      "</div></div></li>"
+    );
+  }
+
+  function buildRentalMapItems(listings) {
+    return (listings || []).map(function (listing) {
+      return {
+        id: listing.id,
+        kind: "biz",
+        name: listing.title,
+        subtitle: listing.owner + " · $" + listing.price + "/" + listing.rateUnit,
+        distanceKm: listing.distanceKm,
+        detailHtml:
+          "<strong>" +
+          escapeHtml(rentalSizeLabel(listing.size)) +
+          "</strong> · " +
+          escapeHtml(listing.address),
+      };
+    });
+  }
+
   function filteredShopBusinesses() {
     var items = activeProductSearchTerms();
     var q = state.shopQuery.trim().toLowerCase();
@@ -4890,6 +5062,22 @@
     }).join("");
   }
 
+  function renderServiceCategories() {
+    if (!els.serviceCategories) return;
+    els.serviceCategories.innerHTML = CATEGORIES.map(function (cat) {
+      var active = cat.id === state.category ? " is-active" : "";
+      return (
+        '<button type="button" class="hire-cat-chip' +
+        active +
+        '" data-service-category="' +
+        escapeHtml(cat.id) +
+        '">' +
+        escapeHtml(cat.label) +
+        "</button>"
+      );
+    }).join("");
+  }
+
   function renderShopSellerTypes() {
     if (!els.shopSellerTypes) return;
     els.shopSellerTypes.innerHTML = SHOP_SELLER_TYPES.map(function (type) {
@@ -4904,6 +5092,67 @@
         "</button>"
       );
     }).join("");
+  }
+
+  function renderRentalCategories() {
+    if (!els.rentalCategories) return;
+    els.rentalCategories.innerHTML = RENTAL_CATEGORIES.map(function (cat) {
+      var active = cat.id === state.rentalCategory ? " is-active" : "";
+      return (
+        '<button type="button" class="hire-cat-chip' +
+        active +
+        '" data-rental-category="' +
+        escapeHtml(cat.id) +
+        '">' +
+        escapeHtml(cat.label) +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function renderRentals() {
+    if (!els.rentalGrid || !els.rentalSummary || !els.rentalEmpty) return;
+    var data = filteredRentalListings();
+    var results = data.results;
+
+    if (!results.length) {
+      els.rentalSummary.textContent = "";
+      els.rentalGrid.innerHTML = "";
+      els.rentalEmpty.hidden = false;
+      if (state.rentalQuery.trim()) {
+        els.rentalEmpty.textContent =
+          'No rentals match "' +
+          state.rentalQuery.trim() +
+          '" in your area. Try another keyword or expand your search radius.';
+      } else {
+        els.rentalEmpty.textContent =
+          "No rentals match your filters in this area. Try a different category or expand your search radius.";
+      }
+      if (state.mode === "rental") syncMap();
+      return;
+    }
+
+    els.rentalEmpty.hidden = true;
+    var smallCount = results.filter(function (item) {
+      return item.size === "small";
+    }).length;
+    var largeCount = results.filter(function (item) {
+      return item.size === "large";
+    }).length;
+    var veryLargeCount = results.filter(function (item) {
+      return item.size === "very-large";
+    }).length;
+    els.rentalSummary.textContent =
+      results.length +
+      " rentals near you · " +
+      smallCount +
+      " small · " +
+      largeCount +
+      " large · " +
+      veryLargeCount +
+      " very large";
+    els.rentalGrid.innerHTML = results.map(rentalListingCardHtml).join("");
+    if (state.mode === "rental") syncMap();
   }
 
   function renderBusinesses() {
@@ -5203,6 +5452,18 @@
         itemNoun: "seller",
         itemNounPlural: "sellers",
       });
+    } else if (state.mode === "rental") {
+      if (title) title.textContent = "Rentals near you";
+      var rentalData = filteredRentalListings();
+      var rentalIds = rentalData.results.map(function (listing) {
+        return listing.id;
+      });
+      window.StarlingBusinessMap.update({
+        items: buildRentalMapItems(rentalData.results),
+        highlightIds: rentalIds,
+        itemNoun: "rental",
+        itemNounPlural: "rentals",
+      });
     } else if (state.mode === "post") {
       if (title) {
         var equipmentPostBid = state.bidType === "good" && isEquipmentGoodsBid(loadBidDraft());
@@ -5374,6 +5635,15 @@
   function runShopSearch() {
     collectProductItems();
     var q = els.shopQueryInput ? els.shopQueryInput.value.trim() : "";
+    if (state.mode === "rental") {
+      state.rentalQuery = q;
+      renderRentals();
+      if (els.rentalPanel && q) {
+        els.rentalPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      syncMap();
+      return;
+    }
     state.shopQuery = q;
     state.shopSearchKind = q ? detectShopSearchKind(q) : null;
 
@@ -5408,20 +5678,41 @@
 
   function updateHeroSearch(mode) {
     var products = mode === "products";
-    if (els.searchForm) els.searchForm.hidden = products;
-    if (els.productSearchWrap) els.productSearchWrap.hidden = !products;
+    var rental = mode === "rental";
+    var catalog = products || rental;
+    if (els.searchForm) els.searchForm.hidden = catalog;
+    if (els.productSearchWrap) els.productSearchWrap.hidden = !catalog;
+    if (els.shopAddItem) els.shopAddItem.hidden = rental;
     document.body.classList.toggle("hire-page--shopping", products);
+    document.body.classList.toggle("hire-page--rental", rental);
+    if (els.shopQueryInput) {
+      els.shopQueryInput.placeholder = rental
+        ? "Search tools, equipment, trailers, party gear…"
+        : "Search stores, merchants, or products…";
+      if (rental) els.shopQueryInput.value = state.rentalQuery || "";
+      else if (products) els.shopQueryInput.value = state.shopQuery || "";
+    }
+    var shopHint = $("hireShopSearchHint");
+    if (shopHint) {
+      shopHint.innerHTML = rental
+        ? "Search rentals near you — tools, machinery, trailers, and more."
+        : 'Search a business to see nearby locations, or press <strong>+</strong> to add goods to your list.';
+    }
     var lede = document.querySelector(".hire-hero-lede");
     var h1 = document.querySelector(".hire-hero h1");
     if (lede) {
-      lede.textContent = products
-        ? "Browse local businesses and individual sellers near you. Fixed buy-now prices - no bidding."
-        : "Search vetted freelancers and local pros for any project-or post a job and let qualified professionals come to you.";
+      lede.textContent = rental
+        ? "Search local businesses for equipment, tools, and gear available to rent by the day or week."
+        : products
+          ? "Browse local businesses and individual sellers near you. Fixed buy-now prices - no bidding."
+          : "Search vetted freelancers and local pros for any project-or post a job and let qualified professionals come to you.";
     }
     if (h1) {
-      h1.textContent = products
-        ? "Shop local. Buy from businesses near you."
-        : "Find professionals. Post jobs. Get bids.";
+      h1.textContent = rental
+        ? "Rent what you need nearby."
+        : products
+          ? "Shop local. Buy from businesses near you."
+          : "Find professionals. Post jobs. Get bids.";
     }
   }
 
@@ -5795,6 +6086,7 @@
     var browse = mode === "browse";
     var post = mode === "post";
     var products = mode === "products";
+    var rental = mode === "rental";
     var offer = mode === "offer";
 
     if (browse) {
@@ -5809,10 +6101,12 @@
     els.modeBrowse.classList.toggle("is-active", browse);
     els.modePost.classList.toggle("is-active", post);
     if (els.modeProducts) els.modeProducts.classList.toggle("is-active", products);
+    if (els.modeRental) els.modeRental.classList.toggle("is-active", rental);
 
     els.modeBrowse.setAttribute("aria-selected", browse ? "true" : "false");
     els.modePost.setAttribute("aria-selected", post ? "true" : "false");
     if (els.modeProducts) els.modeProducts.setAttribute("aria-selected", products ? "true" : "false");
+    if (els.modeRental) els.modeRental.setAttribute("aria-selected", rental ? "true" : "false");
 
     els.browsePanel.hidden = !browse;
     els.browsePanel.classList.toggle("is-active", browse);
@@ -5835,6 +6129,10 @@
       els.productsPanel.hidden = !products;
       els.productsPanel.classList.toggle("is-active", products);
     }
+    if (els.rentalPanel) {
+      els.rentalPanel.hidden = !rental;
+      els.rentalPanel.classList.toggle("is-active", rental);
+    }
     els.offerPanel.hidden = !offer;
     els.offerPanel.classList.toggle("is-active", offer);
 
@@ -5852,6 +6150,10 @@
       renderShopSellerTypes();
       renderBusinesses();
     }
+    if (rental) {
+      renderRentalCategories();
+      renderRentals();
+    }
 
     syncMap();
   }
@@ -5862,6 +6164,8 @@
       setMode("post");
     } else if (hash === "products") {
       setMode("products");
+    } else if (hash === "rental") {
+      setMode("rental");
     } else if (hash === "offer") {
       setMode("offer");
     } else if (hash === "arbitrator") {
@@ -5886,6 +6190,19 @@
     if (els.jobCategory) {
       els.jobCategory.addEventListener("change", function () {
         state.category = els.jobCategory.value;
+        renderServiceCategories();
+        renderPros();
+        syncMap();
+      });
+    }
+
+    if (els.serviceCategories) {
+      els.serviceCategories.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-service-category]");
+        if (!btn) return;
+        state.category = btn.getAttribute("data-service-category") || "all";
+        if (els.jobCategory) els.jobCategory.value = state.category;
+        renderServiceCategories();
         renderPros();
         syncMap();
       });
@@ -5907,6 +6224,12 @@
     if (els.modeProducts) {
       els.modeProducts.addEventListener("click", function () {
         setMode("products");
+      });
+    }
+
+    if (els.modeRental) {
+      els.modeRental.addEventListener("click", function () {
+        setMode("rental");
       });
     }
 
@@ -5979,6 +6302,16 @@
       });
     }
 
+    if (els.rentalCategories) {
+      els.rentalCategories.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-rental-category]");
+        if (!btn) return;
+        state.rentalCategory = btn.getAttribute("data-rental-category") || "all";
+        renderRentalCategories();
+        renderRentals();
+      });
+    }
+
     if (els.shopSellerTypes) {
       els.shopSellerTypes.addEventListener("click", function (e) {
         var btn = e.target.closest("[data-shop-seller]");
@@ -5993,6 +6326,13 @@
       els.shopSortSelect.addEventListener("change", function () {
         state.shopSort = els.shopSortSelect.value;
         renderBusinesses();
+      });
+    }
+
+    if (els.rentalSortSelect) {
+      els.rentalSortSelect.addEventListener("change", function () {
+        state.rentalSort = els.rentalSortSelect.value;
+        renderRentals();
       });
     }
 
@@ -6331,6 +6671,7 @@
       modeBrowse: $("hireModeBrowse"),
       modePost: $("hireModePost"),
       modeProducts: $("hireModeProducts"),
+      modeRental: $("hireModeRental"),
       bidStep1: $("hireBidStep1"),
       bidTypeService: $("hireBidTypeService"),
       bidTypeGood: $("hireBidTypeGood"),
@@ -6356,6 +6697,7 @@
       browsePanel: $("hireBrowsePanel"),
       postPanel: $("hirePostPanel"),
       productsPanel: $("hireProductsPanel"),
+      rentalPanel: $("hireRentalPanel"),
       productSearchWrap: $("hireProductSearch"),
       heroShoppingList: $("hireHeroShoppingList"),
       heroProductList: $("hireHeroProductList"),
@@ -6367,9 +6709,16 @@
       shopSearchForm: $("hireShopSearchForm"),
       shopQueryInput: $("hireShopQuery"),
       shopCategories: $("hireShopCategories"),
+      serviceCategories: $("hireServiceCategories"),
       shopSellerTypes: $("hireShopSellerTypes"),
       shopSortSelect: $("hireShopSort"),
       shopGeoNote: $("hireShopGeoNote"),
+      rentalCategories: $("hireRentalCategories"),
+      rentalSummary: $("hireRentalSummary"),
+      rentalGrid: $("hireRentalGrid"),
+      rentalEmpty: $("hireRentalEmpty"),
+      rentalSortSelect: $("hireRentalSort"),
+      rentalGeoNote: $("hireRentalGeoNote"),
       offerPanel: $("hireOfferPanel"),
       offerForm: $("hireOfferForm"),
       offerNote: $("hireOfferNote"),
@@ -6397,8 +6746,11 @@
     populateProfessionTypeSelect();
     updateCategorySelectForMode();
     renderShopCategories();
+    renderRentalCategories();
+    renderServiceCategories();
     renderShopSellerTypes();
     if (els.shopSortSelect) els.shopSortSelect.value = state.shopSort;
+    if (els.rentalSortSelect) els.rentalSortSelect.value = state.rentalSort;
     updateBidFormForType(state.bidType);
 
     if (params.get("q")) {
@@ -6447,7 +6799,10 @@
       if (state.mode === "products") {
         renderBusinesses();
       }
-      if (state.mode === "browse" || state.mode === "post" || state.mode === "products") {
+      if (state.mode === "rental") {
+        renderRentals();
+      }
+      if (state.mode === "browse" || state.mode === "post" || state.mode === "products" || state.mode === "rental") {
         syncMap();
       }
     });

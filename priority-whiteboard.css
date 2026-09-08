@@ -493,6 +493,12 @@
   border-color: #000000;
 }
 
+.wb-burn-setup-textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
 .wb-burn-setup-continue {
   margin-top: 0.25rem;
   width: 100%;
@@ -1073,7 +1079,8 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
+  color: #fff;
 }
 
 .burn-stakers-face img {
@@ -1194,6 +1201,13 @@
   color: #fdba74;
 }
 
+.burn-terms-note {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #c4b5a8;
+}
+
 .burn-terms-input {
   display: block;
   width: 100%;
@@ -1212,6 +1226,11 @@
 .burn-terms-input:focus {
   outline: 2px solid #f97316;
   outline-offset: 1px;
+}
+
+.burn-terms-input[readonly] {
+  cursor: default;
+  opacity: 0.92;
 }
 
 .burn-holdings {
@@ -2568,6 +2587,7 @@
 .wb-viewport.shape-staff-tile,
 .wb-viewport.shape-video-call,
 .wb-viewport.shape-heat-map,
+.wb-viewport.shape-document,
 .wb-viewport.shape-photo {
   cursor: copy;
 }
@@ -2926,7 +2946,8 @@
 .wb-contract-shell,
 .wb-consensus-shell,
 .wb-meeting-shell,
-.wb-folder-shell {
+.wb-folder-shell,
+.wb-document-shell {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -3039,6 +3060,13 @@
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
 }
 
+.wb-document-shell {
+  border-radius: 0;
+  border: var(--wb-object-border) solid var(--wb-object-border-color);
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+}
+
 .wb-contract-marker.is-selected .wb-contract-shell {
   border-color: var(--wb-object-border-color-hover);
   box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
@@ -3050,6 +3078,11 @@
 }
 
 .wb-folder-marker.is-selected .wb-folder-shell {
+  border-color: var(--wb-object-border-color-hover);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
+}
+
+.wb-document-marker.is-selected .wb-document-shell {
   border-color: var(--wb-object-border-color-hover);
   box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
 }
@@ -3112,7 +3145,8 @@
 .wb-contract-marker:hover .wb-contract-shell,
 .wb-consensus-marker:hover .wb-consensus-shell,
 .wb-meeting-marker:hover .wb-meeting-tile,
-.wb-folder-marker:hover .wb-folder-shell {
+.wb-folder-marker:hover .wb-folder-shell,
+.wb-document-marker:hover .wb-document-shell {
   border-color: var(--wb-object-border-color-hover);
 }
 
@@ -3831,7 +3865,8 @@
 .wb-staff-tile-handle,
 .wb-textbox-handle,
 .wb-meeting-handle,
-.wb-folder-handle {
+.wb-folder-handle,
+.wb-document-handle {
   position: absolute;
   background: #fff;
   border: 3px solid #000000;
@@ -3866,7 +3901,9 @@
 .wb-meeting-marker:hover .wb-meeting-handle,
 .wb-meeting-marker.is-selected .wb-meeting-handle,
 .wb-folder-marker:hover .wb-folder-handle,
-.wb-folder-marker.is-selected .wb-folder-handle {
+.wb-folder-marker.is-selected .wb-folder-handle,
+.wb-document-marker:hover .wb-document-handle,
+.wb-document-marker.is-selected .wb-document-handle {
   opacity: 1;
   pointer-events: auto;
 }
@@ -3882,7 +3919,8 @@
 .wb-contract-marker::after,
 .wb-consensus-marker::after,
 .wb-meeting-marker::after,
-.wb-folder-marker::after {
+.wb-folder-marker::after,
+.wb-document-marker::after {
   content: "";
   position: absolute;
   inset: var(--wb-object-ring-inset);
@@ -3911,7 +3949,9 @@
 .wb-consensus-marker:hover::after,
 .wb-consensus-marker.is-selected::after,
 .wb-folder-marker:hover::after,
-.wb-folder-marker.is-selected::after {
+.wb-folder-marker.is-selected::after,
+.wb-document-marker:hover::after,
+.wb-document-marker.is-selected::after {
   border-color: var(--wb-object-ring-color);
 }
 
@@ -3991,7 +4031,15 @@
 .wb-folder-marker.is-selected .wb-folder-handle--n,
 .wb-folder-marker.is-selected .wb-folder-handle--s,
 .wb-folder-marker.is-selected .wb-folder-handle--e,
-.wb-folder-marker.is-selected .wb-folder-handle--w {
+.wb-folder-marker.is-selected .wb-folder-handle--w,
+.wb-document-marker:hover .wb-document-handle--n,
+.wb-document-marker:hover .wb-document-handle--s,
+.wb-document-marker:hover .wb-document-handle--e,
+.wb-document-marker:hover .wb-document-handle--w,
+.wb-document-marker.is-selected .wb-document-handle--n,
+.wb-document-marker.is-selected .wb-document-handle--s,
+.wb-document-marker.is-selected .wb-document-handle--e,
+.wb-document-marker.is-selected .wb-document-handle--w {
   opacity: 0;
   pointer-events: none;
 }
@@ -4013,7 +4061,9 @@
 .wb-meeting-marker:hover .wb-meeting-handle--nw,
 .wb-meeting-marker.is-selected .wb-meeting-handle--nw,
 .wb-folder-marker:hover .wb-folder-handle--nw,
-.wb-folder-marker.is-selected .wb-folder-handle--nw {
+.wb-folder-marker.is-selected .wb-folder-handle--nw,
+.wb-document-marker:hover .wb-document-handle--nw,
+.wb-document-marker.is-selected .wb-document-handle--nw {
   top: calc(-1 * var(--wb-object-handle-outset));
   left: calc(-1 * var(--wb-object-handle-outset));
 }
@@ -4035,7 +4085,9 @@
 .wb-meeting-marker:hover .wb-meeting-handle--ne,
 .wb-meeting-marker.is-selected .wb-meeting-handle--ne,
 .wb-folder-marker:hover .wb-folder-handle--ne,
-.wb-folder-marker.is-selected .wb-folder-handle--ne {
+.wb-folder-marker.is-selected .wb-folder-handle--ne,
+.wb-document-marker:hover .wb-document-handle--ne,
+.wb-document-marker.is-selected .wb-document-handle--ne {
   top: calc(-1 * var(--wb-object-handle-outset));
   right: calc(-1 * var(--wb-object-handle-outset));
 }
@@ -4057,7 +4109,9 @@
 .wb-meeting-marker:hover .wb-meeting-handle--sw,
 .wb-meeting-marker.is-selected .wb-meeting-handle--sw,
 .wb-folder-marker:hover .wb-folder-handle--sw,
-.wb-folder-marker.is-selected .wb-folder-handle--sw {
+.wb-folder-marker.is-selected .wb-folder-handle--sw,
+.wb-document-marker:hover .wb-document-handle--sw,
+.wb-document-marker.is-selected .wb-document-handle--sw {
   bottom: calc(-1 * var(--wb-object-handle-outset));
   left: calc(-1 * var(--wb-object-handle-outset));
 }
@@ -4079,7 +4133,9 @@
 .wb-meeting-marker:hover .wb-meeting-handle--se,
 .wb-meeting-marker.is-selected .wb-meeting-handle--se,
 .wb-folder-marker:hover .wb-folder-handle--se,
-.wb-folder-marker.is-selected .wb-folder-handle--se {
+.wb-folder-marker.is-selected .wb-folder-handle--se,
+.wb-document-marker:hover .wb-document-handle--se,
+.wb-document-marker.is-selected .wb-document-handle--se {
   bottom: calc(-1 * var(--wb-object-handle-outset));
   right: calc(-1 * var(--wb-object-handle-outset));
 }
@@ -4115,7 +4171,11 @@
 .wb-folder-handle--nw,
 .wb-folder-handle--ne,
 .wb-folder-handle--sw,
-.wb-folder-handle--se {
+.wb-folder-handle--se,
+.wb-document-handle--nw,
+.wb-document-handle--ne,
+.wb-document-handle--sw,
+.wb-document-handle--se {
   width: var(--wb-handle-corner);
   height: var(--wb-handle-corner);
   border-radius: 0;
@@ -4128,7 +4188,8 @@
 .wb-staff-handle--nw,
 .wb-textbox-handle--nw,
 .wb-meeting-handle--nw,
-.wb-folder-handle--nw {
+.wb-folder-handle--nw,
+.wb-document-handle--nw {
   top: var(--wb-handle-corner-offset);
   left: var(--wb-handle-corner-offset);
   cursor: nwse-resize;
@@ -4141,7 +4202,8 @@
 .wb-staff-handle--ne,
 .wb-textbox-handle--ne,
 .wb-meeting-handle--ne,
-.wb-folder-handle--ne {
+.wb-folder-handle--ne,
+.wb-document-handle--ne {
   top: var(--wb-handle-corner-offset);
   right: var(--wb-handle-corner-offset);
   cursor: nesw-resize;
@@ -4154,7 +4216,8 @@
 .wb-staff-handle--sw,
 .wb-textbox-handle--sw,
 .wb-meeting-handle--sw,
-.wb-folder-handle--sw {
+.wb-folder-handle--sw,
+.wb-document-handle--sw {
   bottom: var(--wb-handle-corner-offset);
   left: var(--wb-handle-corner-offset);
   cursor: nesw-resize;
@@ -4167,7 +4230,8 @@
 .wb-staff-handle--se,
 .wb-textbox-handle--se,
 .wb-meeting-handle--se,
-.wb-folder-handle--se {
+.wb-folder-handle--se,
+.wb-document-handle--se {
   bottom: var(--wb-handle-corner-offset);
   right: var(--wb-handle-corner-offset);
   cursor: nwse-resize;
@@ -5674,6 +5738,10 @@
   cursor: pointer;
 }
 
+.wb-context-menu-item[hidden] {
+  display: none !important;
+}
+
 .wb-context-menu-item:hover,
 .wb-context-menu-item:focus {
   background: #fef2f2;
@@ -5792,6 +5860,93 @@
   background: transparent;
   box-shadow: none;
   color: #1c1917;
+}
+
+.wb-documents-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  z-index: 5;
+}
+
+.wb-document-marker {
+  position: absolute;
+  pointer-events: auto;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.wb-document-marker:hover .wb-document-shell {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
+}
+
+.wb-document-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0.35rem 0.3rem 0.5rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: default;
+  user-select: none;
+  box-sizing: border-box;
+  font: inherit;
+  text-align: center;
+}
+
+.wb-document-icon {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.wb-document-icon-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.18));
+  transition: filter 0.2s ease;
+}
+
+.wb-document-marker:hover .wb-document-icon {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.wb-document-marker:hover .wb-document-icon-svg,
+.wb-document-marker.is-selected .wb-document-icon-svg {
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.24));
+}
+
+.wb-document-name {
+  flex-shrink: 0;
+  max-width: calc(100% - 0.2rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  text-align: center;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+}
+
+.wb-document-marker:hover .wb-document-name,
+.wb-document-marker.is-selected .wb-document-name {
+  color: #0f172a;
 }
 
 .wb-folder-rename-dialog {

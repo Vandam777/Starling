@@ -79,7 +79,7 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 0.65rem 0;
-  border-bottom: 1px solid rgba(48, 54, 61, 0.65);
+  border-bottom: 1px solid var(--ready-border);
 }
 
 .team-ready-row:last-child {
@@ -101,7 +101,8 @@
   font-size: 0.9375rem;
   font-weight: 600;
   text-align: right;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--ready-text);
+  max-width: 62%;
 }
 
 .team-ready-row--mission {
@@ -115,7 +116,7 @@
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--ready-text);
 }
 
 .team-ready-footer {
@@ -129,7 +130,7 @@
 .team-ready-back {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--ready-text-muted);
   text-decoration: none;
 }
 

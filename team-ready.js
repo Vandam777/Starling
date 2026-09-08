@@ -2,7 +2,8 @@
   var CONSENSUS_LABELS = {
     "democratic-plus": "Democratic +",
     democratic: "Democratic vote",
-    authoritarian: "Authoritarian",
+    authoritarian: "Dictatorship",
+    dictatorship: "Dictatorship",
     delegate: "Delegate system",
     consensus: "Full consensus",
     supermajority: "Supermajority",
@@ -19,10 +20,36 @@
   var summaryVoteTime = document.getElementById("summary-vote-time");
   var summaryLaunch = document.getElementById("summary-launch");
 
+  var summaryTeamType = document.getElementById("summary-team-type");
   var teamName = "";
   var teamMission = "";
+  var teamCategory = "";
   var consensusKey = "";
   var voteDays = "3";
+
+  var CATEGORY_LABELS = {
+    charity: "Charity & causes",
+    business: "Business ventures",
+    bulk: "Bulk buying & deals",
+    neighborhood: "Neighborhood projects",
+    learning: "Learning & skills",
+    food: "Food & retail co-ops",
+    private: "Private",
+  };
+
+  var CATEGORY_EMOJI = {
+    charity: "❤️",
+    business: "💼",
+    bulk: "📦",
+    neighborhood: "🏘️",
+    learning: "📚",
+    food: "🥕",
+    private: "🔒",
+  };
+
+  function skipsVoteTime(consensusKey) {
+    return consensusKey === "dictatorship" || consensusKey === "authoritarian";
+  }
 
   function readDraft(key) {
     try {
@@ -35,6 +62,7 @@
   function guardOnboarding() {
     teamName = readDraft("starling-draft-team-name") || "";
     teamMission = readDraft("starling-draft-team-mission") || "";
+    teamCategory = readDraft("starling-draft-team-category") || "";
     consensusKey = readDraft("starling-draft-consensus-system") || "";
     voteDays = readDraft("starling-draft-vote-min-days") || "";
 
@@ -42,11 +70,15 @@
       window.location.replace("create-team.html");
       return false;
     }
+    if (!teamCategory) {
+      window.location.replace("create-team-type.html");
+      return false;
+    }
     if (!consensusKey) {
       window.location.replace("consensus-system.html");
       return false;
     }
-    if (!voteDays) {
+    if (!voteDays && !skipsVoteTime(consensusKey)) {
       window.location.replace("vote-time.html");
       return false;
     }
@@ -64,7 +96,18 @@
     return CONSENSUS_LABELS[consensusKey] || consensusKey;
   }
 
+  function teamTypeLabel(category) {
+    return CATEGORY_LABELS[category] || category || "Team";
+  }
+
+  function teamTypeEmoji(category) {
+    return CATEGORY_EMOJI[category] || "🐦";
+  }
+
   function formatVoteDays(days) {
+    if (days === "none" || skipsVoteTime(consensusKey)) {
+      return "Not applicable — leader decides";
+    }
     return days === "1" ? "1 day" : days + " days";
   }
 
@@ -103,6 +146,9 @@
     if (summaryTeamName) {
       summaryTeamName.textContent = teamName;
     }
+    if (summaryTeamType) {
+      summaryTeamType.textContent = teamTypeLabel(teamCategory);
+    }
     if (summaryMission) {
       summaryMission.textContent = teamMission;
     }
@@ -122,6 +168,12 @@
 
   populateSummary();
 
+  function flushTeamStorage() {
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
+    }
+  }
+
   function saveActiveTeam() {
     var launchDate = readDraft("starling-draft-launch-date") || defaultLaunchDate();
     var teamId = "team-" + Date.now().toString(36);
@@ -130,16 +182,18 @@
       id: teamId,
       name: teamName,
       mission: teamMission,
+      category: teamCategory,
+      groupType: teamCategory,
       consensus: consensusKey,
       consensusLabel: consensusDisplayLabel(),
-      voteDays: voteDays,
+      voteDays: skipsVoteTime(consensusKey) ? "none" : voteDays,
       launchDate: launchDate,
       maxMembers: 50,
       members: [
         {
           id: "u-self",
           name: "You",
-          emoji: "🐦",
+          emoji: teamTypeEmoji(teamCategory),
           role: "founder",
           rank: "president",
           color: "#000000",
@@ -151,13 +205,13 @@
       announcements: [],
       pendingInvites: [],
       priorities: [],
-      isPublic: false,
+      isPublic: teamCategory !== "private",
       source: "created",
       emptyTeamInitialized: true,
       role: "founder",
       groupName: teamName,
       memberCount: 1,
-      emoji: "🐦",
+      emoji: teamTypeEmoji(teamCategory),
       joinedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
     };
@@ -168,19 +222,26 @@
         !window.StarlingUserTeams.canAccessTeamData()
       ) {
         window.location.href = "auth.html#signin";
-        return;
+        return false;
       }
-      window.StarlingUserTeams.upsertTeam(team);
+      if (!window.StarlingUserTeams.upsertTeam(team)) {
+        window.alert("Could not save your team. Please try again.");
+        return false;
+      }
     } else {
       try {
         localStorage.setItem("starling-active-team", JSON.stringify(team));
       } catch (e) {
-        /* storage full or unavailable */
+        window.alert("Could not save your team. Please try again.");
+        return false;
       }
     }
 
+    flushTeamStorage();
+
     try {
       sessionStorage.removeItem("starling-draft-team-name");
+      sessionStorage.removeItem("starling-draft-team-category");
       sessionStorage.removeItem("starling-draft-team-mission");
       sessionStorage.removeItem("starling-draft-consensus-system");
       sessionStorage.removeItem("starling-draft-vote-min-days");
@@ -188,13 +249,15 @@
     } catch (e2) {
       /* ignore */
     }
+
+    return true;
   }
 
   if (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      saveActiveTeam();
-      window.location.href = "team-page.html";
+      if (!saveActiveTeam()) return;
+      window.location.href = "my-teams.html";
     });
   }
 })();

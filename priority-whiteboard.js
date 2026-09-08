@@ -18,6 +18,7 @@
     { id: "supermajority", label: "Supermajority", tagline: "Two-thirds or more" },
     { id: "fist-to-five", label: "Fist to five", tagline: "Quick confidence rating" },
     { id: "rotating", label: "Rotating leadership", tagline: "Turn-based authority" },
+    { id: "dictatorship", label: "Dictatorship", tagline: "Benevolent leadership" },
   ];
 
   var CONSENSUS_ICON_PATHS = {
@@ -49,12 +50,14 @@
     rotating:
       '<path d="M12 4.5v3.5M12 16v3.5M4.5 12h3.5M16 12h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
       '<path d="M7.5 7.5l2.5 2.5M14 14l2.5 2.5M16.5 7.5l-2.5 2.5M9.5 14l-2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    dictatorship:
+      '<path d="M7 5h10v3.5l-5 2.5-5-2.5V5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M12 11.5v7.5M9.5 19h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
   };
 
   var CONTRACT_SCROLL_ICON_SRC = "assets/contract-scroll-icon.png";
   var TEAM_VAULT_ICON_SRC = "assets/team-vault-icon.png";
   var TEAM_VAULT_OPEN_ICON_SRC = "assets/team-vault-icon-open.png";
-  var BURN_CONTRACT_ICON_SRC = "assets/burn-contract-icon.png";
 
   var TEAM_VAULT_TYPE = {
     id: "team-vault",
@@ -94,17 +97,6 @@
       return (
         '<img class="wb-contract-team-vault-icon" src="' +
         TEAM_VAULT_ICON_SRC +
-        '" width="' +
-        iconSize +
-        '" height="' +
-        iconSize +
-        '" alt="" aria-hidden="true" draggable="false" />'
-      );
-    }
-    if (isBurnContractType(typeId)) {
-      return (
-        '<img class="wb-contract-burn-icon" src="' +
-        BURN_CONTRACT_ICON_SRC +
         '" width="' +
         iconSize +
         '" height="' +
@@ -504,10 +496,6 @@
   var TEAM_VAULT_MARKER_LABEL = 12;
   var TEAM_VAULT_MARKER_W = TEAM_VAULT_MARKER_ICON + 4;
   var TEAM_VAULT_MARKER_H = TEAM_VAULT_MARKER_ICON + 20;
-  var BURN_MARKER_ICON = 128;
-  var BURN_MARKER_LABEL = 12;
-  var BURN_MARKER_W = BURN_MARKER_ICON + 4;
-  var BURN_MARKER_H = BURN_MARKER_ICON + 20;
   var AGREEMENT_BUBBLE_GAP = 22;
   var AGREEMENT_STAFF_PAD = 7;
   var AGREEMENT_CONTRACT_PAD = 6;
@@ -517,6 +505,11 @@
   var FOLDER_MARKER_H = 96;
   var FOLDER_MIN_W = 56;
   var FOLDER_MIN_H = 48;
+
+  var DOCUMENT_MARKER_W = 80;
+  var DOCUMENT_MARKER_H = 96;
+  var DOCUMENT_MIN_W = 52;
+  var DOCUMENT_MIN_H = 56;
 
   var CONSENSUS_MARKER_W = 176;
   var CONSENSUS_MARKER_H = 96;
@@ -814,8 +807,13 @@
   var selectedFolderId = null;
   var folderDrag = null;
   var folderResize = null;
+  var selectedDocumentId = null;
+  var documentDrag = null;
+  var documentResize = null;
+  var suppressDocumentBodyClick = false;
   var pendingFolderPos = null;
   var pendingRenameFolderId = null;
+  var pendingRenameType = "folder";
   var expandedMeetingId = null;
   var suppressMeetingChipClick = false;
   var connectorPopoverOpen = false;
@@ -864,6 +862,7 @@
     burnSetupForm: document.getElementById("wb-burn-setup-form"),
     burnMinCashInput: document.getElementById("wb-burn-min-cash"),
     burnMinNftSelect: document.getElementById("wb-burn-min-nft"),
+    burnAgreementInput: document.getElementById("wb-burn-agreement"),
     contractVaultList: document.getElementById("wb-contract-vault-list"),
     contractTypesList: document.getElementById("wb-contract-types"),
     consensusBtn: document.getElementById("wb-consensus-btn"),
@@ -935,6 +934,7 @@
     meetingLinkInput: document.getElementById("wb-meeting-link"),
     meetingsLayer: document.getElementById("wb-meetings-layer"),
     foldersLayer: document.getElementById("wb-folders-layer"),
+    documentsLayer: document.getElementById("wb-documents-layer"),
     connectorBtn: document.getElementById("wb-connector-btn"),
     connectorPopover: document.getElementById("wb-connector-popover"),
     connectorWidthInput: document.getElementById("wb-connector-width"),
@@ -947,6 +947,8 @@
     contextRenameFolder: document.getElementById("wb-context-rename-folder"),
     folderRenameDialog: document.getElementById("wb-folder-rename-dialog"),
     folderRenameForm: document.getElementById("wb-folder-rename-form"),
+    folderRenameTitle: document.getElementById("wb-folder-rename-title"),
+    folderRenameLabel: document.querySelector('label[for="wb-folder-rename-input"]'),
     folderRenameInput: document.getElementById("wb-folder-rename-input"),
     folderRenameCancel: document.getElementById("wb-folder-rename-cancel"),
     contractDocDialog: document.getElementById("wb-contract-doc-dialog"),
@@ -1101,11 +1103,31 @@
     writeStorage(STORAGE_KEY, JSON.stringify(team));
   }
 
+  function persistBoardNow() {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    var saved = false;
+    if (
+      team &&
+      priority &&
+      board &&
+      window.StarlingPriorities &&
+      typeof window.StarlingPriorities.saveWhiteboard === "function"
+    ) {
+      saved = window.StarlingPriorities.saveWhiteboard(team, priority.id, board);
+    }
+    if (!saved) saveTeam();
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
+    }
+  }
+
   function scheduleSave() {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      saveTeam();
-      saveTimer = null;
+      persistBoardNow();
     }, SAVE_DELAY);
   }
 
@@ -1323,6 +1345,7 @@
     if (el.staffLayer) el.staffLayer.style.transform = transform;
     if (el.meetingsLayer) el.meetingsLayer.style.transform = transform;
     if (el.foldersLayer) el.foldersLayer.style.transform = transform;
+    if (el.documentsLayer) el.documentsLayer.style.transform = transform;
     if (el.connectorsLayer) el.connectorsLayer.style.transform = transform;
   }
 
@@ -1370,6 +1393,7 @@
     if (ref.type === "staff-tile") return findStaffTileItem(ref.id);
     if (ref.type === "meeting") return findMeetingItem(ref.id);
     if (ref.type === "folder") return findFolderItem(ref.id);
+    if (ref.type === "document") return findDocumentItem(ref.id);
     return null;
   }
 
@@ -1459,6 +1483,14 @@
         height: item.height || FOLDER_MARKER_H,
       };
     }
+    if (type === "document") {
+      return {
+        x: item.x,
+        y: item.y,
+        width: item.width || DOCUMENT_MARKER_W,
+        height: item.height || DOCUMENT_MARKER_H,
+      };
+    }
     return null;
   }
 
@@ -1536,6 +1568,9 @@
     });
     (board.folders || []).forEach(function (item) {
       fn(item, "folder");
+    });
+    (board.documents || []).forEach(function (item) {
+      fn(item, "document");
     });
   }
 
@@ -1662,6 +1697,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     var item = findConnectorItem(id);
     if (item) syncConnectorWidthControl(item.width);
     renderAllConnectors();
@@ -2223,6 +2259,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-stroke-group").forEach(function (group) {
       group.classList.toggle("is-selected", group.getAttribute("data-id") === id);
     });
@@ -2573,9 +2610,6 @@
     if (typeId === TEAM_VAULT_TYPE.id) {
       return { w: TEAM_VAULT_MARKER_W, h: TEAM_VAULT_MARKER_H };
     }
-    if (isBurnContractType(typeId)) {
-      return { w: BURN_MARKER_W, h: BURN_MARKER_H };
-    }
     return { w: CONTRACT_MARKER_W, h: CONTRACT_MARKER_H };
   }
 
@@ -2604,13 +2638,11 @@
 
   function contractMarkerIconSize(typeId) {
     if (typeId === TEAM_VAULT_TYPE.id) return TEAM_VAULT_MARKER_ICON;
-    if (isBurnContractType(typeId)) return BURN_MARKER_ICON;
     return CONTRACT_MARKER_ICON;
   }
 
   function contractMarkerLabelSize(typeId) {
     if (typeId === TEAM_VAULT_TYPE.id) return TEAM_VAULT_MARKER_LABEL;
-    if (isBurnContractType(typeId)) return BURN_MARKER_LABEL;
     return 7;
   }
 
@@ -2622,7 +2654,7 @@
     markerEl.style.width = bounds.w + "px";
     markerEl.style.height = bounds.h + "px";
     var shellEl = markerEl.querySelector(".wb-contract-shell");
-    if (shellEl && item.typeId !== TEAM_VAULT_TYPE.id && !isBurnContractType(item.typeId)) {
+    if (shellEl && item.typeId !== TEAM_VAULT_TYPE.id) {
       applyObjectMoveBarScale(
         shellEl,
         Math.max(
@@ -2697,6 +2729,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-contract-marker").forEach(function (marker) {
       marker.classList.toggle("is-selected", marker.getAttribute("data-id") === id);
     });
@@ -2718,9 +2751,9 @@
     function onMarkerPointerDown(e) {
       if (e.button !== 0) return;
       e.stopPropagation();
-      if (isTeamVault || isBurn) e.preventDefault();
+      if (isTeamVault) e.preventDefault();
       selectContractMarker(item.id);
-      if (isTeamVault || isBurn) beginContractMarkerDrag(e, item);
+      if (isTeamVault) beginContractMarkerDrag(e, item);
     }
 
     markerEl.addEventListener("mousedown", onMarkerPointerDown);
@@ -2745,7 +2778,7 @@
       openContractDocument(item.id);
     });
 
-    if (!isTeamVault && !isBurn) {
+    if (!isTeamVault) {
       bindObjectMoveBar(markerEl, item, {
         select: selectContractMarker,
         startDrag: function (e) {
@@ -2764,9 +2797,6 @@
     if (typeId === TEAM_VAULT_TYPE.id) {
       markerEl.classList.add("wb-contract-marker--team-vault");
     }
-    if (isBurnContractType(typeId)) {
-      markerEl.classList.add("wb-contract-marker--burn");
-    }
     markerEl.setAttribute("data-id", item.id);
     var linkTitle =
       typeId === TEAM_VAULT_TYPE.id
@@ -2776,7 +2806,7 @@
           : label;
     markerEl.innerHTML =
       '<div class="wb-contract-shell">' +
-      (typeId === TEAM_VAULT_TYPE.id || isBurnContractType(typeId) ? "" : objectMoveBarHtml()) +
+      (typeId === TEAM_VAULT_TYPE.id ? "" : objectMoveBarHtml()) +
       '<a href="' +
       href +
       '" class="wb-contract-link" title="' +
@@ -2788,9 +2818,6 @@
       '<span class="wb-contract-link-label"></span>' +
       (typeId === TEAM_VAULT_TYPE.id
         ? '<span class="wb-contract-vault-safety-light" aria-hidden="true"></span>'
-        : "") +
-      (isBurnContractType(typeId)
-        ? '<span class="wb-contract-burn-ember" aria-hidden="true"></span>'
         : "") +
       "</a>" +
       "</div>";
@@ -2998,6 +3025,7 @@
     deselectStaffWidget();
     deselectStaffTile();
     deselectMeetingMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-folder-marker").forEach(function (marker) {
       marker.classList.toggle("is-selected", marker.getAttribute("data-id") === id);
     });
@@ -3125,6 +3153,385 @@
     folderResize = null;
   }
 
+  function generateDocumentId() {
+    return "doc-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+  }
+
+  function findDocumentItem(id) {
+    return (board.documents || []).find(function (d) {
+      return d.id === id;
+    });
+  }
+
+  function uniqueDocumentName() {
+    var documents = board.documents || [];
+    var base = "Document";
+    var names = documents.map(function (d) {
+      return (d.name || "").toLowerCase();
+    });
+    if (names.indexOf(base.toLowerCase()) === -1) return base;
+    var n = 2;
+    while (names.indexOf((base + " (" + n + ")").toLowerCase()) !== -1) n++;
+    return base + " (" + n + ")";
+  }
+
+  function documentMarkerIconWidth(item) {
+    var w = item.width || DOCUMENT_MARKER_W;
+    var h = item.height || DOCUMENT_MARKER_H;
+    var iconH = documentMarkerIconHeight(item);
+    return Math.max(14, Math.min(Math.round(w * 0.55), Math.round(iconH * 0.85)));
+  }
+
+  function documentMarkerIconHeight(item) {
+    var w = item.width || DOCUMENT_MARKER_W;
+    var h = item.height || DOCUMENT_MARKER_H;
+    var scale = documentMarkerScale(item);
+    var moveApprox = 18 * Math.max(0.55, Math.min(1, scale));
+    var labelPx = documentMarkerLabelSize(item);
+    var bodyPad = Math.max(4, Math.round(10 * scale));
+    var gap = Math.max(2, Math.round(6 * scale));
+    var avail = h - moveApprox - bodyPad - gap - labelPx * 1.25 - 4;
+    return Math.max(14, Math.min(Math.round(h * 0.45), Math.floor(avail)));
+  }
+
+  function documentMarkerScale(item) {
+    var w = item.width || DOCUMENT_MARKER_W;
+    var h = item.height || DOCUMENT_MARKER_H;
+    return Math.max(0.4, Math.min(1.4, Math.min(w / DOCUMENT_MARKER_W, h / DOCUMENT_MARKER_H)));
+  }
+
+  function documentMarkerLabelSize(item) {
+    var w = item.width || DOCUMENT_MARKER_W;
+    var scale = documentMarkerScale(item);
+    var byScale = Math.round(11 * scale);
+    var byWidth = Math.floor(w * 0.135);
+    return Math.max(6, Math.min(15, byScale, byWidth));
+  }
+
+  function documentMarkerIconHtml(item) {
+    var gid = "wb-doc-grad-" + String(item.id || "new").replace(/[^a-zA-Z0-9_-]/g, "");
+    return (
+      '<span class="wb-document-icon" aria-hidden="true">' +
+      '<svg class="wb-document-icon-svg" viewBox="0 0 48 58" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      "<defs>" +
+      '<linearGradient id="' +
+      gid +
+      '-page" x1="24" y1="2" x2="24" y2="56" gradientUnits="userSpaceOnUse">' +
+      '<stop stop-color="#FFFFFF"/>' +
+      '<stop offset="1" stop-color="#F1F5F9"/>' +
+      "</linearGradient>" +
+      '<linearGradient id="' +
+      gid +
+      '-fold" x1="34" y1="2" x2="46" y2="14" gradientUnits="userSpaceOnUse">' +
+      '<stop stop-color="#BFDBFE"/>' +
+      '<stop offset="1" stop-color="#60A5FA"/>' +
+      "</linearGradient>" +
+      "</defs>" +
+      '<path d="M8 4H30L42 16V52C42 53.1046 41.1046 54 40 54H8C6.89543 54 6 53.1046 6 52V6C6 4.89543 6.89543 4 8 4Z" fill="url(#' +
+      gid +
+      '-page)" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<path d="M30 4V14C30 15.1046 30.8954 16 32 16H42" fill="url(#' +
+      gid +
+      '-fold)" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<path d="M14 24H34" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M14 31H34" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M14 38H28" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>' +
+      "</svg></span>"
+    );
+  }
+
+  function applyDocumentMarkerStyles(markerEl, item) {
+    var width = item.width || DOCUMENT_MARKER_W;
+    var height = item.height || DOCUMENT_MARKER_H;
+    var scale = documentMarkerScale(item);
+    var moveScale = Math.max(0.55, Math.min(1, scale));
+    var labelPx = documentMarkerLabelSize(item);
+    markerEl.style.left = item.x + "px";
+    markerEl.style.top = item.y + "px";
+    markerEl.style.width = width + "px";
+    markerEl.style.height = height + "px";
+
+    var shellEl = markerEl.querySelector(".wb-document-shell");
+    if (shellEl) {
+      shellEl.style.setProperty("--wb-object-move-scale", String(moveScale));
+    }
+
+    var bodyEl = markerEl.querySelector(".wb-document-body");
+    if (bodyEl) {
+      bodyEl.setAttribute("aria-label", item.name || "Document");
+      bodyEl.style.gap = Math.max(2, Math.round(6 * scale)) + "px";
+      bodyEl.style.padding =
+        Math.max(2, Math.round(5 * scale)) +
+        "px " +
+        Math.max(2, Math.round(4 * scale)) +
+        "px " +
+        Math.max(3, Math.round(7 * scale)) +
+        "px";
+    }
+
+    var iconEl = markerEl.querySelector(".wb-document-icon");
+    if (iconEl) {
+      iconEl.style.width = documentMarkerIconWidth(item) + "px";
+      iconEl.style.height = documentMarkerIconHeight(item) + "px";
+    }
+    var nameEl = markerEl.querySelector(".wb-document-name");
+    if (nameEl) {
+      nameEl.textContent = item.name || "Document";
+      nameEl.style.fontSize = labelPx + "px";
+      nameEl.style.lineHeight = "1.15";
+    }
+  }
+
+  function createDocumentMarkerEl(item) {
+    var markerEl = document.createElement("div");
+    markerEl.className = "wb-document-marker";
+    markerEl.setAttribute("data-id", item.id);
+    markerEl.innerHTML =
+      '<div class="wb-document-shell">' +
+      objectMoveBarHtml() +
+      '<button type="button" class="wb-document-body" aria-label="' +
+      escapeHtml(item.name || "Document") +
+      '">' +
+      documentMarkerIconHtml(item) +
+      '<span class="wb-document-name">' +
+      escapeHtml(item.name || "Document") +
+      "</span>" +
+      "</button>" +
+      "</div>" +
+      resizeHandlesHtml("wb-document");
+    applyDocumentMarkerStyles(markerEl, item);
+    bindDocumentMarker(markerEl, item);
+    return markerEl;
+  }
+
+  function bindDocumentMarker(markerEl, item) {
+    var bodyEl = markerEl.querySelector(".wb-document-body");
+    if (!bodyEl) return;
+
+    markerEl.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      selectDocumentMarker(item.id);
+    });
+
+    bodyEl.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      if (e.target.closest(".wb-document-handle")) return;
+      e.stopPropagation();
+      selectDocumentMarker(item.id);
+    });
+
+    bodyEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (suppressDocumentBodyClick) return;
+      openBoardDocument(item.id);
+    });
+
+    bindObjectMoveBar(markerEl, item, {
+      select: selectDocumentMarker,
+      startDrag: function (e) {
+        documentDrag = {
+          id: item.id,
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: item.x,
+          origY: item.y,
+          moved: false,
+        };
+      },
+    });
+
+    markerEl.querySelectorAll(".wb-document-handle").forEach(function (handle) {
+      handle.addEventListener("mousedown", function (e) {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        e.preventDefault();
+        selectDocumentMarker(item.id);
+        documentResize = {
+          id: item.id,
+          corner: handle.getAttribute("data-handle"),
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: item.x,
+          origY: item.y,
+          origW: item.width || DOCUMENT_MARKER_W,
+          origH: item.height || DOCUMENT_MARKER_H,
+        };
+      });
+    });
+  }
+
+  function selectDocumentMarker(id) {
+    selectedDocumentId = id;
+    deselectConnector();
+    deselectStroke();
+    deselectTextBox();
+    deselectContractMarker();
+    deselectConsensusMarker();
+    deselectPollWidget();
+    deselectHeatMapWidget();
+    deselectPhotoWidget();
+    deselectHireWidget();
+    deselectStaffWidget();
+    deselectStaffTile();
+    deselectMeetingMarker();
+    deselectFolderMarker();
+    document.querySelectorAll(".wb-document-marker").forEach(function (marker) {
+      marker.classList.toggle("is-selected", marker.getAttribute("data-id") === id);
+    });
+  }
+
+  function deselectDocumentMarker() {
+    selectedDocumentId = null;
+    document.querySelectorAll(".wb-document-marker").forEach(function (marker) {
+      marker.classList.remove("is-selected");
+    });
+  }
+
+  function removeDocumentMarkerEl(id) {
+    if (!el.documentsLayer) return;
+    var node = el.documentsLayer.querySelector('[data-id="' + id + '"]');
+    if (node) node.remove();
+  }
+
+  function renderDocumentMarker(item) {
+    if (!el.documentsLayer) return;
+    removeDocumentMarkerEl(item.id);
+    el.documentsLayer.appendChild(createDocumentMarkerEl(item));
+  }
+
+  function renderAllDocumentMarkers() {
+    if (!el.documentsLayer) return;
+    el.documentsLayer.innerHTML = "";
+    (board.documents || []).forEach(renderDocumentMarker);
+    if (selectedDocumentId && findDocumentItem(selectedDocumentId)) {
+      selectDocumentMarker(selectedDocumentId);
+    } else {
+      deselectDocumentMarker();
+    }
+  }
+
+  function placeDocumentMarker(worldX, worldY) {
+    var item = {
+      id: generateDocumentId(),
+      name: uniqueDocumentName(),
+      body: "",
+      x: worldX - DOCUMENT_MARKER_W / 2,
+      y: worldY - DOCUMENT_MARKER_H / 2,
+      width: DOCUMENT_MARKER_W,
+      height: DOCUMENT_MARKER_H,
+    };
+    if (!board.documents) board.documents = [];
+    board.documents.push(item);
+    pushHistory("document");
+    renderDocumentMarker(item);
+    selectDocumentMarker(item.id);
+    scheduleSave();
+    activatePanAfterFloatUse();
+  }
+
+  function deleteBoardDocument(id) {
+    if (!board.documents) return;
+    var idx = board.documents.findIndex(function (d) {
+      return d.id === id;
+    });
+    if (idx < 0) return;
+    board.documents.splice(idx, 1);
+    if (selectedDocumentId === id) deselectDocumentMarker();
+    removeDocumentMarkerEl(id);
+    removeConnectorsLinkedToObject("document", id);
+    scheduleSave();
+  }
+
+  function onDocumentPointerMove(e) {
+    if (documentDrag) {
+      var item = findDocumentItem(documentDrag.id);
+      if (!item) return;
+      var dx = (e.clientX - documentDrag.startX) / board.zoom;
+      var dy = (e.clientY - documentDrag.startY) / board.zoom;
+      if (!documentDrag.moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+        documentDrag.moved = true;
+      }
+      item.x = documentDrag.origX + dx;
+      item.y = documentDrag.origY + dy;
+      var markerEl = el.documentsLayer.querySelector('[data-id="' + item.id + '"]');
+      if (markerEl) applyDocumentMarkerStyles(markerEl, item);
+      renderAllConnectors();
+      scheduleSave();
+      return;
+    }
+
+    if (documentResize) {
+      var rItem = findDocumentItem(documentResize.id);
+      if (!rItem) return;
+      var rdx = (e.clientX - documentResize.startX) / board.zoom;
+      var rdy = (e.clientY - documentResize.startY) / board.zoom;
+      var x = documentResize.origX;
+      var y = documentResize.origY;
+      var w = documentResize.origW;
+      var h = documentResize.origH;
+
+      if (documentResize.corner.indexOf("e") >= 0) w = documentResize.origW + rdx;
+      if (documentResize.corner.indexOf("w") >= 0) {
+        w = documentResize.origW - rdx;
+        x = documentResize.origX + rdx;
+      }
+      if (documentResize.corner.indexOf("s") >= 0) h = documentResize.origH + rdy;
+      if (documentResize.corner.indexOf("n") >= 0) {
+        h = documentResize.origH - rdy;
+        y = documentResize.origY + rdy;
+      }
+
+      if (w < DOCUMENT_MIN_W) {
+        if (documentResize.corner.indexOf("w") >= 0) x -= DOCUMENT_MIN_W - w;
+        w = DOCUMENT_MIN_W;
+      }
+      if (h < DOCUMENT_MIN_H) {
+        if (documentResize.corner.indexOf("n") >= 0) y -= DOCUMENT_MIN_H - h;
+        h = DOCUMENT_MIN_H;
+      }
+
+      rItem.x = x;
+      rItem.y = y;
+      rItem.width = w;
+      rItem.height = h;
+      var rMarker = el.documentsLayer.querySelector('[data-id="' + rItem.id + '"]');
+      if (rMarker) applyDocumentMarkerStyles(rMarker, rItem);
+      renderAllConnectors();
+      scheduleSave();
+    }
+  }
+
+  function endDocumentInteraction() {
+    if (documentDrag && documentDrag.moved) {
+      suppressDocumentBodyClick = true;
+      window.setTimeout(function () {
+        suppressDocumentBodyClick = false;
+      }, 0);
+    }
+    documentDrag = null;
+    documentResize = null;
+  }
+
+  function boardDocumentUrl(docId) {
+    if (!team || !priority || !docId) return "board-document.html";
+    return (
+      "board-document.html?id=" +
+      encodeURIComponent(team.id) +
+      "&priority=" +
+      encodeURIComponent(priority.id) +
+      "&doc=" +
+      encodeURIComponent(docId)
+    );
+  }
+
+  function openBoardDocument(docId) {
+    if (!findDocumentItem(docId)) return;
+    persistBoardNow();
+    window.location.href = boardDocumentUrl(docId);
+  }
+
   function handleNewFolderFromMenu() {
     var pos = pendingFolderPos;
     closeContextMenu();
@@ -3162,6 +3569,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
   }
 
   function handleBoardOpenSpaceClick(event) {
@@ -3201,13 +3609,42 @@
     scheduleSave();
   }
 
+  function applyDocumentName(doc, name) {
+    if (!doc) return;
+    var next = (name || "").trim();
+    if (!next) return;
+    doc.name = next;
+    var markerEl =
+      el.documentsLayer && el.documentsLayer.querySelector('[data-id="' + doc.id + '"]');
+    if (markerEl) {
+      applyDocumentMarkerStyles(markerEl, doc);
+      var bodyEl = markerEl.querySelector(".wb-document-body");
+      if (bodyEl) bodyEl.setAttribute("aria-label", next);
+    }
+    scheduleSave();
+  }
+
   function openFolderRenameDialog(folderId) {
-    var folder = findFolderItem(folderId);
-    if (!folder || !el.folderRenameDialog) return;
-    pendingRenameFolderId = folderId;
+    openBoardRenameDialog("folder", folderId);
+  }
+
+  function openBoardRenameDialog(type, id) {
+    var item =
+      type === "document" ? findDocumentItem(id) : findFolderItem(id);
+    if (!item || !el.folderRenameDialog) return;
+    pendingRenameType = type === "document" ? "document" : "folder";
+    pendingRenameFolderId = id;
     closeContextMenu();
+    var isDocument = pendingRenameType === "document";
+    if (el.folderRenameTitle) {
+      el.folderRenameTitle.textContent = isDocument ? "Rename document" : "Rename folder";
+    }
+    if (el.folderRenameLabel) {
+      el.folderRenameLabel.textContent = isDocument ? "Document name" : "Folder name";
+    }
     if (el.folderRenameInput) {
-      el.folderRenameInput.value = folder.name || "New folder";
+      el.folderRenameInput.value =
+        item.name || (isDocument ? "Document" : "New folder");
     }
     if (typeof el.folderRenameDialog.showModal !== "function") return;
     el.folderRenameDialog.showModal();
@@ -3220,6 +3657,7 @@
 
   function closeFolderRenameDialog() {
     pendingRenameFolderId = null;
+    pendingRenameType = "folder";
     if (el.folderRenameDialog && el.folderRenameDialog.open) {
       el.folderRenameDialog.close();
     }
@@ -3227,11 +3665,17 @@
 
   function submitFolderRename() {
     if (!pendingRenameFolderId) return;
-    var folder = findFolderItem(pendingRenameFolderId);
+    var type = pendingRenameType;
+    var id = pendingRenameFolderId;
     var name = el.folderRenameInput ? el.folderRenameInput.value : "";
     pendingRenameFolderId = null;
+    pendingRenameType = "folder";
     closeFolderRenameDialog();
-    applyFolderName(folder, name);
+    if (type === "document") {
+      applyDocumentName(findDocumentItem(id), name);
+    } else {
+      applyFolderName(findFolderItem(id), name);
+    }
   }
 
   function bindFolderRenameDialog() {
@@ -3249,6 +3693,7 @@
     if (el.folderRenameDialog) {
       el.folderRenameDialog.addEventListener("cancel", function () {
         pendingRenameFolderId = null;
+        pendingRenameType = "folder";
       });
     }
   }
@@ -4886,7 +5331,8 @@
     if (el.contextDelete) el.contextDelete.hidden = false;
     if (el.contextNewFolder) el.contextNewFolder.hidden = true;
     if (el.contextRenameFolder) {
-      el.contextRenameFolder.hidden = target.type !== "folder";
+      el.contextRenameFolder.hidden =
+        target.type !== "folder" && target.type !== "document";
     }
     el.contextMenu.classList.add("is-open");
     el.contextMenu.removeAttribute("hidden");
@@ -4951,6 +5397,10 @@
     if (folderEl) {
       return { type: "folder", id: folderEl.getAttribute("data-id"), el: folderEl };
     }
+    var documentEl = event.target.closest(".wb-document-marker");
+    if (documentEl) {
+      return { type: "document", id: documentEl.getAttribute("data-id"), el: documentEl };
+    }
     var connectorEl = event.target.closest(".wb-connector-group");
     if (connectorEl) {
       return { type: "connector", id: connectorEl.getAttribute("data-id"), el: connectorEl };
@@ -4994,6 +5444,7 @@
       else if (target.type === "staff-tile") selectStaffTile(target.id);
       else if (target.type === "meeting") selectMeetingMarker(target.id);
       else if (target.type === "folder") selectFolderMarker(target.id);
+      else if (target.type === "document") selectDocumentMarker(target.id);
       else if (target.type === "connector") selectConnector(target.id);
       else if (target.type === "stroke") selectStroke(target.id);
       openItemContextMenu(event.clientX, event.clientY, target);
@@ -5048,14 +5499,17 @@
     else if (contextMenuTarget.type === "staff-tile") deleteBoardStaffTile(contextMenuTarget.id);
     else if (contextMenuTarget.type === "meeting") deleteBoardMeeting(contextMenuTarget.id);
     else if (contextMenuTarget.type === "folder") deleteBoardFolder(contextMenuTarget.id);
+    else if (contextMenuTarget.type === "document") deleteBoardDocument(contextMenuTarget.id);
     else if (contextMenuTarget.type === "connector") deleteBoardConnector(contextMenuTarget.id);
     else if (contextMenuTarget.type === "stroke") deleteBoardStroke(contextMenuTarget.id);
     closeContextMenu();
   }
 
   function renameContextTarget() {
-    if (!contextMenuTarget || contextMenuTarget.type !== "folder") return;
-    openFolderRenameDialog(contextMenuTarget.id);
+    if (!contextMenuTarget) return;
+    if (contextMenuTarget.type === "folder" || contextMenuTarget.type === "document") {
+      openBoardRenameDialog(contextMenuTarget.type, contextMenuTarget.id);
+    }
   }
 
   function bindOverlayContextMenus() {
@@ -5071,6 +5525,7 @@
       el.staffLayer,
       el.meetingsLayer,
       el.foldersLayer,
+      el.documentsLayer,
       el.connectorsLayer,
     ];
     layers.forEach(function (layer) {
@@ -5150,6 +5605,10 @@
     if (isBurnContract(item) && pendingBurnDraft) {
       item.minKas = pendingBurnDraft.minKas;
       item.minNftLevel = pendingBurnDraft.minNftLevel;
+      if (typeof pendingBurnDraft.terms === "string" && pendingBurnDraft.terms.trim()) {
+        item.terms = pendingBurnDraft.terms.trim();
+      }
+      item.termsLocked = true;
     }
     if (!board.contracts) board.contracts = [];
     if (isBurnContract(item) && window.StarlingBurnContractModal && window.StarlingBurnContractModal.ensureState) {
@@ -6828,6 +7287,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-consensus-marker").forEach(function (marker) {
       marker.classList.toggle("is-selected", marker.getAttribute("data-id") === id);
     });
@@ -7903,6 +8363,7 @@
     deselectConsensusMarker();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     deselectHireWidget();
     deselectStaffWidget();
     deselectStaffTile();
@@ -8075,7 +8536,7 @@
     }
     selectPollWidget(item.id);
     pendingPollDraft = null;
-    scheduleSave();
+    persistBoardNow();
     activatePanAfterFloatUse();
   }
 
@@ -8175,17 +8636,59 @@
     return hour - 12 + ":00 pm";
   }
 
+  function heatMapHash01(str) {
+    var h = 0;
+    var s = String(str || "");
+    var i;
+    for (i = 0; i < s.length; i++) {
+      h = (h << 5) - h + s.charCodeAt(i);
+      h |= 0;
+    }
+    return (Math.abs(h) % 10000) / 10000;
+  }
+
+  function heatMapOccupancyFraction(day, hour, quarter, seed) {
+    var weekend = day >= 5;
+    var saturday = day === 5;
+    var base;
+    if (hour < 6) base = weekend ? 0.12 : 0.16;
+    else if (hour < 8) base = weekend ? 0.2 : 0.36;
+    else if (hour === 8) base = weekend ? 0.28 : 0.56;
+    else if (hour < 12) base = weekend ? (saturday ? 0.46 : 0.34) : 0.84;
+    else if (hour === 12) base = weekend ? 0.36 : 0.64;
+    else if (hour < 17) base = weekend ? 0.38 : 0.78;
+    else if (hour < 19) base = weekend ? 0.44 : 0.5;
+    else if (hour < 22) base = weekend ? (saturday ? 0.5 : 0.34) : 0.3;
+    else base = weekend ? 0.18 : 0.18;
+    if (!weekend && hour === 10) base = 0.96;
+    if (!weekend && hour === 11) base = 0.9;
+
+    var n = heatMapHash01(seed + ":" + day + ":" + hour + ":" + quarter);
+    if (weekend && hour < 5 && n < 0.12) return 0;
+    return Math.max(0.06, Math.min(1, base + (n - 0.5) * 0.22));
+  }
+
   function aggregateTeamAvailability() {
     var members = getTeamMembersForMeeting();
     var total = members.length || 1;
     var slotCounts = {};
     var gridApi = window.StarlingAvailabilityGrid;
-    members.forEach(function (member) {
-      var slots = gridApi && gridApi.loadSelection ? gridApi.loadSelection(member.id) : [];
-      (slots || []).forEach(function (key) {
-        slotCounts[key] = (slotCounts[key] || 0) + 1;
-      });
-    });
+    var slotsPerHour = gridApi && gridApi.SLOTS_PER_HOUR ? gridApi.SLOTS_PER_HOUR : 4;
+    var seed = (team && team.id) || "team";
+    var day;
+    var hour;
+    var quarter;
+    for (day = 0; day < HEATMAP_DAYS; day += 1) {
+      for (hour = HEATMAP_START_HOUR; hour < HEATMAP_END_HOUR; hour += 1) {
+        for (quarter = 0; quarter < slotsPerHour; quarter += 1) {
+          var frac = heatMapOccupancyFraction(day, hour, quarter, seed);
+          var count = Math.round(frac * total);
+          if (frac > 0 && count < 1) count = 1;
+          if (count > total) count = total;
+          slotCounts[day + ":" + (hour * slotsPerHour + quarter)] = count;
+        }
+      }
+    }
     return { total: total, slotCounts: slotCounts, memberCount: members.length };
   }
 
@@ -8343,6 +8846,7 @@
     deselectConsensusMarker();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     deselectHireWidget();
     deselectStaffWidget();
     deselectStaffTile();
@@ -8618,6 +9122,7 @@
     deselectConsensusMarker();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     deselectHireWidget();
     deselectStaffWidget();
     deselectStaffTile();
@@ -9305,6 +9810,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-hire-widget").forEach(function (widget) {
       widget.classList.toggle("is-selected", widget.getAttribute("data-id") === id);
     });
@@ -9926,6 +10432,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-staff-widget").forEach(function (widget) {
       widget.classList.toggle("is-selected", widget.getAttribute("data-id") === id);
     });
@@ -10242,6 +10749,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-staff-tile").forEach(function (tile) {
       tile.classList.toggle("is-selected", tile.getAttribute("data-id") === id);
     });
@@ -11292,6 +11800,7 @@
     deselectPhotoWidget();
     deselectHireWidget();
     deselectFolderMarker();
+    deselectDocumentMarker();
     document.querySelectorAll(".wb-meeting-marker").forEach(function (marker) {
       marker.classList.toggle("is-selected", marker.getAttribute("data-id") === id);
     });
@@ -11599,6 +12108,36 @@
     );
   }
 
+  function meetingLinkCodePart(len, seed) {
+    var alphabet = "abcdefghijklmnopqrstuvwxyz";
+    var n = Math.abs(seed) || 1;
+    var out = "";
+    var i;
+    for (i = 0; i < len; i++) {
+      n = (n * 1103515245 + 12345) & 0x7fffffff;
+      out += alphabet[n % 26];
+    }
+    return out;
+  }
+
+  function defaultMeetingLink() {
+    var seed = Date.now() + ((team && team.id) ? team.id.length * 997 : 0);
+    return (
+      "https://meet.google.com/" +
+      meetingLinkCodePart(3, seed) +
+      "-" +
+      meetingLinkCodePart(4, seed + 91) +
+      "-" +
+      meetingLinkCodePart(3, seed + 203)
+    );
+  }
+
+  function ensureMeetingLinkValue() {
+    if (!el.meetingLinkInput) return;
+    if (el.meetingLinkInput.value.trim()) return;
+    el.meetingLinkInput.value = defaultMeetingLink();
+  }
+
   function closeMeetingPopover() {
     if (!el.meetingPopover) return;
     el.meetingPopover.hidden = true;
@@ -11621,6 +12160,7 @@
     if (el.meetingStartInput && !el.meetingStartInput.value) {
       el.meetingStartInput.value = defaultMeetingStartValue();
     }
+    ensureMeetingLinkValue();
     el.meetingPopover.hidden = false;
     meetingPopoverOpen = true;
     if (el.videoBtn) {
@@ -11645,6 +12185,10 @@
     var startRaw = el.meetingStartInput ? el.meetingStartInput.value : "";
     var endRaw = el.meetingEndInput ? el.meetingEndInput.value : "";
     var link = el.meetingLinkInput ? el.meetingLinkInput.value.trim() : "";
+    if (!link) {
+      link = defaultMeetingLink();
+      if (el.meetingLinkInput) el.meetingLinkInput.value = link;
+    }
     var startAt = startRaw ? new Date(startRaw).toISOString() : "";
     var endAt = endRaw ? new Date(endRaw).toISOString() : "";
     return {
@@ -11671,11 +12215,13 @@
       return;
     }
     pendingMeetingDraft = draft;
+    if (el.meetingLinkInput) el.meetingLinkInput.value = "";
     closeMeetingPopover();
     setFloatShape("video-call");
   }
 
   function bindMeetingPopover() {
+    ensureMeetingLinkValue();
     if (el.meetingForm) {
       el.meetingForm.addEventListener("submit", handleMeetingFormSubmit);
     }
@@ -12053,6 +12599,7 @@
     deselectStaffTile();
     deselectMeetingMarker();
     deselectFolderMarker();
+    deselectDocumentMarker();
     var item = findTextItem(id);
     document.querySelectorAll(".wb-textbox").forEach(function (box) {
       var active = box.getAttribute("data-id") === id;
@@ -12337,6 +12884,7 @@
       "shape-staff-tile",
       "shape-video-call",
       "shape-heat-map",
+      "shape-document",
       "shape-connector",
       "is-panning",
       "is-dragging"
@@ -12363,11 +12911,11 @@
   }
 
   function canDraw() {
-    return floatShape === "circle";
+    return false;
   }
 
   function startDraw(worldX, worldY) {
-    var drawTool = floatShape === "circle" ? "pen" : tool;
+    var drawTool = tool;
     currentStroke = {
       tool: drawTool,
       color: color,
@@ -12390,7 +12938,6 @@
   function endDraw() {
     if (!drawing || !currentStroke) return;
     drawing = false;
-    var usedFloatCircle = floatShape === "circle";
     var finished = currentStroke;
     if (finished.points.length >= 2) {
       board.strokes.push(finished);
@@ -12399,7 +12946,6 @@
         renderStrokeOverlay(finished);
       }
       scheduleSave();
-      if (usedFloatCircle) activatePanAfterFloatUse();
     }
     currentStroke = null;
     redraw();
@@ -12436,6 +12982,7 @@
       (floatShape === "video-call" && pendingMeetingDraft) ||
       (floatShape === "consensus" && pendingConsensusDraft) ||
       floatShape === "heat-map" ||
+      floatShape === "document" ||
       (floatShape === "photo" && pendingPhotoDraft) ||
       floatShape === "contract"
     );
@@ -12449,6 +12996,7 @@
     if (floatShape === "staff-tile") return "shape-staff-tile";
     if (floatShape === "video-call") return "shape-video-call";
     if (floatShape === "heat-map") return "shape-heat-map";
+    if (floatShape === "document") return "shape-document";
     if (floatShape === "photo") return "shape-photo";
     return null;
   }
@@ -12555,6 +13103,20 @@
       return true;
     }
 
+    if (floatShape === "document") {
+      deselectDocumentMarker();
+      deselectFolderMarker();
+      deselectHeatMapWidget();
+      deselectPhotoWidget();
+      deselectContractMarker();
+      deselectConsensusMarker();
+      deselectPollWidget();
+      deselectHireWidget();
+      deselectMeetingMarker();
+      placeDocumentMarker(world.x, world.y);
+      return true;
+    }
+
     if (floatShape === "photo" && pendingPhotoDraft) {
       deselectPhotoWidget();
       deselectHeatMapWidget();
@@ -12613,6 +13175,11 @@
 
     if (folderDrag || folderResize) {
       onFolderPointerMove(e);
+      return;
+    }
+
+    if (documentDrag || documentResize) {
+      onDocumentPointerMove(e);
       return;
     }
 
@@ -12691,6 +13258,11 @@
 
     if (folderDrag || folderResize) {
       endFolderInteraction();
+      return;
+    }
+
+    if (documentDrag || documentResize) {
+      endDocumentInteraction();
       return;
     }
 
@@ -12872,6 +13444,14 @@
         deselectFolderMarker();
       }
       removeFolderMarkerEl(removedFolder.id);
+    } else if (kind === "document" && board.documents && board.documents.length) {
+      var removedDocument = board.documents.pop();
+      redoStack.push({ kind: kind, data: removedDocument });
+      if (removedDocument && removedDocument.id === selectedDocumentId) {
+        deselectDocumentMarker();
+      }
+      removeDocumentMarkerEl(removedDocument.id);
+      if (removedDocument) removeConnectorsLinkedToObject("document", removedDocument.id);
     }
     updateHistoryButtons();
     scheduleSave();
@@ -12948,6 +13528,11 @@
       board.folders.push(entry.data);
       appendHistory("folder");
       renderFolderMarker(entry.data);
+    } else if (entry.kind === "document") {
+      if (!board.documents) board.documents = [];
+      board.documents.push(entry.data);
+      appendHistory("document");
+      renderDocumentMarker(entry.data);
     }
     updateHistoryButtons();
     scheduleSave();
@@ -13107,9 +13692,11 @@
     if (pendingBurnDraft) {
       if (el.burnMinCashInput) el.burnMinCashInput.value = String(pendingBurnDraft.minKas);
       if (el.burnMinNftSelect) el.burnMinNftSelect.value = pendingBurnDraft.minNftLevel;
+      if (el.burnAgreementInput) el.burnAgreementInput.value = pendingBurnDraft.terms || "";
     } else {
       if (el.burnMinCashInput && !el.burnMinCashInput.value) el.burnMinCashInput.value = "100";
       if (el.burnMinNftSelect && !el.burnMinNftSelect.value) el.burnMinNftSelect.value = "uncommon";
+      if (el.burnAgreementInput) el.burnAgreementInput.value = "";
     }
     document.querySelectorAll('[data-contract-type="proof-gated"]').forEach(function (btn) {
       btn.classList.add("is-setup");
@@ -13120,6 +13707,7 @@
       positionBurnSetupPopover();
       window.requestAnimationFrame(positionBurnSetupPopover);
       if (el.burnMinCashInput) el.burnMinCashInput.focus();
+      else if (el.burnAgreementInput) el.burnAgreementInput.focus();
     });
   }
 
@@ -13127,7 +13715,12 @@
     if (event) event.preventDefault();
     var minKas = Math.max(0, Math.round(Number(el.burnMinCashInput && el.burnMinCashInput.value) || 0));
     var minNftLevel = normalizeNftLevel(el.burnMinNftSelect && el.burnMinNftSelect.value);
-    pendingBurnDraft = { minKas: minKas, minNftLevel: minNftLevel };
+    var terms = el.burnAgreementInput ? String(el.burnAgreementInput.value || "").trim() : "";
+    if (!terms) {
+      if (el.burnAgreementInput) el.burnAgreementInput.focus();
+      return;
+    }
+    pendingBurnDraft = { minKas: minKas, minNftLevel: minNftLevel, terms: terms };
     setSelectedContractType("proof-gated");
     setFloatShape("contract");
     closeBurnSetupPopover();
@@ -13755,6 +14348,9 @@
     }
     if (el.back) {
       el.back.href = window.StarlingPriorities.prioritiesPageUrl(team);
+      el.back.addEventListener("click", function () {
+        persistBoardNow();
+      });
     }
 
     if (!board.texts) board.texts = [];
@@ -13800,6 +14396,7 @@
     if (!board.meetings) board.meetings = [];
     if (!board.connectors) board.connectors = [];
     if (!board.folders) board.folders = [];
+    if (!board.documents) board.documents = [];
     if (!board.history) board.history = [];
     if (!board.history.length) {
       (board.strokes || []).forEach(function () {
@@ -13840,6 +14437,9 @@
       });
       (board.folders || []).forEach(function () {
         board.history.push("folder");
+      });
+      (board.documents || []).forEach(function () {
+        board.history.push("document");
       });
     }
 
@@ -13887,6 +14487,7 @@
     renderAllStaffTiles();
     renderAllMeetingMarkers();
     renderAllFolderMarkers();
+    renderAllDocumentMarkers();
     renderAllAgreementBubbles();
     renderAllConnectors();
     syncOverlayLayersTransform();
@@ -13902,7 +14503,26 @@
 
     if (window.StarlingSession) window.StarlingSession.initTopBarAuth();
 
-    window.addEventListener("beforeunload", saveTeam);
+    window.addEventListener("pagehide", persistBoardNow, true);
+    window.addEventListener("beforeunload", persistBoardNow);
+    document.addEventListener(
+      "visibilitychange",
+      function () {
+        if (document.visibilityState === "hidden") persistBoardNow();
+      },
+      true
+    );
+    document.addEventListener(
+      "click",
+      function (event) {
+        var link = event.target && event.target.closest && event.target.closest("a[href]");
+        if (!link) return;
+        var href = link.getAttribute("href") || "";
+        if (!href || href.charAt(0) === "#") return;
+        persistBoardNow();
+      },
+      true
+    );
     window.addEventListener("focus", function () {
       refreshTeamIdentity();
       var changed = false;

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="starling-store.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arbitration stories — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="community-desk.css" />
+  <link rel="stylesheet" href="arbitration-stories.css" />
+</head>
+<body class="community-desk-page">
+  <a class="visually-hidden" href="#stories">Skip to arbitration stories</a>
+
+  <header class="cd-header">
+    <div class="cd-utility">
+      <div class="cd-utility-inner">
+        <div class="cd-utility-start">
+          <a class="cd-utility-brand" href="landing.html" aria-label="Starling home">
+            <img src="assets/starling-profile-128.png" alt="" width="32" height="32" />
+          </a>
+          <nav class="cd-utility-nav" aria-label="Site sections">
+            <a class="cd-utility-link is-active" href="index.html">The Commons</a>
+            <a class="cd-utility-link" href="my-teams.html">Teams</a>
+          </nav>
+        </div>
+        <div class="cd-utility-actions top-bar-actions">
+          <a class="top-bar-link top-bar-link--sign-in cd-sign-in" href="auth.html">Sign in</a>
+          <a class="cd-subscribe" href="teams.html">Find a team</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd-masthead">
+      <a class="cd-brand" href="landing.html" aria-label="Starling">
+        <img src="assets/starling-logo.gif" alt="" width="88" height="88" />
+        <span class="cd-brand-name">Starling</span>
+      </a>
+      <p class="cd-slogan">Stronger Together</p>
+    </div>
+
+    <nav class="cd-sections" aria-label="Group categories">
+      <div class="cd-sections-inner">
+        <a href="index.html#cat-bulk" data-tip="Pool demand so groups can negotiate better prices and shared purchases.">Bulk buying</a>
+        <a href="index.html#cat-business-coop" data-tip="Launch and run worker co-ops, shared shops, and group-owned businesses.">Group business</a>
+        <a href="index.html#cat-farm" data-tip="Pool funds to buy and jointly own large equipment, buildings, and other costly assets.">Shared ownership</a>
+        <a href="index.html#cat-neighborhood" data-tip="Organize block projects, parks, repairs, and local improvements together.">Neighborhood</a>
+        <a href="index.html#cat-accountability" data-tip="Plan campaigns when companies mistreat local customers or communities.">Accountability</a>
+        <a href="index.html#cat-housing" data-tip="Form housing co-ops, land trusts, and shared ownership for homes.">Housing</a>
+        <a href="index.html#cat-care" data-tip="Coordinate childcare, elder care, and mutual-aid support networks.">Mutual aid</a>
+        <a href="index.html#cat-charity" data-tip="Mobilize volunteers, drives, and fundraising for shared causes.">Charity</a>
+        <a href="index.html#cat-work" data-tip="Unite coworkers around shared workplace goals and decisions.">Workplace</a>
+        <a href="index.html#cat-advocacy" data-tip="Organize civic campaigns, petitions, and policy pressure.">Advocacy</a>
+        <a href="arbitration-stories.html" class="is-active" aria-current="page" data-tip="Read published arbitration case stories, documents, and final rulings.">Arbitration</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="cd-shell">
+    <main class="cd-main" id="top">
+      <section class="stories" id="stories" aria-label="Arbitration stories">
+        <header class="cd-feed-head">
+          <div>
+            <p class="cd-sort-label" style="margin: 0 0 0.25rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cd-muted, #5c5c5c); font-size: 0.72rem; font-weight: 600;">Arbitration</p>
+            <h1 style="margin: 0; font-family: var(--cd-serif, 'Libre Baskerville', Georgia, serif); font-size: 1.45rem; font-weight: 700; line-height: 1.25;">Published case stories</h1>
+          </div>
+          <label class="cd-sort cd-sort--lead">
+            <span class="cd-sort-label">Sort</span>
+            <select id="story-sort" class="cd-sort-select" aria-label="Sort stories">
+              <option value="latest" selected>Latest</option>
+              <option value="most-viewed">Most viewed</option>
+              <option value="most-liked">Most liked</option>
+              <option value="oldest">Oldest</option>
+              <option value="title-az">Title A–Z</option>
+            </select>
+          </label>
+        </header>
+
+        <div class="news-grid cd-news" id="arbitration-stories-grid"></div>
+      </section>
+
+      <footer class="site-footer cd-footer">
+        <nav class="site-footer-nav" aria-label="Site links">
+          <a href="index.html">Back to The Commons</a>
+          <a href="arbitrator.html">Become arbitrator</a>
+        </nav>
+        <p>&copy; Starling. Stronger Together.</p>
+      </footer>
+    </main>
+
+    <aside class="cd-rail" aria-label="More from Starling">
+      <section class="cd-rail-block">
+        <h2 class="cd-rail-title">More stories <span aria-hidden="true">›</span></h2>
+        <ul class="cd-rail-stories" id="arbitration-rail-stories"></ul>
+      </section>
+
+      <section class="cd-rail-block cd-rail-cta">
+        <h2 class="cd-rail-title">Join in</h2>
+        <p>Browse open teams by category, location, and goal.</p>
+        <a class="cd-subscribe cd-subscribe--block" href="teams.html">Find a team</a>
+      </section>
+    </aside>
+  </div>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="session.js"></script>
+  <script src="arbitration-cases-data.js"></script>
+  <script src="arbitration-stories.js"></script>
+</body>
+</html>

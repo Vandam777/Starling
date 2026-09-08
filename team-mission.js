@@ -6,12 +6,36 @@
   var wordCountEl = document.getElementById("team-mission-word-count");
   var continueBtn = document.getElementById("team-mission-continue");
 
+  function skipsVoteTime(consensusKey) {
+    return consensusKey === "dictatorship" || consensusKey === "authoritarian";
+  }
+
+  function readDraft(key) {
+    try {
+      return sessionStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
   try {
-    if (!sessionStorage.getItem("starling-draft-vote-min-days")) {
+    var consensus = readDraft("starling-draft-consensus-system");
+    var voteDays = readDraft("starling-draft-vote-min-days");
+    if (!consensus) {
+      window.location.replace("consensus-system.html");
+    } else if (!skipsVoteTime(consensus) && !voteDays) {
       window.location.replace("vote-time.html");
     }
   } catch (e) {
     /* ignore */
+  }
+
+  var backLink = document.querySelector(".team-mission-back");
+  if (backLink) {
+    var consensusForBack = readDraft("starling-draft-consensus-system");
+    backLink.href = skipsVoteTime(consensusForBack)
+      ? "consensus-system.html"
+      : "vote-time.html";
   }
 
   function countWords(text) {

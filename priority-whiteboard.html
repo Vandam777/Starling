@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Pacifico&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Sacramento&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="top-bar-home.css" />
-  <link rel="stylesheet" href="priority-whiteboard.css" />
+  <link rel="stylesheet" href="priority-whiteboard.css?v=rename-fix" />
   <link rel="stylesheet" href="team-account.css" />
   <link rel="stylesheet" href="hire-notes.css" />
 </head>
@@ -67,14 +67,14 @@
       <div class="wb-history-actions" aria-label="History">
         <button type="button" class="wb-action wb-action-icon" id="wb-undo" title="Undo (Ctrl+Z)" aria-label="Undo">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 7H4v5"/>
-            <path d="M4 12a8 8 0 1 0 2 2"/>
+            <path d="M3 7v6h6"/>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
           </svg>
         </button>
         <button type="button" class="wb-action wb-action-icon" id="wb-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 7h5v5"/>
-            <path d="M20 12a8 8 0 1 1-2-2"/>
+            <path d="M21 7v6h-6"/>
+            <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
           </svg>
         </button>
       </div>
@@ -111,7 +111,7 @@
           aria-label="Covenant agreement requirements"
         >
           <p class="wb-burn-setup-title">Covenant requirements</p>
-          <p class="wb-burn-setup-lede">Set the minimums to enter this agreement.</p>
+          <p class="wb-burn-setup-lede">Set the minimums and agreement text for this covenant.</p>
           <form class="wb-burn-setup-form" id="wb-burn-setup-form">
             <label class="wb-burn-setup-label" for="wb-burn-min-cash">Minimum cash</label>
             <div class="wb-burn-setup-cash">
@@ -133,15 +133,27 @@
               <option value="uncommon" selected>Uncommon</option>
               <option value="rare">Rare</option>
             </select>
+            <label class="wb-burn-setup-label" for="wb-burn-agreement">Agreement</label>
+            <textarea
+              class="wb-burn-setup-input wb-burn-setup-textarea"
+              id="wb-burn-agreement"
+              rows="4"
+              placeholder="What did each member promise to do?"
+              required
+            ></textarea>
             <button type="submit" class="wb-burn-setup-continue" id="wb-burn-setup-continue">Continue</button>
           </form>
         </div>
       </div>
-      <button type="button" class="wb-float-icon" data-shape="circle" aria-pressed="false" title="Circle">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <circle cx="12" cy="12" r="8"/>
+      <button type="button" class="wb-float-icon" data-shape="document" aria-pressed="false" title="Documents">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="16" y2="17"/>
+          <line x1="8" y1="9" x2="10" y2="9"/>
         </svg>
-        <span class="wb-float-icon-label">Circle</span>
+        <span class="wb-float-icon-label">Documents</span>
       </button>
       <div class="wb-float-sidebar-item">
         <button
@@ -330,7 +342,7 @@
               type="url"
               class="wb-meeting-field-input"
               id="wb-meeting-link"
-              placeholder="https://meet.google.com/..."
+              placeholder="https://meet.google.com/abc-defg-hij"
               required
             />
             <button type="submit" class="wb-meeting-place-btn" id="wb-meeting-place-btn">Place on board</button>
@@ -637,6 +649,7 @@
     <div class="wb-staff-layer" id="wb-staff-layer" aria-hidden="true"></div>
     <div class="wb-meetings-layer" id="wb-meetings-layer" aria-hidden="true"></div>
     <div class="wb-folders-layer" id="wb-folders-layer" aria-hidden="true"></div>
+    <div class="wb-documents-layer" id="wb-documents-layer" aria-hidden="true"></div>
     <p class="wb-hint" id="wb-hint">Scroll to zoom · Space + drag to pan · Connect: drag between object edges</p>
   </div>
 
@@ -1080,7 +1093,6 @@
                 <ul class="burn-stakers-faces" id="burn-modal-stakers-faces" aria-label="Members who have staked"></ul>
                 <p class="burn-stakers-caption" id="burn-modal-stakers-caption"></p>
               </div>
-              <p class="burn-chamber-eyebrow">Destruction chamber</p>
               <h2 class="burn-chamber-title" id="burn-modal-title">Covenant</h2>
               <p class="burn-chamber-team" id="burn-modal-team">Team</p>
               <div class="burn-chamber-reqs" id="burn-modal-reqs" hidden>
@@ -1102,10 +1114,13 @@
               </p>
 
               <label class="burn-terms-label" for="burn-modal-terms">Agreement</label>
+              <p class="burn-terms-note" id="burn-modal-terms-note">Locked when the covenant is placed on the board.</p>
               <textarea
                 class="burn-terms-input"
                 id="burn-modal-terms"
                 rows="3"
+                readonly
+                aria-readonly="true"
                 placeholder="What did each member promise to do?"
               ></textarea>
             </div>
@@ -1183,8 +1198,8 @@
   <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
-  <script src="user-teams.js"></script>
-  <script src="team-priorities-data.js"></script>
+  <script src="user-teams.js?v=priority-delete"></script>
+  <script src="team-priorities-data.js?v=priority-delete"></script>
   <script src="hire-nominations.js"></script>
   <script src="hire-sources.js"></script>
   <script src="hire.js"></script>
@@ -1194,7 +1209,7 @@
   <script src="arbitration-teams-data.js"></script>
   <script src="availability-grid.js"></script>
   <script src="team-vault-modal.js"></script>
-  <script src="burn-contract-modal.js?v=7"></script>
-  <script src="priority-whiteboard.js?v=covenant"></script>
+  <script src="burn-contract-modal.js?v=covenant-agreement"></script>
+  <script src="priority-whiteboard.js?v=covenant-agreement"></script>
 </body>
 </html>

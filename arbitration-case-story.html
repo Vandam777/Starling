@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="starling-store.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arbitration case — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="community-desk.css" />
+  <link rel="stylesheet" href="arbitration-case-story.css" />
+</head>
+<body class="community-desk-page acs-page">
+  <a class="visually-hidden" href="#acs-main">Skip to case story</a>
+
+  <header class="cd-header">
+    <div class="cd-utility">
+      <div class="cd-utility-inner">
+        <div class="cd-utility-start">
+          <a class="cd-utility-brand" href="landing.html" aria-label="Starling home">
+            <img src="assets/starling-profile-128.png" alt="" width="32" height="32" />
+          </a>
+          <nav class="cd-utility-nav" aria-label="Site sections">
+            <a class="cd-utility-link is-active" href="index.html">The Commons</a>
+            <a class="cd-utility-link" href="my-teams.html">Teams</a>
+          </nav>
+        </div>
+        <div class="cd-utility-actions top-bar-actions">
+          <a class="top-bar-link top-bar-link--sign-in cd-sign-in" href="auth.html">Sign in</a>
+          <a class="cd-subscribe" href="teams.html">Find a team</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd-masthead">
+      <a class="cd-brand" href="landing.html" aria-label="Starling">
+        <img src="assets/starling-logo.gif" alt="" width="88" height="88" />
+        <span class="cd-brand-name">Starling</span>
+      </a>
+      <p class="cd-slogan">Stronger Together</p>
+    </div>
+
+    <nav class="cd-sections" aria-label="Group categories">
+      <div class="cd-sections-inner">
+        <a href="index.html#cat-bulk" data-tip="Pool demand so groups can negotiate better prices and shared purchases.">Bulk buying</a>
+        <a href="index.html#cat-business-coop" data-tip="Launch and run worker co-ops, shared shops, and group-owned businesses.">Group business</a>
+        <a href="index.html#cat-farm" data-tip="Pool funds to buy and jointly own large equipment, buildings, and other costly assets.">Shared ownership</a>
+        <a href="index.html#cat-neighborhood" data-tip="Organize block projects, parks, repairs, and local improvements together.">Neighborhood</a>
+        <a href="index.html#cat-accountability" data-tip="Plan campaigns when companies mistreat local customers or communities.">Accountability</a>
+        <a href="index.html#cat-housing" data-tip="Form housing co-ops, land trusts, and shared ownership for homes.">Housing</a>
+        <a href="index.html#cat-care" data-tip="Coordinate childcare, elder care, and mutual-aid support networks.">Mutual aid</a>
+        <a href="index.html#cat-charity" data-tip="Mobilize volunteers, drives, and fundraising for shared causes.">Charity</a>
+        <a href="index.html#cat-work" data-tip="Unite coworkers around shared workplace goals and decisions.">Workplace</a>
+        <a href="index.html#cat-advocacy" data-tip="Organize civic campaigns, petitions, and policy pressure.">Advocacy</a>
+        <a href="arbitration-stories.html" class="is-active" aria-current="page" data-tip="Read published arbitration case stories, documents, and final rulings.">Arbitration</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="acs-empty" id="acs-empty" hidden>
+    <h1>Case not found</h1>
+    <p>This published case story could not be loaded. Browse other arbitration cases on The Commons.</p>
+    <a href="arbitration-stories.html">Back to Arbitration</a>
+  </div>
+
+  <article class="acs-shell" id="acs-main" hidden>
+    <a class="acs-back" href="arbitration-stories.html">← Arbitration cases</a>
+
+    <p class="acs-kicker" id="acs-kicker">Arbitration · Published case</p>
+    <h1 class="acs-title" id="acs-title"></h1>
+    <p class="acs-dek" id="acs-dek"></p>
+
+    <div class="acs-meta" id="acs-meta"></div>
+
+    <div class="acs-hero" id="acs-hero" hidden>
+      <img id="acs-hero-img" src="" alt="" width="1200" height="675" decoding="async" referrerpolicy="no-referrer" />
+    </div>
+
+    <nav class="acs-toc" aria-label="In this case">
+      <a href="#case-information">Statement of claim</a>
+      <a href="#case-documents">Documents</a>
+      <a href="#final-ruling">Final ruling</a>
+    </nav>
+
+    <section class="acs-section" id="case-information" aria-labelledby="acs-info-title">
+      <h2 class="acs-section-title" id="acs-info-title">Statement of claim</h2>
+      <ul class="acs-facts" id="acs-facts"></ul>
+      <p class="acs-prose" id="acs-summary" style="margin-top: 1.15rem"></p>
+      <h3 class="acs-section-title" style="margin-top: 1.5rem; font-size: 1.05rem">Issues considered</h3>
+      <ol class="acs-issues" id="acs-issues"></ol>
+    </section>
+
+    <section class="acs-section" id="case-documents" aria-labelledby="acs-docs-title">
+      <h2 class="acs-section-title" id="acs-docs-title">Documents</h2>
+      <ul class="acs-docs" id="acs-docs"></ul>
+    </section>
+
+    <section class="acs-section" id="final-ruling" aria-labelledby="acs-ruling-title">
+      <h2 class="acs-section-title" id="acs-ruling-title">Final ruling</h2>
+      <div class="acs-ruling" id="acs-ruling"></div>
+    </section>
+  </article>
+
+  <footer class="site-footer cd-footer" style="max-width: 720px; margin: 0 auto; padding: 0 1.25rem 2.5rem">
+    <nav class="site-footer-nav" aria-label="Site links">
+      <a href="arbitration-stories.html">More arbitration cases</a>
+      <a href="arbitrator.html">Become arbitrator</a>
+    </nav>
+    <p>&copy; Starling. Stronger Together.</p>
+  </footer>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="session.js"></script>
+  <script src="arbitration-cases-data.js"></script>
+  <script src="arbitration-case-story.js"></script>
+</body>
+</html>
