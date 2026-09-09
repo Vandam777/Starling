@@ -707,6 +707,7 @@
 
   function getJoinedTeams() {
     if (isDonovanOwner()) consolidateDonovanJoinedTeams();
+    ensureStarlingCouncilJoined();
     var key = joinedStorageKey();
     if (!key) return [];
     var stored = readJson(key, []);
@@ -719,6 +720,21 @@
         var bTime = new Date(b.joinedAt || 0).getTime();
         return bTime - aTime;
       });
+  }
+
+  var STARLING_COUNCIL_ID = "starling-council";
+
+  function ensureStarlingCouncilJoined() {
+    if (!isSignedIn()) return false;
+    var key = joinedStorageKey();
+    if (!key) return false;
+    var list = readJson(key, []);
+    if (!Array.isArray(list)) list = [];
+    var already = list.some(function (entry) {
+      return entry && entry.id === STARLING_COUNCIL_ID;
+    });
+    if (already) return false;
+    return joinTeam(STARLING_COUNCIL_ID);
   }
 
   function isJoined(id) {
@@ -802,5 +818,7 @@
     isJoined: isJoined,
     joinTeam: joinTeam,
     leaveTeam: leaveTeam,
+    ensureStarlingCouncilJoined: ensureStarlingCouncilJoined,
+    STARLING_COUNCIL_ID: STARLING_COUNCIL_ID,
   };
 })();

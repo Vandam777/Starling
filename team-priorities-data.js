@@ -334,6 +334,65 @@
     },
   ];
 
+  var FAMILY_DEFAULT_PRIORITIES = [
+    {
+      id: "family-1",
+      thumb: "📅",
+      title: "Family calendar and Sunday dinners",
+      description:
+        "Keep school, work, and gatherings on one calendar. Confirm Sunday dinner plans by Friday.",
+      votes: 48,
+    },
+    {
+      id: "family-2",
+      thumb: "💰",
+      title: "Shared household budget",
+      description:
+        "Track groceries, bills, and allowances so everyone can see what is already committed.",
+      votes: 44,
+    },
+    {
+      id: "family-3",
+      thumb: "🎨",
+      title: "Family crest, colors, and shared designs",
+      description:
+        "Hold the Cool Family crest, print colors, photo templates, and anything we put on shirts or cards.",
+      votes: 41,
+    },
+    {
+      id: "family-4",
+      thumb: "🧳",
+      title: "Vacations and reunions",
+      description:
+        "Pick dates, split travel costs, and keep packing lists in one place before anyone books.",
+      votes: 36,
+    },
+    {
+      id: "family-5",
+      thumb: "🧹",
+      title: "Chore and errand rotation",
+      description:
+        "Rotate kitchen, laundry, and weekend errands so the load stays visible and fair.",
+      votes: 31,
+    },
+    {
+      id: "family-6",
+      thumb: "📷",
+      title: "Photo album and keepsake archive",
+      description:
+        "Collect portraits, event photos, and scanned letters so designs and memories stay together.",
+      votes: 27,
+    },
+    {
+      id: "family-7",
+      thumb: "🗂️",
+      title: "School, health, and emergency documents",
+      description:
+        "Keep contacts, insurance cards, and school forms ready for whoever is on call.",
+      votes: 22,
+    },
+  ];
+
   var DEFAULT_PRIORITIES = CHARITY_DEFAULT_PRIORITIES;
 
   var BAKERY_TEAM_IDS = {
@@ -348,6 +407,10 @@
     "team-mpc6qag0": true,
   };
 
+  var FAMILY_TEAM_IDS = {
+    "team-demo-cool-family": true,
+  };
+
   var DEFAULT_THUMB_BY_ID = {};
   CHARITY_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
@@ -359,6 +422,9 @@
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
   PLATFORM_DEFAULT_PRIORITIES.forEach(function (item) {
+    DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
+  });
+  FAMILY_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
 
@@ -405,7 +471,23 @@
     return label.indexOf("better platform") !== -1;
   }
 
+  function isFamilyTeam(team) {
+    if (!team) return false;
+    if (FAMILY_TEAM_IDS[team.id]) return true;
+    if (team.prioritiesProfile === "family") return true;
+    if (
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.isCoolFamilyTeam === "function" &&
+      window.StarlingUserTeams.isCoolFamilyTeam(team)
+    ) {
+      return true;
+    }
+    var label = String(team.name || team.groupName || "").trim().toLowerCase();
+    return label === "cool family";
+  }
+
   function defaultPrioritiesForTeam(team) {
+    if (isFamilyTeam(team)) return FAMILY_DEFAULT_PRIORITIES;
     if (isBakeryTeam(team)) return BAKERY_DEFAULT_PRIORITIES;
     if (isUnionTeam(team)) return UNION_DEFAULT_PRIORITIES;
     if (isPlatformTeam(team)) return PLATFORM_DEFAULT_PRIORITIES;
@@ -546,6 +628,10 @@
       }
     } else if (isPlatformTeam(team)) {
       appendMissingTemplateItems(team, PLATFORM_DEFAULT_PRIORITIES);
+    } else if (isFamilyTeam(team) && looksLikeCharity) {
+      team.priorities = cloneDefaults(team);
+    } else if (isFamilyTeam(team)) {
+      appendMissingTemplateItems(team, FAMILY_DEFAULT_PRIORITIES);
     }
     stripRemovedPriorities(team);
     if (!team.priorities) team.priorities = [];
@@ -770,9 +856,11 @@
     BAKERY_DEFAULT_PRIORITIES: BAKERY_DEFAULT_PRIORITIES,
     UNION_DEFAULT_PRIORITIES: UNION_DEFAULT_PRIORITIES,
     PLATFORM_DEFAULT_PRIORITIES: PLATFORM_DEFAULT_PRIORITIES,
+    FAMILY_DEFAULT_PRIORITIES: FAMILY_DEFAULT_PRIORITIES,
     isBakeryTeam: isBakeryTeam,
     isUnionTeam: isUnionTeam,
     isPlatformTeam: isPlatformTeam,
+    isFamilyTeam: isFamilyTeam,
     THUMB_EMOJI: THUMB_EMOJI,
     ensurePriorities: ensurePriorities,
     ensureItemThumb: ensureItemThumb,

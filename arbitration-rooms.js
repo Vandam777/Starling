@@ -1390,6 +1390,11 @@
       myPoints: 248,
       isPublic: true,
     };
+    patches["starling-council"] = {
+      category: "arbitration",
+      myPoints: 0,
+      isPublic: false,
+    };
 
     var changed = false;
     var next = teams.map(function (team) {

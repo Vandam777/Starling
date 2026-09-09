@@ -1,5 +1,6 @@
 (function () {
   window.STARLING_JOIN_TEAMS = [
+    { teamNumber: 1010, name: "Cool Family", desc: "Private family workspace for shared calendars, household decisions, and family designs.", category: "neighborhood", members: 5, access: "permissioned" },
     { teamNumber: 1042, name: "Riverside Food Pantry Coalition", desc: "Coordinate donations, delivery routes, and weekend packing shifts.", category: "charity", members: 42, access: "open" },
     { teamNumber: 1187, name: "Youth Mentorship Network", desc: "Match mentors with students for tutoring and career workshops.", category: "charity", members: 31, access: "open" },
     { teamNumber: 1293, name: "Neighborhood Clean-Up Crew", desc: "Plan monthly litter picks and supply runs for local parks.", category: "charity", members: 18, access: "permissioned" },
