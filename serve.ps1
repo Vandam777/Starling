@@ -1,23 +1,9 @@
-$root = "C:\Users\donov\.cursor\projects\empty-window"
+$root = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 . (Join-Path $root "starling-db.ps1")
 
 Add-Type -AssemblyName System.Web.Extensions
 $script:Json = New-Object System.Web.Script.Serialization.JavaScriptSerializer
 $script:Json.MaxJsonLength = [int]::MaxValue
-
-Initialize-StarlingDb
-
-$listener = New-Object System.Net.HttpListener
-# localhost is already reserved for this project; 127.0.0.1 needs a separate URL ACL.
-$listener.Prefixes.Add("http://localhost:8765/")
-try {
-  $listener.Start()
-} catch {
-  throw "Could not start HTTP listener on port 8765. Stop the existing server and retry. $_"
-}
-Write-Host "Serving $root"
-Write-Host ("SQLite " + $script:StarlingDbPath)
-Write-Host "Listening http://localhost:8765/"
 
 $mime = @{
   ".html" = "text/html; charset=utf-8"
@@ -36,6 +22,7 @@ $mime = @{
 
 $blockedExt = @{
   ".ps1" = $true
+  ".py" = $true
   ".sqlite" = $true
   ".db" = $true
   ".wal" = $true
@@ -43,6 +30,58 @@ $blockedExt = @{
 }
 
 $rootFull = [IO.Path]::GetFullPath($root).TrimEnd("\") + "\"
+$script:StarlingSeedPath = Join-Path $root "data\starling-browser-seed.json"
+
+function Read-StarlingSeedItems {
+  if (-not (Test-Path -LiteralPath $script:StarlingSeedPath -PathType Leaf)) {
+    return @{}
+  }
+  try {
+    $raw = [IO.File]::ReadAllText($script:StarlingSeedPath)
+    if ([string]::IsNullOrWhiteSpace($raw)) { return @{} }
+    $parsed = $script:Json.DeserializeObject($raw)
+    if (-not $parsed -or -not $parsed.ContainsKey("items") -or -not $parsed["items"]) {
+      return @{}
+    }
+    return ConvertTo-StringHashtable $parsed["items"]
+  } catch {
+    Write-Host "Seed import skipped: $_"
+    return @{}
+  }
+}
+
+function Import-StarlingSeed {
+  $items = Read-StarlingSeedItems
+  if (-not $items.Count) { return 0 }
+  Set-StarlingKvApply -Items $items -DeleteKeys @() | Out-Null
+  return [int]$items.Count
+}
+
+function Export-StarlingSeed {
+  $all = Get-StarlingKvAll
+  $copy = New-Object "System.Collections.Generic.Dictionary[string,object]"
+  if ($all) {
+    $keys = New-Object "System.Collections.Generic.List[string]"
+    foreach ($key in $all.Keys) { $keys.Add([string]$key) }
+    $keys.Sort()
+    $sorted = New-Object "System.Collections.Generic.Dictionary[string,object]"
+    foreach ($key in $keys) {
+      $sorted[$key] = [string]$all[$key]
+    }
+    $copy["items"] = $sorted
+  } else {
+    $copy["items"] = New-Object "System.Collections.Generic.Dictionary[string,object]"
+  }
+  $copy["savedAt"] = [DateTime]::UtcNow.ToString("o")
+  $json = $script:Json.Serialize($copy)
+  $dir = Split-Path -Parent $script:StarlingSeedPath
+  if (-not (Test-Path -LiteralPath $dir)) {
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  }
+  $tmp = $script:StarlingSeedPath + ".tmp"
+  [IO.File]::WriteAllText($tmp, $json)
+  Move-Item -LiteralPath $tmp -Destination $script:StarlingSeedPath -Force
+}
 
 function Write-Bytes([System.Net.HttpListenerContext]$ctx, [byte[]]$bytes, [string]$contentType, [int]$status) {
   $ctx.Response.StatusCode = $status
@@ -129,6 +168,7 @@ function Handle-Api([System.Net.HttpListenerContext]$ctx) {
       $deletes = @($parsed["deleteKeys"] | ForEach-Object { [string]$_ })
     }
     Set-StarlingKvApply -Items $items -DeleteKeys $deletes | Out-Null
+    try { Export-StarlingSeed } catch { Write-Host "Seed export failed: $_" }
     $resp = New-Object "System.Collections.Generic.Dictionary[string,object]"
     $resp["ok"] = $true
     $resp["keys"] = [int]$script:StarlingDb.Count()
@@ -180,6 +220,23 @@ function Handle-Static([System.Net.HttpListenerContext]$ctx) {
 
   Write-Bytes $ctx $bytes $type 200
 }
+
+Initialize-StarlingDb
+$imported = Import-StarlingSeed
+
+$listener = New-Object System.Net.HttpListener
+# localhost is already reserved for this project; 127.0.0.1 needs a separate URL ACL.
+$listener.Prefixes.Add("http://localhost:8765/")
+try {
+  $listener.Start()
+} catch {
+  throw "Could not start HTTP listener on port 8765. Stop the existing server and retry. $_"
+}
+Write-Host "Serving $root"
+Write-Host ("SQLite " + $script:StarlingDbPath)
+Write-Host ("Seed " + $script:StarlingSeedPath)
+if ($imported) { Write-Host "Loaded $imported keys from git seed" }
+Write-Host "Listening http://localhost:8765/"
 
 try {
   while ($listener.IsListening) {

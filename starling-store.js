@@ -1,6 +1,7 @@
 (function () {
   var API_KV = "/api/kv";
   var API_HEALTH = "/api/health";
+  var API_SEED = "/data/starling-browser-seed.json";
   var nativeGet = Storage.prototype.getItem;
   var nativeSet = Storage.prototype.setItem;
   var nativeRemove = Storage.prototype.removeItem;
@@ -43,25 +44,65 @@
     return data.items && typeof data.items === "object" ? data.items : {};
   }
 
+  function applyItems(items) {
+    var dbKeys = keysOf(items);
+    memory = Object.create(null);
+    for (var k = 0; k < dbKeys.length; k++) {
+      var key = dbKeys[k];
+      var value = items[key];
+      if (value == null) value = "";
+      memory[key] = String(value);
+      try {
+        nativeSet.call(localStorage, key, memory[key]);
+      } catch (quotaErr) {
+        /* SQLite still holds the value */
+      }
+    }
+  }
+
+  function hydrateFromSeedFile() {
+    try {
+      var seed = request("GET", API_SEED, null, true);
+      if (seed.status < 200 || seed.status >= 300) return false;
+      var items = parseItems(seed.responseText);
+      if (!items) return false;
+      applyItems(items);
+      return keysOf(items).length > 0;
+    } catch (err) {
+      return false;
+    }
+  }
+
   function hydrateFromDb() {
     var health;
     try {
       health = request("GET", API_HEALTH, null, true);
-      if (health.status < 200 || health.status >= 300) return false;
+      if (health.status < 200 || health.status >= 300) {
+        return hydrateFromSeedFile();
+      }
       JSON.parse(health.responseText);
     } catch (err) {
-      return false;
+      return hydrateFromSeedFile();
     }
 
     var kv;
     try {
       kv = request("GET", API_KV, null, true);
-      if (kv.status < 200 || kv.status >= 300) return false;
+      if (kv.status < 200 || kv.status >= 300) return hydrateFromSeedFile();
       var items = parseItems(kv.responseText);
-      if (!items) return false;
+      if (!items) return hydrateFromSeedFile();
 
       var dbKeys = keysOf(items);
       if (!dbKeys.length) {
+        if (hydrateFromSeedFile()) {
+          var seeded = {};
+          var seedKeys = keysOf(memory);
+          for (var s = 0; s < seedKeys.length; s++) {
+            seeded[seedKeys[s]] = memory[seedKeys[s]];
+          }
+          request("POST", API_KV, JSON.stringify({ items: seeded }), true);
+          return true;
+        }
         var imported = Object.create(null);
         var i;
         for (i = 0; i < nativeLength.get.call(localStorage); i++) {
@@ -82,22 +123,10 @@
         }
       }
 
-      memory = Object.create(null);
-      dbKeys = keysOf(items);
-      for (var k = 0; k < dbKeys.length; k++) {
-        var key = dbKeys[k];
-        var value = items[key];
-        if (value == null) value = "";
-        memory[key] = String(value);
-        try {
-          nativeSet.call(localStorage, key, memory[key]);
-        } catch (quotaErr) {
-          /* SQLite still holds the value */
-        }
-      }
+      applyItems(items);
       return true;
     } catch (err) {
-      return false;
+      return hydrateFromSeedFile();
     }
   }
 
