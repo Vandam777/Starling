@@ -1,6 +1,6 @@
 :root {
   --landing-ink: #000000;
-  --landing-paper: #ffffff;
+  --landing-paper: #e6f4f1;
   --landing-kaspa: #000000;
   --landing-kaspa-dark: #000000;
   --landing-lime: #e5e5e5;
@@ -20,6 +20,7 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--landing-paper);
 }
 
 body {
