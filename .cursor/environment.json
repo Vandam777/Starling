@@ -1,0 +1,11 @@
+{
+  "name": "Starling",
+  "install": "python3 --version",
+  "terminals": [
+    {
+      "name": "dev-server",
+      "command": "python3 serve.py --host 0.0.0.0 --port 8765"
+    }
+  ],
+  "ports": [8765]
+}
