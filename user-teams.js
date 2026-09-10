@@ -1039,6 +1039,26 @@
       writeAccountTeams(teams);
     }
 
+    if (
+      window.StarlingArbitrationRooms &&
+      typeof window.StarlingArbitrationRooms.getTeamById === "function" &&
+      typeof window.StarlingArbitrationRooms.upsertTeam === "function"
+    ) {
+      var room = window.StarlingArbitrationRooms.getTeamById(teamId);
+      if (room) {
+        if (
+          (!room.priorities || !room.priorities.length) &&
+          window.StarlingPriorities &&
+          typeof window.StarlingPriorities.ensurePriorities === "function"
+        ) {
+          window.StarlingPriorities.ensurePriorities(room);
+        }
+        window.StarlingArbitrationRooms.upsertTeam(
+          patchTeamWhiteboard(room, priorityId, whiteboard)
+        );
+      }
+    }
+
     if (isDonovanOwner()) {
       var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
       var backupIndex = backup.findIndex(function (t) {
@@ -1058,6 +1078,11 @@
     if (active && active.id === teamId) {
       writeAccountActive(patchTeamWhiteboard(active, priorityId, whiteboard));
     }
+
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
+    }
+
     return true;
   }
 
@@ -2923,8 +2948,25 @@
     ).map(applyRemovedPriorities);
   }
 
+  function persistPriorityWhiteboards(teams) {
+    (teams || []).forEach(function (team) {
+      if (!team || !team.id) return;
+      (team.priorities || []).forEach(function (priority) {
+        if (!priority) return;
+        var priorityId = priority.id || priority.title;
+        if (!priorityId || !whiteboardRichness(priority.whiteboard)) return;
+        var stored = readPriorityWhiteboard(team.id, priorityId);
+        if (whiteboardRichness(stored) >= whiteboardRichness(priority.whiteboard)) {
+          return;
+        }
+        writePriorityWhiteboardStore(team.id, priorityId, priority.whiteboard);
+      });
+    });
+  }
+
   function saveTeams(teams) {
     teams = filterRemovedTeams(teams);
+    persistPriorityWhiteboards(teams);
     writeAccountTeams(teams);
     if (!isDonovanOwner()) return;
     var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
@@ -2937,6 +2979,9 @@
       writeCanonicalTeamsBackup(overlayTeamsList(mergeTeamsById([backup, teams]), teams));
     } else {
       writeCanonicalTeamsBackup(backup);
+    }
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
     }
   }
 
@@ -3308,6 +3353,7 @@
     getTeamById: getTeamById,
     upsertTeam: upsertTeam,
     savePriorityWhiteboard: savePriorityWhiteboard,
+    persistPriorityWhiteboards: persistPriorityWhiteboards,
     readPriorityWhiteboard: readPriorityWhiteboard,
     removePriorityWhiteboard: removePriorityWhiteboardStore,
     removeTeam: removeTeam,

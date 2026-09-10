@@ -73,6 +73,34 @@
     }
   }
 
+  function mergeMissingSeedKeys() {
+    try {
+      var seed = request("GET", API_SEED, null, true);
+      if (seed.status < 200 || seed.status >= 300) return;
+      var items = parseItems(seed.responseText);
+      if (!items) return;
+      var added = {};
+      var seedKeys = keysOf(items);
+      for (var i = 0; i < seedKeys.length; i++) {
+        var key = seedKeys[i];
+        if (Object.prototype.hasOwnProperty.call(memory, key)) continue;
+        var value = items[key] == null ? "" : String(items[key]);
+        added[key] = value;
+        memory[key] = value;
+        try {
+          nativeSet.call(localStorage, key, value);
+        } catch (quotaErr) {
+          /* SQLite still holds the value after POST */
+        }
+      }
+      if (keysOf(added).length) {
+        request("POST", API_KV, JSON.stringify({ items: added }), true);
+      }
+    } catch (err) {
+      /* seed file is optional */
+    }
+  }
+
   function hydrateFromDb() {
     var health;
     try {
@@ -124,6 +152,7 @@
       }
 
       applyItems(items);
+      mergeMissingSeedKeys();
       return true;
     } catch (err) {
       return hydrateFromSeedFile();

@@ -2467,11 +2467,23 @@
         }
       }
     }
+    if (
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.persistPriorityWhiteboards === "function"
+    ) {
+      window.StarlingUserTeams.persistPriorityWhiteboards(teams);
+    }
     return sortTeamsForDisplay(filterRemovedTeams(teams)).map(normalizeTeamMembers);
   }
 
   function saveTeams(teams) {
     teams = filterRemovedTeams(teams);
+    if (
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.persistPriorityWhiteboards === "function"
+    ) {
+      window.StarlingUserTeams.persistPriorityWhiteboards(teams);
+    }
     writeAccountTeams(teams);
     if (!isDonovanOwner()) return;
     var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));

@@ -1060,6 +1060,14 @@
         return fromList;
       }
     }
+    if (
+      teamId &&
+      window.StarlingArbitrationRooms &&
+      typeof window.StarlingArbitrationRooms.getTeamById === "function"
+    ) {
+      var room = window.StarlingArbitrationRooms.getTeamById(teamId);
+      if (room) return room;
+    }
     if (window.StarlingUserTeams) {
       var active = window.StarlingUserTeams.getActiveTeam();
       if (active) return active;
