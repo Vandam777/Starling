@@ -701,6 +701,7 @@
       "meetings",
       "connectors",
       "folders",
+      "documents",
       "history",
     ];
     keys.forEach(function (key) {

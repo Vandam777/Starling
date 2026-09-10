@@ -764,6 +764,7 @@
     "meetings",
     "connectors",
     "folders",
+    "documents",
     "history",
   ];
 
@@ -947,7 +948,13 @@
       found = true;
       return Object.assign({}, priority, { whiteboard: whiteboard });
     });
-    if (!found) return team;
+    if (!found) {
+      priorities.push({
+        id: priorityId,
+        title: priorityId,
+        whiteboard: whiteboard,
+      });
+    }
     var next = Object.assign({}, team);
     next.priorities = priorities;
     return next;
@@ -955,14 +962,55 @@
 
   function applyStoredWhiteboards(teams) {
     return (teams || []).map(function (team) {
-      if (!team || !team.id || !team.priorities || !team.priorities.length) return team;
+      if (!team || !team.id) return team;
+      if (
+        window.StarlingPriorities &&
+        typeof window.StarlingPriorities.ensurePriorities === "function"
+      ) {
+        window.StarlingPriorities.ensurePriorities(team);
+      }
+      var boardsById = {};
+      try {
+        var prefix = whiteboardStoreKey(team.id, "");
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (!key || key.indexOf(prefix) !== 0) continue;
+          var priorityId = key.slice(prefix.length);
+          if (!priorityId) continue;
+          var storedBoard = readPriorityWhiteboard(team.id, priorityId);
+          if (storedBoard) boardsById[priorityId] = storedBoard;
+        }
+      } catch (e) {
+        /* ignore */
+      }
+      if (!team.priorities) team.priorities = [];
       var changed = false;
       var priorities = team.priorities.map(function (priority) {
         if (!priority) return priority;
-        var stored = readPriorityWhiteboard(team.id, priority.id || priority.title);
-        if (!stored) return priority;
+        var priorityId = priority.id || priority.title;
+        var stored = (priorityId && boardsById[priorityId]) || null;
+        var nextBoard = stored;
+        if (
+          (!nextBoard || !whiteboardRichness(nextBoard)) &&
+          whiteboardRichness(priority.whiteboard)
+        ) {
+          nextBoard = priority.whiteboard;
+        }
+        if (!whiteboardRichness(nextBoard)) return priority;
         changed = true;
-        return Object.assign({}, priority, { whiteboard: stored });
+        if (priorityId) delete boardsById[priorityId];
+        if (priorityId && !whiteboardRichness(stored)) {
+          writePriorityWhiteboardStore(team.id, priorityId, nextBoard);
+        }
+        return Object.assign({}, priority, { whiteboard: nextBoard });
+      });
+      Object.keys(boardsById).forEach(function (priorityId) {
+        priorities.push({
+          id: priorityId,
+          title: priorityId,
+          whiteboard: boardsById[priorityId],
+        });
+        changed = true;
       });
       if (!changed) return team;
       var next = Object.assign({}, team);
@@ -980,6 +1028,13 @@
       return t && t.id === teamId;
     });
     if (index !== -1) {
+      if (
+        (!teams[index].priorities || !teams[index].priorities.length) &&
+        window.StarlingPriorities &&
+        typeof window.StarlingPriorities.ensurePriorities === "function"
+      ) {
+        window.StarlingPriorities.ensurePriorities(teams[index]);
+      }
       teams[index] = patchTeamWhiteboard(teams[index], priorityId, whiteboard);
       writeAccountTeams(teams);
     }

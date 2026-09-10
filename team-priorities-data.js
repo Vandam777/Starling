@@ -211,6 +211,171 @@
     },
   ];
 
+  var BAKERY_HIRE_TRAIN_WHITEBOARD = {
+    panX: 0,
+    panY: 0,
+    zoom: 1,
+    strokes: [],
+    texts: [
+      {
+        id: "text-bakery-crew",
+        x: 72,
+        y: 36,
+        width: 420,
+        height: 72,
+        text: "Kitchen crew on the floor",
+        color: "#111111",
+        fontFamily: "Source Sans 3",
+      },
+      {
+        id: "text-bakery-open-roles",
+        x: 72,
+        y: 368,
+        width: 360,
+        height: 56,
+        text: "Open roles to hire",
+        color: "#111111",
+        fontFamily: "Source Sans 3",
+      },
+    ],
+    contracts: [],
+    consensus: [],
+    polls: [],
+    heatMaps: [],
+    images: [],
+    hires: [
+      {
+        id: "hire-bakery-counter",
+        x: 72,
+        y: 440,
+        width: 360,
+        height: 220,
+        hireType: "service",
+        role: "Counter staff — till, display & customer service",
+        selectionCount: 2,
+        selectAllQualifying: false,
+        nominees: [],
+        sources: [],
+      },
+      {
+        id: "hire-bakery-trainer",
+        x: 468,
+        y: 440,
+        width: 360,
+        height: 220,
+        hireType: "service",
+        role: "Floor trainer — onboard bakers and counter staff",
+        selectionCount: 1,
+        selectAllQualifying: false,
+        nominees: [],
+        sources: [],
+      },
+    ],
+    staff: [
+      {
+        id: "staff-bakery-contract-roster",
+        x: 72,
+        y: 128,
+        width: 360,
+        height: 280,
+        title: "Staff under contract",
+        members: [
+          {
+            id: "staff-alex",
+            proId: "pro-alex-ramirez",
+            name: "Alex Ramirez",
+            title: "Baker assistant — dough prep, scaling & oven loading",
+            avatar:
+              "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&q=80",
+            contract: "Under contract",
+          },
+          {
+            id: "staff-jordan",
+            proId: "pro-jordan-lee",
+            name: "Jordan Lee",
+            title: "Baker assistant — pastry finishing & display",
+            avatar:
+              "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&q=80",
+            contract: "Under contract",
+          },
+          {
+            id: "staff-sam",
+            proId: "pro-sam-okafor",
+            name: "Sam Okafor",
+            title: "Baker assistant — packaging, labeling & delivery prep",
+            avatar:
+              "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=120&h=120&fit=crop&q=80",
+            contract: "Under contract",
+          },
+          {
+            id: "staff-taylor",
+            proId: "pro-taylor-nguyen",
+            name: "Taylor Nguyen",
+            title: "Baker assistant — sanitation, inventory & prep lists",
+            avatar:
+              "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80",
+            contract: "Under contract",
+          },
+        ],
+      },
+    ],
+    staffTiles: [
+      {
+        id: "tile-alex",
+        x: 468,
+        y: 128,
+        width: 132,
+        height: 148,
+        name: "Alex Ramirez",
+        role: "Dough prep",
+        proId: "pro-alex-ramirez",
+        avatar:
+          "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&q=80",
+      },
+      {
+        id: "tile-jordan",
+        x: 616,
+        y: 128,
+        width: 132,
+        height: 148,
+        name: "Jordan Lee",
+        role: "Pastry finishing",
+        proId: "pro-jordan-lee",
+        avatar:
+          "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&q=80",
+      },
+      {
+        id: "tile-sam",
+        x: 468,
+        y: 292,
+        width: 132,
+        height: 148,
+        name: "Sam Okafor",
+        role: "Packaging",
+        proId: "pro-sam-okafor",
+        avatar:
+          "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=120&h=120&fit=crop&q=80",
+      },
+      {
+        id: "tile-taylor",
+        x: 616,
+        y: 292,
+        width: 132,
+        height: 148,
+        name: "Taylor Nguyen",
+        role: "Sanitation",
+        proId: "pro-taylor-nguyen",
+        avatar:
+          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80",
+      },
+    ],
+    meetings: [],
+    connectors: [],
+    folders: [],
+    documents: [],
+    history: ["text", "text", "staff", "staff-tile", "staff-tile", "staff-tile", "staff-tile", "hire", "hire"],
+  };
+
   var BAKERY_DEFAULT_PRIORITIES = [
     {
       id: "bakery-1",
@@ -267,6 +432,7 @@
       description:
         "Recruit bakers and front-of-house help, schedule shifts, and train on recipes, safety, and service.",
       votes: 21,
+      whiteboard: BAKERY_HIRE_TRAIN_WHITEBOARD,
     },
     {
       id: "bakery-8",
@@ -545,6 +711,63 @@
     return !!(removed[item.id] || (item.title && removed[item.title]));
   }
 
+  function cloneWhiteboard(board) {
+    if (!board || typeof board !== "object") return null;
+    try {
+      return JSON.parse(JSON.stringify(board));
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function whiteboardHasArrangements(board) {
+    if (!board || typeof board !== "object") return false;
+    var keys = [
+      "strokes",
+      "texts",
+      "contracts",
+      "consensus",
+      "polls",
+      "heatMaps",
+      "images",
+      "hires",
+      "staff",
+      "staffTiles",
+      "meetings",
+      "connectors",
+      "folders",
+      "documents",
+    ];
+    return keys.some(function (key) {
+      return board[key] && board[key].length;
+    });
+  }
+
+  function templateWhiteboardFor(team, priorityId) {
+    var source = defaultPrioritiesForTeam(team);
+    if (!source) return null;
+    for (var i = 0; i < source.length; i++) {
+      if (source[i] && source[i].id === priorityId && source[i].whiteboard) {
+        return cloneWhiteboard(source[i].whiteboard);
+      }
+    }
+    return null;
+  }
+
+  function clonePriorityRecord(item) {
+    var copy = {
+      id: item.id,
+      thumb: item.thumb,
+      title: item.title,
+      description: item.description,
+      votes: item.votes,
+    };
+    if (whiteboardHasArrangements(item.whiteboard)) {
+      copy.whiteboard = cloneWhiteboard(item.whiteboard);
+    }
+    return copy;
+  }
+
   function cloneDefaults(team) {
     var source = team ? defaultPrioritiesForTeam(team) : CHARITY_DEFAULT_PRIORITIES;
     return source
@@ -552,13 +775,7 @@
         return !isPriorityRemoved(team, item);
       })
       .map(function (item) {
-        return {
-          id: item.id,
-          thumb: item.thumb,
-          title: item.title,
-          description: item.description,
-          votes: item.votes,
-        };
+        return clonePriorityRecord(item);
       });
   }
 
@@ -578,13 +795,36 @@
     template.forEach(function (item) {
       if (existingIds[item.id]) return;
       if (isPriorityRemoved(team, item)) return;
-      team.priorities.push({
-        id: item.id,
-        thumb: item.thumb,
-        title: item.title,
-        description: item.description,
-        votes: item.votes,
+      team.priorities.push(clonePriorityRecord(item));
+    });
+  }
+
+  function hydrateTemplateWhiteboards(team) {
+    if (!team || !team.priorities) return;
+    var source = defaultPrioritiesForTeam(team);
+    if (!source) return;
+    var byId = {};
+    source.forEach(function (item) {
+      if (item && item.id && whiteboardHasArrangements(item.whiteboard)) {
+        byId[item.id] = item.whiteboard;
+      }
+    });
+    team.priorities.forEach(function (item) {
+      if (!item || whiteboardHasArrangements(item.whiteboard)) return;
+      var template = item.id && byId[item.id];
+      if (!template) return;
+      item.whiteboard = cloneWhiteboard(template);
+    });
+    source.forEach(function (item) {
+      if (!item || !item.id) return;
+      var match = team.priorities.find(function (priority) {
+        return priority && priority.id === item.id;
       });
+      if (!match) return;
+      if (!match.title || match.title === match.id) match.title = item.title;
+      if (!match.description) match.description = item.description;
+      if (!match.thumb) match.thumb = item.thumb;
+      if (match.votes == null) match.votes = item.votes;
     });
   }
 
@@ -635,6 +875,7 @@
     }
     stripRemovedPriorities(team);
     if (!team.priorities) team.priorities = [];
+    hydrateTemplateWhiteboards(team);
     ensureAllThumbs(team.priorities);
     return sortByVotes(team.priorities);
   }
@@ -811,19 +1052,42 @@
         zoom: 1,
       };
     }
+    var stored = null;
     if (
       team &&
       team.id &&
       window.StarlingUserTeams &&
       typeof window.StarlingUserTeams.readPriorityWhiteboard === "function"
     ) {
-      var stored = window.StarlingUserTeams.readPriorityWhiteboard(
+      stored = window.StarlingUserTeams.readPriorityWhiteboard(
         team.id,
         item.id || priorityId
       );
-      if (stored) item.whiteboard = stored;
     }
-    return ensureWhiteboard(item);
+    var fallback = templateWhiteboardFor(team, item.id || priorityId);
+    if (whiteboardHasArrangements(stored)) {
+      item.whiteboard = stored;
+    } else if (whiteboardHasArrangements(item.whiteboard)) {
+      item.whiteboard = cloneWhiteboard(item.whiteboard);
+    } else if (whiteboardHasArrangements(fallback)) {
+      item.whiteboard = fallback;
+    }
+    var board = ensureWhiteboard(item);
+    if (
+      team &&
+      team.id &&
+      whiteboardHasArrangements(board) &&
+      !whiteboardHasArrangements(stored) &&
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.savePriorityWhiteboard === "function"
+    ) {
+      window.StarlingUserTeams.savePriorityWhiteboard(
+        team.id,
+        item.id || priorityId,
+        board
+      );
+    }
+    return board;
   }
 
   function saveWhiteboard(team, priorityId, board) {
