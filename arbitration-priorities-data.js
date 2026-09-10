@@ -176,6 +176,96 @@
     },
   ];
 
+  function caseWhiteboard(item) {
+    var typeByExpertise = {
+      business: "escrow",
+      software: "staged-release",
+      labor: "vesting",
+      consumer: "conditional-vault",
+    };
+    var typeId = typeByExpertise[item.expertise] || "escrow";
+    var closed = !!(item.completed || item.status === "completed");
+    return {
+      panX: 0,
+      panY: 0,
+      zoom: 1,
+      strokes: [],
+      texts: [
+        {
+          id: "text-" + item.caseNumber,
+          x: 72,
+          y: 36,
+          width: 540,
+          height: 72,
+          text: "Case " + item.caseNumber + " — " + (item.title || "Ruling"),
+          color: "#111111",
+          fontFamily: "Source Sans 3",
+        },
+      ],
+      contracts: [
+        {
+          id: "contract-" + item.caseNumber,
+          x: 72,
+          y: 140,
+          width: 168,
+          height: 120,
+          typeId: typeId,
+          href: "#",
+        },
+      ],
+      consensus: [
+        {
+          id: "consensus-" + item.caseNumber,
+          x: 280,
+          y: 140,
+          width: 176,
+          height: 96,
+          systemId: "supermajority",
+          aim: closed ? "Ruling issued" : "Issue a ruling",
+          voteSubjectType: "other",
+          voteOptions: [],
+          voteStartsAt: "2026-09-01T12:00:00.000Z",
+          voteDurationMs: 7 * 24 * 3600 * 1000,
+          voteClosed: closed,
+        },
+      ],
+      polls: [],
+      heatMaps: [],
+      images: [],
+      hires: [],
+      staff: [],
+      staffTiles: [],
+      meetings: [],
+      connectors: [],
+      folders: [
+        {
+          id: "folder-evidence-" + item.caseNumber,
+          name: "Evidence",
+          x: 500,
+          y: 140,
+          width: 88,
+          height: 96,
+        },
+      ],
+      documents: [
+        {
+          id: "doc-brief-" + item.caseNumber,
+          name: "Case brief",
+          body: item.description || "",
+          x: 500,
+          y: 260,
+          width: 80,
+          height: 96,
+        },
+      ],
+      history: ["text", "contract", "consensus", "folder", "document"],
+    };
+  }
+
+  ARBITRATION_DEFAULT_PRIORITIES.forEach(function (item) {
+    item.whiteboard = caseWhiteboard(item);
+  });
+
   var BAKERY_DEFAULT_PRIORITIES = [
     {
       id: "bakery-1",
@@ -450,6 +540,13 @@
       if (item.expertise) cloned.expertise = item.expertise;
       if (item.status) cloned.status = item.status;
       if (item.completed) cloned.completed = true;
+      if (item.whiteboard) {
+        try {
+          cloned.whiteboard = JSON.parse(JSON.stringify(item.whiteboard));
+        } catch (err) {
+          cloned.whiteboard = item.whiteboard;
+        }
+      }
       if (isArbitrationRoom(team)) enrichArbitrationItem(cloned);
       return cloned;
     });
@@ -482,6 +579,13 @@
       if (item.expertise) cloned.expertise = item.expertise;
       if (item.status) cloned.status = item.status;
       if (item.completed) cloned.completed = true;
+      if (item.whiteboard) {
+        try {
+          cloned.whiteboard = JSON.parse(JSON.stringify(item.whiteboard));
+        } catch (err) {
+          cloned.whiteboard = item.whiteboard;
+        }
+      }
       if (isArbitrationRoom(team)) enrichArbitrationItem(cloned);
       team.priorities.push(cloned);
     });
@@ -545,6 +649,30 @@
     } else if (isBakeryTeam(team)) {
       appendMissingTemplateItems(team, BAKERY_DEFAULT_PRIORITIES);
     }
+    if (!team.priorities) team.priorities = [];
+    var template = defaultPrioritiesForTeam(team) || [];
+    var templateById = {};
+    template.forEach(function (item) {
+      if (item && item.id && item.whiteboard) templateById[item.id] = item.whiteboard;
+    });
+    team.priorities.forEach(function (item) {
+      if (!item || !item.id || !templateById[item.id]) return;
+      var board = item.whiteboard;
+      var hasArrangements =
+        board &&
+        ["texts", "contracts", "consensus", "folders", "documents", "meetings", "images"].some(
+          function (key) {
+            return board[key] && board[key].length;
+          }
+        );
+      if (!hasArrangements) {
+        try {
+          item.whiteboard = JSON.parse(JSON.stringify(templateById[item.id]));
+        } catch (err) {
+          item.whiteboard = templateById[item.id];
+        }
+      }
+    });
     ensureAllThumbs(team.priorities);
     return sortByVotes(team.priorities);
   }
@@ -755,6 +883,7 @@
     if (!item.whiteboard.meetings) item.whiteboard.meetings = [];
     if (!item.whiteboard.connectors) item.whiteboard.connectors = [];
     if (!item.whiteboard.folders) item.whiteboard.folders = [];
+    if (!item.whiteboard.documents) item.whiteboard.documents = [];
     if (!item.whiteboard.history) item.whiteboard.history = [];
     return item.whiteboard;
   }
@@ -776,13 +905,102 @@
         meetings: [],
         connectors: [],
         folders: [],
+        documents: [],
         history: [],
         panX: 0,
         panY: 0,
         zoom: 1,
       };
     }
-    return ensureWhiteboard(item);
+    var stored = null;
+    if (
+      team &&
+      team.id &&
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.readPriorityWhiteboard === "function"
+    ) {
+      stored = window.StarlingUserTeams.readPriorityWhiteboard(
+        team.id,
+        item.id || priorityId
+      );
+    }
+    function rich(board) {
+      if (!board || typeof board !== "object") return false;
+      return [
+        "strokes",
+        "texts",
+        "contracts",
+        "consensus",
+        "polls",
+        "heatMaps",
+        "images",
+        "hires",
+        "staff",
+        "staffTiles",
+        "meetings",
+        "folders",
+        "documents",
+      ].some(function (key) {
+        return board[key] && board[key].length;
+      });
+    }
+    if (rich(stored)) {
+      item.whiteboard = stored;
+    } else if (!rich(item.whiteboard) && item.id) {
+      var source = defaultPrioritiesForTeam(team) || [];
+      for (var i = 0; i < source.length; i++) {
+        if (source[i] && source[i].id === item.id && rich(source[i].whiteboard)) {
+          try {
+            item.whiteboard = JSON.parse(JSON.stringify(source[i].whiteboard));
+          } catch (err) {
+            item.whiteboard = source[i].whiteboard;
+          }
+          break;
+        }
+      }
+    }
+    var board = ensureWhiteboard(item);
+    if (
+      team &&
+      team.id &&
+      rich(board) &&
+      !rich(stored) &&
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.savePriorityWhiteboard === "function"
+    ) {
+      window.StarlingUserTeams.savePriorityWhiteboard(
+        team.id,
+        item.id || priorityId,
+        board
+      );
+    }
+    return board;
+  }
+
+  function saveWhiteboard(team, priorityId, board) {
+    if (!team || !priorityId || !board) return false;
+    var item = getPriorityById(team, priorityId);
+    if (item) item.whiteboard = board;
+    if (
+      team.id &&
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.savePriorityWhiteboard === "function"
+    ) {
+      return window.StarlingUserTeams.savePriorityWhiteboard(
+        team.id,
+        item ? item.id || priorityId : priorityId,
+        board
+      );
+    }
+    if (
+      team.id &&
+      window.StarlingArbitrationRooms &&
+      typeof window.StarlingArbitrationRooms.upsertTeam === "function"
+    ) {
+      window.StarlingArbitrationRooms.upsertTeam(team);
+      return true;
+    }
+    return false;
   }
 
   function whiteboardPageUrl(team, priorityId) {
@@ -813,6 +1031,7 @@
     syncCaseAnnouncements: syncCaseAnnouncements,
     getPriorityById: getPriorityById,
     getWhiteboard: getWhiteboard,
+    saveWhiteboard: saveWhiteboard,
     ensureWhiteboard: ensureWhiteboard,
     sortByVotes: sortByVotes,
     vote: vote,

@@ -743,9 +743,11 @@
 
   var CANONICAL_TEAMS_BACKUP_KEY = "starling-user-teams-canonical";
   var CANONICAL_DONOVAN_TEAM_ID = "team-mpc6qag0";
+  var COOL_FAMILY_TEAM_ID = "team-demo-cool-family";
   var DEMO_TEAM_IDS = [
     "team-demo-bakery-cherry-gardens",
     "team-demo-amazon-accountability",
+    COOL_FAMILY_TEAM_ID,
   ];
 
   var WHITEBOARD_COLLECTION_KEYS = [
@@ -762,6 +764,7 @@
     "meetings",
     "connectors",
     "folders",
+    "documents",
     "history",
   ];
 
@@ -945,7 +948,13 @@
       found = true;
       return Object.assign({}, priority, { whiteboard: whiteboard });
     });
-    if (!found) return team;
+    if (!found) {
+      priorities.push({
+        id: priorityId,
+        title: priorityId,
+        whiteboard: whiteboard,
+      });
+    }
     var next = Object.assign({}, team);
     next.priorities = priorities;
     return next;
@@ -953,14 +962,55 @@
 
   function applyStoredWhiteboards(teams) {
     return (teams || []).map(function (team) {
-      if (!team || !team.id || !team.priorities || !team.priorities.length) return team;
+      if (!team || !team.id) return team;
+      if (
+        window.StarlingPriorities &&
+        typeof window.StarlingPriorities.ensurePriorities === "function"
+      ) {
+        window.StarlingPriorities.ensurePriorities(team);
+      }
+      var boardsById = {};
+      try {
+        var prefix = whiteboardStoreKey(team.id, "");
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (!key || key.indexOf(prefix) !== 0) continue;
+          var priorityId = key.slice(prefix.length);
+          if (!priorityId) continue;
+          var storedBoard = readPriorityWhiteboard(team.id, priorityId);
+          if (storedBoard) boardsById[priorityId] = storedBoard;
+        }
+      } catch (e) {
+        /* ignore */
+      }
+      if (!team.priorities) team.priorities = [];
       var changed = false;
       var priorities = team.priorities.map(function (priority) {
         if (!priority) return priority;
-        var stored = readPriorityWhiteboard(team.id, priority.id || priority.title);
-        if (!stored) return priority;
+        var priorityId = priority.id || priority.title;
+        var stored = (priorityId && boardsById[priorityId]) || null;
+        var nextBoard = stored;
+        if (
+          (!nextBoard || !whiteboardRichness(nextBoard)) &&
+          whiteboardRichness(priority.whiteboard)
+        ) {
+          nextBoard = priority.whiteboard;
+        }
+        if (!whiteboardRichness(nextBoard)) return priority;
         changed = true;
-        return Object.assign({}, priority, { whiteboard: stored });
+        if (priorityId) delete boardsById[priorityId];
+        if (priorityId && !whiteboardRichness(stored)) {
+          writePriorityWhiteboardStore(team.id, priorityId, nextBoard);
+        }
+        return Object.assign({}, priority, { whiteboard: nextBoard });
+      });
+      Object.keys(boardsById).forEach(function (priorityId) {
+        priorities.push({
+          id: priorityId,
+          title: priorityId,
+          whiteboard: boardsById[priorityId],
+        });
+        changed = true;
       });
       if (!changed) return team;
       var next = Object.assign({}, team);
@@ -978,8 +1028,35 @@
       return t && t.id === teamId;
     });
     if (index !== -1) {
+      if (
+        (!teams[index].priorities || !teams[index].priorities.length) &&
+        window.StarlingPriorities &&
+        typeof window.StarlingPriorities.ensurePriorities === "function"
+      ) {
+        window.StarlingPriorities.ensurePriorities(teams[index]);
+      }
       teams[index] = patchTeamWhiteboard(teams[index], priorityId, whiteboard);
       writeAccountTeams(teams);
+    }
+
+    if (
+      window.StarlingArbitrationRooms &&
+      typeof window.StarlingArbitrationRooms.getTeamById === "function" &&
+      typeof window.StarlingArbitrationRooms.upsertTeam === "function"
+    ) {
+      var room = window.StarlingArbitrationRooms.getTeamById(teamId);
+      if (room) {
+        if (
+          (!room.priorities || !room.priorities.length) &&
+          window.StarlingPriorities &&
+          typeof window.StarlingPriorities.ensurePriorities === "function"
+        ) {
+          window.StarlingPriorities.ensurePriorities(room);
+        }
+        window.StarlingArbitrationRooms.upsertTeam(
+          patchTeamWhiteboard(room, priorityId, whiteboard)
+        );
+      }
     }
 
     if (isDonovanOwner()) {
@@ -1001,6 +1078,11 @@
     if (active && active.id === teamId) {
       writeAccountActive(patchTeamWhiteboard(active, priorityId, whiteboard));
     }
+
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
+    }
+
     return true;
   }
 
@@ -1274,6 +1356,7 @@
     }
     var teams = consolidateDonovanAccounts();
     ensureExtraDemoTeams();
+    ensureCoolFamilyTeam();
     teams = readJson(STORAGE_KEY, []);
     if (teams.length >= 3) writeCanonicalTeamsBackup(teams);
     return teams;
@@ -1396,8 +1479,119 @@
     return migrateLegacyActiveTeam();
   }
 
+  function isCoolFamilyTeam(team) {
+    if (!team) return false;
+    if (team.id === COOL_FAMILY_TEAM_ID) return true;
+    if (team.prioritiesProfile === "family") return true;
+    var label = String(team.name || team.groupName || "").trim().toLowerCase();
+    return label === "cool family";
+  }
+
+  function coolFamilyTemplate() {
+    var joinedAt = "2026-03-18T15:00:00.000Z";
+    return {
+      id: COOL_FAMILY_TEAM_ID,
+      name: "Cool Family",
+      mission:
+        "Keep our household aligned — shared calendar, budget, designs, and family decisions in one private team.",
+      groupName: "Cool Family",
+      memberCount: 5,
+      maxMembers: 12,
+      emoji: "🏡",
+      color: "#b45309",
+      launchDate: "2026-03-18",
+      role: "founder",
+      source: "demo-seed",
+      category: "private",
+      groupType: "private",
+      myPoints: 164,
+      prioritiesProfile: "family",
+      isPublic: false,
+      members: [
+        {
+          id: CURRENT_USER_ID,
+          name: "You",
+          emoji: "🏡",
+          role: "founder",
+          rank: "president",
+          color: "#b45309",
+          points: 164,
+          joinedAt: joinedAt,
+        },
+        {
+          id: "u-family-maya",
+          name: "Maya",
+          emoji: "🌸",
+          role: "member",
+          rank: "representative",
+          color: "#db2777",
+          points: 98,
+          joinedAt: joinedAt,
+        },
+        {
+          id: "u-family-noah",
+          name: "Noah",
+          emoji: "🌟",
+          role: "member",
+          rank: "voter",
+          color: "#2563eb",
+          points: 72,
+          joinedAt: joinedAt,
+        },
+        {
+          id: "u-family-avery",
+          name: "Avery",
+          emoji: "🎨",
+          role: "member",
+          rank: "community-representative",
+          color: "#7c3aed",
+          points: 110,
+          joinedAt: joinedAt,
+        },
+        {
+          id: "u-family-jules",
+          name: "Jules",
+          emoji: "📷",
+          role: "member",
+          rank: "voter",
+          color: "#059669",
+          points: 64,
+          joinedAt: joinedAt,
+        },
+      ],
+      posts: [
+        {
+          id: "post-family-crest",
+          authorId: "u-family-avery",
+          text: "Pinned the latest Cool Family crest and color chips to Designs. Use gold #b45309 with warm cream for anything we print.",
+          createdAt: "2026-08-22T18:12:00.000Z",
+        },
+        {
+          id: "post-family-dinner",
+          authorId: CURRENT_USER_ID,
+          text: "Sunday dinner is at 6. Please add dietary notes on the calendar priority before Friday.",
+          createdAt: "2026-08-20T14:40:00.000Z",
+        },
+      ],
+      messages: [],
+      announcements: [],
+      pendingInvites: [],
+      joinedAt: joinedAt,
+      createdAt: joinedAt,
+    };
+  }
+
+  function ensureCoolFamilyTeam() {
+    if (!isSignedIn()) return;
+    var teams = readAccountTeams();
+    if (!Array.isArray(teams)) teams = [];
+    if (teams.some(isCoolFamilyTeam)) return;
+    teams.unshift(normalizeTeamMembers(coolFamilyTemplate()));
+    writeAccountTeams(teams);
+  }
+
   /**
-   * Ensures two sample teams appear for the signed-in user (stable IDs — added once).
+   * Ensures sample teams appear for the signed-in user (stable IDs — added once).
    */
   function ensureExtraDemoTeams() {
     var teams = readJson(STORAGE_KEY, []);
@@ -1407,6 +1601,7 @@
     });
 
     var templates = [
+      coolFamilyTemplate(),
       {
         id: "team-demo-bakery-cherry-gardens",
         name: "Bakery (Cherry Gardens Road, Kingston 9)",
@@ -1518,6 +1713,12 @@
       myPoints: 248,
       isPublic: true,
       prioritiesProfile: "union",
+    };
+    patches[COOL_FAMILY_TEAM_ID] = {
+      category: "private",
+      myPoints: 164,
+      isPublic: false,
+      prioritiesProfile: "family",
     };
 
     var changed = false;
@@ -2423,6 +2624,7 @@
   function seedTeamRoster(team, teams) {
     if (!team || !team.id) return false;
     if (isUserCreatedTeam(team)) return false;
+    if (isCoolFamilyTeam(team)) return false;
 
     var target = rosterTargetSize(team);
     var offset = teamRosterOffset(team.id, teams || []);
@@ -2639,6 +2841,40 @@
     return teams;
   }
 
+  function patchFamilyDemoTeams(teams) {
+    var changed = false;
+    teams.forEach(function (t) {
+      if (!isCoolFamilyTeam(t)) return;
+      if (t.prioritiesProfile !== "family") {
+        t.prioritiesProfile = "family";
+        changed = true;
+      }
+      if (t.name !== "Cool Family") {
+        t.name = "Cool Family";
+        t.groupName = "Cool Family";
+        changed = true;
+      }
+      if (t.category !== "private" || t.isPublic) {
+        t.category = "private";
+        t.groupType = "private";
+        t.isPublic = false;
+        changed = true;
+      }
+      if (
+        t.priorities &&
+        t.priorities.length &&
+        t.priorities[0].title === "Secure annual funding and grant applications"
+      ) {
+        delete t.priorities;
+        changed = true;
+      }
+    });
+    if (changed) {
+      writeAccountTeams(teams);
+    }
+    return teams;
+  }
+
   function sortTeamsForDisplay(teams) {
     return (teams || []).slice().sort(function (a, b) {
       var aCreated = isUserCreatedTeam(a) ? 1 : 0;
@@ -2666,6 +2902,7 @@
     } else {
       migrateLegacyActiveTeam();
     }
+    ensureCoolFamilyTeam();
 
     var teams = syncTeamsCredibility(readAccountTeams());
     if (isDonovanOwner()) {
@@ -2673,6 +2910,7 @@
       teams = patchUnionDemoTeams(teams);
       teams = patchPlatformTeam(teams);
     }
+    teams = patchFamilyDemoTeams(teams);
     var userCreatedChanged = false;
     teams = teams.map(function (team) {
       var metaChanged = normalizeUserCreatedTeamMetadata(team);
@@ -2710,8 +2948,25 @@
     ).map(applyRemovedPriorities);
   }
 
+  function persistPriorityWhiteboards(teams) {
+    (teams || []).forEach(function (team) {
+      if (!team || !team.id) return;
+      (team.priorities || []).forEach(function (priority) {
+        if (!priority) return;
+        var priorityId = priority.id || priority.title;
+        if (!priorityId || !whiteboardRichness(priority.whiteboard)) return;
+        var stored = readPriorityWhiteboard(team.id, priorityId);
+        if (whiteboardRichness(stored) >= whiteboardRichness(priority.whiteboard)) {
+          return;
+        }
+        writePriorityWhiteboardStore(team.id, priorityId, priority.whiteboard);
+      });
+    });
+  }
+
   function saveTeams(teams) {
     teams = filterRemovedTeams(teams);
+    persistPriorityWhiteboards(teams);
     writeAccountTeams(teams);
     if (!isDonovanOwner()) return;
     var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
@@ -2724,6 +2979,9 @@
       writeCanonicalTeamsBackup(overlayTeamsList(mergeTeamsById([backup, teams]), teams));
     } else {
       writeCanonicalTeamsBackup(backup);
+    }
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
     }
   }
 
@@ -3095,6 +3353,7 @@
     getTeamById: getTeamById,
     upsertTeam: upsertTeam,
     savePriorityWhiteboard: savePriorityWhiteboard,
+    persistPriorityWhiteboards: persistPriorityWhiteboards,
     readPriorityWhiteboard: readPriorityWhiteboard,
     removePriorityWhiteboard: removePriorityWhiteboardStore,
     removeTeam: removeTeam,
@@ -3154,5 +3413,7 @@
     consolidateDonovanAccounts: consolidateDonovanAccounts,
     restoreDonovanCanonicalTeams: restoreDonovanCanonicalTeams,
     CANONICAL_DONOVAN_TEAM_ID: CANONICAL_DONOVAN_TEAM_ID,
+    COOL_FAMILY_TEAM_ID: COOL_FAMILY_TEAM_ID,
+    isCoolFamilyTeam: isCoolFamilyTeam,
   };
 })();

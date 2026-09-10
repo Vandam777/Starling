@@ -701,6 +701,7 @@
       "meetings",
       "connectors",
       "folders",
+      "documents",
       "history",
     ];
     keys.forEach(function (key) {
@@ -1389,6 +1390,11 @@
       category: "charity",
       myPoints: 248,
       isPublic: true,
+    };
+    patches["starling-council"] = {
+      category: "arbitration",
+      myPoints: 0,
+      isPublic: false,
     };
 
     var changed = false;
@@ -2461,11 +2467,23 @@
         }
       }
     }
+    if (
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.persistPriorityWhiteboards === "function"
+    ) {
+      window.StarlingUserTeams.persistPriorityWhiteboards(teams);
+    }
     return sortTeamsForDisplay(filterRemovedTeams(teams)).map(normalizeTeamMembers);
   }
 
   function saveTeams(teams) {
     teams = filterRemovedTeams(teams);
+    if (
+      window.StarlingUserTeams &&
+      typeof window.StarlingUserTeams.persistPriorityWhiteboards === "function"
+    ) {
+      window.StarlingUserTeams.persistPriorityWhiteboards(teams);
+    }
     writeAccountTeams(teams);
     if (!isDonovanOwner()) return;
     var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
