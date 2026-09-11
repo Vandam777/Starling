@@ -1108,6 +1108,13 @@
       clearTimeout(saveTimer);
       saveTimer = null;
     }
+    if (
+      board &&
+      window.StarlingWhiteboardLayoutMap &&
+      typeof window.StarlingWhiteboardLayoutMap.freezeBoardLayout === "function"
+    ) {
+      window.StarlingWhiteboardLayoutMap.freezeBoardLayout(board);
+    }
     var saved = false;
     if (
       team &&
@@ -1619,10 +1626,20 @@
       return { x: ref.x, y: ref.y };
     }
     var item = getBoardObjectByRef(ref);
-    if (!item) return null;
-    var bounds = getBoardObjectBounds(item, ref.type);
-    if (!bounds) return null;
-    return anchorPointFromBounds(bounds, ref.side, ref.t);
+    if (item) {
+      var bounds = getBoardObjectBounds(item, ref.type);
+      if (bounds) return anchorPointFromBounds(bounds, ref.side, ref.t);
+    }
+    if (ref.x != null && ref.y != null) {
+      return { x: Number(ref.x) || 0, y: Number(ref.y) || 0 };
+    }
+    if (
+      window.StarlingWhiteboardLayoutMap &&
+      typeof window.StarlingWhiteboardLayoutMap.resolveEndpoint === "function"
+    ) {
+      return window.StarlingWhiteboardLayoutMap.resolveEndpoint(board, ref);
+    }
+    return null;
   }
 
   function removeConnectorsLinkedToObject(type, id) {
@@ -14335,6 +14352,12 @@
     }
 
     board = window.StarlingPriorities.getWhiteboard(team, params.priorityId);
+    if (
+      window.StarlingWhiteboardLayoutMap &&
+      typeof window.StarlingWhiteboardLayoutMap.applyBoardLayout === "function"
+    ) {
+      window.StarlingWhiteboardLayoutMap.applyBoardLayout(board);
+    }
 
     document.title = (priority.title || "Agenda") + " — Whiteboard";
 
@@ -14492,7 +14515,12 @@
     renderAllConnectors();
     syncOverlayLayersTransform();
     resizeCanvas();
-    if (board.panX === 0 && board.panY === 0 && board.zoom === 1) {
+    if (
+      !(board.layout && board.layout.camera) &&
+      board.panX === 0 &&
+      board.panY === 0 &&
+      board.zoom === 1
+    ) {
       resetView();
     }
     scheduleBoardLayoutRefresh();

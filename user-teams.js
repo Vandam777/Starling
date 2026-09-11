@@ -1,3 +1,13 @@
+(function loadShippedWhiteboardLayouts() {
+  if (typeof document === "undefined" || typeof document.write !== "function") return;
+  if (!window.StarlingWhiteboardLayoutMap) {
+    document.write('<script src="whiteboard-layout-map.js"><\/script>');
+  }
+  if (!window.StarlingShippedLayouts) {
+    document.write('<script src="whiteboard-layouts.js"><\/script>');
+  }
+})();
+
 (function () {
   var STORAGE_KEY = "starling-user-teams";
   var ACTIVE_KEY = "starling-active-team";
@@ -762,6 +772,7 @@
     "meetings",
     "connectors",
     "folders",
+    "documents",
     "history",
   ];
 
@@ -1406,6 +1417,15 @@
       if (t && t.id) have[t.id] = true;
     });
 
+    var shippedTeams =
+      (window.StarlingShippedLayouts && window.StarlingShippedLayouts.teams) || [];
+    function shippedTeamById(id) {
+      for (var i = 0; i < shippedTeams.length; i++) {
+        if (shippedTeams[i] && shippedTeams[i].id === id) return shippedTeams[i];
+      }
+      return null;
+    }
+
     var templates = [
       {
         id: "team-demo-bakery-cherry-gardens",
@@ -1486,7 +1506,8 @@
     var added = false;
     templates.forEach(function (tpl) {
       if (!have[tpl.id] && !dismissedSet[tpl.id]) {
-        teams.push(tpl);
+        var shipped = shippedTeamById(tpl.id);
+        teams.push(shipped ? JSON.parse(JSON.stringify(shipped)) : tpl);
         have[tpl.id] = true;
         added = true;
       }
@@ -2652,6 +2673,13 @@
 
   function getTeams() {
     if (!canAccessTeamData()) return [];
+
+    if (
+      window.StarlingWhiteboardLayoutMap &&
+      typeof window.StarlingWhiteboardLayoutMap.hydrateShippedLayouts === "function"
+    ) {
+      window.StarlingWhiteboardLayoutMap.hydrateShippedLayouts();
+    }
 
     if (isDonovanOwner()) {
       ensureActiveTeamInList();

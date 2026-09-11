@@ -725,23 +725,43 @@
         zoom: 1,
       };
     }
+    var stored = null;
     if (
       team &&
       team.id &&
       window.StarlingUserTeams &&
       typeof window.StarlingUserTeams.readPriorityWhiteboard === "function"
     ) {
-      var stored = window.StarlingUserTeams.readPriorityWhiteboard(
+      stored = window.StarlingUserTeams.readPriorityWhiteboard(
         team.id,
         item.id || priorityId
       );
-      if (stored) item.whiteboard = stored;
+    }
+    if (
+      team &&
+      team.id &&
+      window.StarlingWhiteboardLayoutMap &&
+      typeof window.StarlingWhiteboardLayoutMap.resolveWhiteboard === "function"
+    ) {
+      item.whiteboard = window.StarlingWhiteboardLayoutMap.resolveWhiteboard(
+        team.id,
+        item.id || priorityId,
+        stored || item.whiteboard
+      );
+    } else if (stored) {
+      item.whiteboard = stored;
     }
     return ensureWhiteboard(item);
   }
 
   function saveWhiteboard(team, priorityId, board) {
     if (!team || !priorityId || !board) return false;
+    if (
+      window.StarlingWhiteboardLayoutMap &&
+      typeof window.StarlingWhiteboardLayoutMap.freezeBoardLayout === "function"
+    ) {
+      window.StarlingWhiteboardLayoutMap.freezeBoardLayout(board);
+    }
     var item = getPriorityById(team, priorityId);
     if (item) item.whiteboard = board;
     if (
