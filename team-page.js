@@ -1337,6 +1337,14 @@
     refreshTeamFromStore();
   }
 
+  function seedFamilyHouseholdContent() {
+    return !!(
+      window.StarlingUserTeams &&
+      window.StarlingUserTeams.ensureFamilyHouseholdTeam &&
+      window.StarlingUserTeams.ensureFamilyHouseholdTeam(team)
+    );
+  }
+
   var BAKERY_DEMO_SEEDED_COMPLETED_COUNT = 6;
   // After the current focus item, keep this many additional incomplete items unlocked.
   var BAKERY_DEMO_ACCESSIBLE_FOLLOWING_COUNT = 1;
@@ -2385,6 +2393,7 @@
     seedWelcomeContent();
     if (migrateMessagesToFeed()) saveTeam();
     seedDemoFeed();
+    if (seedFamilyHouseholdContent()) saveTeam();
     refreshTeamFromStore();
     syncTeamBidAnnouncements();
     ensureCurrentUser();
