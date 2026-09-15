@@ -296,8 +296,8 @@
     if (!home) home = Object.assign({}, DEFAULT_HOME);
   }
 
-  function notifySearchAreaChange() {
-    window.dispatchEvent(new CustomEvent("starlingsearcharea:change"));
+  function notifySearchAreaChange(detail) {
+    window.dispatchEvent(new CustomEvent("starlingsearcharea:change", { detail: detail || null }));
   }
 
   function getSearchArea() {
@@ -846,7 +846,7 @@
     skipNextFit = true;
     render();
     renderSavedLocations();
-    notifySearchAreaChange();
+    notifySearchAreaChange({ keepMapOpen: true, source: "saved-location" });
     setHint("Moved your locator to " + saved.label + ".");
   }
 
