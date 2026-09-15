@@ -891,6 +891,9 @@
       }
       locatorAnimRaf = 0;
       setLocatorTraveling(false);
+      if (map && typeof map.setView === "function") {
+        map.setView([target.lat, target.lng], zoom, { animate: false });
+      }
       finishMoveToLocation(saved);
     }
 
@@ -1693,6 +1696,7 @@
         }
         var itemBtn = e.target.closest("[data-location-id]");
         if (!itemBtn) return;
+        e.stopPropagation();
         applySavedLocation(itemBtn.getAttribute("data-location-id"));
       });
     }
