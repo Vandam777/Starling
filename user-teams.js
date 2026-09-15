@@ -2808,6 +2808,16 @@
       if (team.delegationVersion != null) {
         merged.delegationVersion = team.delegationVersion;
       }
+      if (Array.isArray(team.members)) {
+        merged.members = team.members;
+        merged.memberCount = team.members.length;
+      }
+      if (team.familyRosterVersion != null) {
+        merged.familyRosterVersion = team.familyRosterVersion;
+      }
+      if (team.familyFeedVersion != null) {
+        merged.familyFeedVersion = team.familyFeedVersion;
+      }
       teams[index] = merged;
       team = merged;
     }

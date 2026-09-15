@@ -1507,9 +1507,24 @@
     };
   }
 
+  function familyRosterMatches() {
+    if (!team || team.familyRosterVersion !== FAMILY_ROSTER_VERSION) return false;
+    var intendedSeedIds = {};
+    FAMILY_HOUSEHOLD_MEMBERS.forEach(function (person) {
+      intendedSeedIds[person.id] = true;
+    });
+    var seeded = (team.members || []).filter(function (member) {
+      return member && isSeededFamilyMemberId(member.id);
+    });
+    if (seeded.length !== FAMILY_HOUSEHOLD_MEMBERS.length) return false;
+    return seeded.every(function (member) {
+      return !!intendedSeedIds[member.id];
+    });
+  }
+
   function seedFamilyHouseholdRoster() {
     if (!team || !isFamilyHouseholdTeam()) return false;
-    if (team.familyRosterVersion === FAMILY_ROSTER_VERSION) return false;
+    if (familyRosterMatches()) return false;
 
     if (!team.members) team.members = [];
     var selfId = familySelfId();
