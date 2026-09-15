@@ -211,6 +211,289 @@
     },
   ];
 
+  var FAMILY_DEFAULT_PRIORITIES = [
+    {
+      id: "fam-1",
+      thumb: "🧊",
+      title: "Repair the refrigerator",
+      description:
+        "Hire an appliance technician to diagnose the leak or compressor, replace parts, and get food storage working again.",
+      votes: 48,
+    },
+    {
+      id: "fam-2",
+      thumb: "🚰",
+      title: "Call a plumber for the leaking pipes",
+      description:
+        "Stop the drip under the sink or water heater, replace worn fittings, and check for hidden moisture in the cabinets.",
+      votes: 47,
+    },
+    {
+      id: "fam-3",
+      thumb: "❄️",
+      title: "Service the air conditioner and furnace",
+      description:
+        "Book HVAC maintenance so the house stays cool in summer and heat works before the first cold snap.",
+      votes: 46,
+    },
+    {
+      id: "fam-4",
+      thumb: "⚖️",
+      title: "Get a lawyer for the neighbor dispute",
+      description:
+        "Consult a local attorney about the fence line, noise, or property issue and send a clear written request.",
+      votes: 45,
+    },
+    {
+      id: "fam-5",
+      thumb: "🏠",
+      title: "Repair the roof before rainy season",
+      description:
+        "Hire a roofer to inspect shingles, flashings, and leaks so water does not reach the attic or interior walls.",
+      votes: 44,
+    },
+    {
+      id: "fam-6",
+      thumb: "⚡",
+      title: "Upgrade the electrical panel",
+      description:
+        "Bring in a licensed electrician to replace an overloaded breaker box and add capacity for new appliances.",
+      votes: 43,
+    },
+    {
+      id: "fam-7",
+      thumb: "☀️",
+      title: "Buy and install solar panels",
+      description:
+        "Get quotes, choose a system size, and hire installers to mount panels and connect them to the household meter.",
+      votes: 42,
+    },
+    {
+      id: "fam-8",
+      thumb: "🔥",
+      title: "Replace the aging water heater",
+      description:
+        "Compare tank and tankless options, then schedule a plumber to haul out the old unit and install the new one.",
+      votes: 41,
+    },
+    {
+      id: "fam-9",
+      thumb: "🐜",
+      title: "Hire pest control for ants and rodents",
+      description:
+        "Treat the kitchen, garage, and yard so the family is not sharing the house with insects or mice.",
+      votes: 40,
+    },
+    {
+      id: "fam-10",
+      thumb: "👶",
+      title: "Find after-school childcare or a nanny",
+      description:
+        "Interview sitters, check references, and set a regular schedule for pickup, homework, and dinner coverage.",
+      votes: 39,
+    },
+    {
+      id: "fam-11",
+      thumb: "🚗",
+      title: "Book a mechanic for the family car",
+      description:
+        "Get brakes, tires, or a warning light diagnosed — including a mobile mechanic if the car should not be driven.",
+      votes: 38,
+    },
+    {
+      id: "fam-12",
+      thumb: "✂️",
+      title: "Hire an at-home barber",
+      description:
+        "Schedule a mobile barber or stylist so kids and adults can get haircuts without a salon trip.",
+      votes: 37,
+    },
+    {
+      id: "fam-13",
+      thumb: "🧹",
+      title: "Deep-clean the house",
+      description:
+        "Bring in a cleaning crew for kitchens, bathrooms, windows, and the rooms that never quite get finished.",
+      votes: 36,
+    },
+    {
+      id: "fam-14",
+      thumb: "🌿",
+      title: "Set up lawn care and landscaping",
+      description:
+        "Hire mowing, weeding, and seasonal planting so the yard stays usable for kids, pets, and guests.",
+      votes: 35,
+    },
+    {
+      id: "fam-15",
+      thumb: "🌳",
+      title: "Trim trees near the power lines",
+      description:
+        "Call a certified arborist to cut back limbs that threaten the roof, driveway, or utility lines.",
+      votes: 34,
+    },
+    {
+      id: "fam-16",
+      thumb: "🧺",
+      title: "Install a new washer and dryer",
+      description:
+        "Have an appliance installer hook up water, venting, and power, then haul away the broken machines.",
+      votes: 33,
+    },
+    {
+      id: "fam-17",
+      thumb: "🚪",
+      title: "Repair the garage door",
+      description:
+        "Fix the opener, springs, or off-track panels so the car and tools are secure at night.",
+      votes: 32,
+    },
+    {
+      id: "fam-18",
+      thumb: "🔐",
+      title: "Upgrade locks and home security",
+      description:
+        "Hire a locksmith to rekey doors, add cameras or a doorbell, and make spare keys for family members.",
+      votes: 31,
+    },
+    {
+      id: "fam-19",
+      thumb: "🎨",
+      title: "Paint the kids' rooms and hallway",
+      description:
+        "Book an interior painter for prep, coats, and cleanup so the house looks finished without a weekend of rollers.",
+      votes: 30,
+    },
+    {
+      id: "fam-20",
+      thumb: "🪵",
+      title: "Replace damaged flooring",
+      description:
+        "Get a flooring crew to pull up warped boards or stained carpet and install something the family can live on.",
+      votes: 29,
+    },
+    {
+      id: "fam-21",
+      thumb: "🪟",
+      title: "Replace drafty windows",
+      description:
+        "Hire window installers to stop leaks, cut energy bills, and keep rooms quieter from street noise.",
+      votes: 28,
+    },
+    {
+      id: "fam-22",
+      thumb: "🌧️",
+      title: "Clean gutters and repair downspouts",
+      description:
+        "Clear leaves, reseal joints, and aim water away from the foundation before the next storm.",
+      votes: 27,
+    },
+    {
+      id: "fam-23",
+      thumb: "🛠️",
+      title: "Repair the backyard fence",
+      description:
+        "Replace broken posts and panels so pets stay in, neighbors stay civil, and kids have a defined play area.",
+      votes: 26,
+    },
+    {
+      id: "fam-24",
+      thumb: "🏊",
+      title: "Open and maintain the pool",
+      description:
+        "Hire pool service for chemicals, filters, and weekly cleaning so swimming is safe all season.",
+      votes: 25,
+    },
+    {
+      id: "fam-25",
+      thumb: "📚",
+      title: "Hire a tutor for homework help",
+      description:
+        "Find a teacher or subject tutor for math, reading, or exam prep after school at the kitchen table.",
+      votes: 24,
+    },
+    {
+      id: "fam-26",
+      thumb: "❤️",
+      title: "Arrange in-home care for an aging parent",
+      description:
+        "Interview aides or a home-health agency for meals, mobility help, and companionship during the day.",
+      votes: 23,
+    },
+    {
+      id: "fam-27",
+      thumb: "🐕",
+      title: "Book a pet sitter and dog walker",
+      description:
+        "Cover workdays, trips, and vet visits so the animals are fed, walked, and not left alone too long.",
+      votes: 22,
+    },
+    {
+      id: "fam-28",
+      thumb: "📦",
+      title: "Hire movers for the spare-room shuffle",
+      description:
+        "Get a small moving crew to haul furniture, assemble beds, and clear the garage without strained backs.",
+      votes: 21,
+    },
+    {
+      id: "fam-29",
+      thumb: "💼",
+      title: "Meet a tax accountant for household returns",
+      description:
+        "Gather W-2s, childcare receipts, and home-office notes so filing is accurate and on time.",
+      votes: 20,
+    },
+    {
+      id: "fam-30",
+      thumb: "📜",
+      title: "Draft a will with an estate attorney",
+      description:
+        "Name guardians, beneficiaries, and who handles the house so the family is not left guessing.",
+      votes: 19,
+    },
+    {
+      id: "fam-31",
+      thumb: "📷",
+      title: "Book a family portrait photographer",
+      description:
+        "Schedule a session at home or in the park so grandparents and kids have an updated photo together.",
+      votes: 18,
+    },
+    {
+      id: "fam-32",
+      thumb: "🍽️",
+      title: "Hire a caterer for the reunion dinner",
+      description:
+        "Plan a menu, serving staff, and cleanup so hosting relatives does not mean cooking for two days.",
+      votes: 17,
+    },
+    {
+      id: "fam-33",
+      thumb: "📶",
+      title: "Get a tech to set up wifi and printers",
+      description:
+        "Have someone run mesh nodes, secure the network, and connect school laptops and the home office.",
+      votes: 16,
+    },
+    {
+      id: "fam-34",
+      thumb: "🧹",
+      title: "Organize the garage and closets",
+      description:
+        "Hire a home organizer and hauling help to sort donations, add shelves, and make storage usable.",
+      votes: 15,
+    },
+    {
+      id: "fam-35",
+      thumb: "🔧",
+      title: "Book a handyman for odds and ends",
+      description:
+        "Fix dripping faucets, hanging shelves, sticky doors, and the punch list that never makes a full contractor visit.",
+      votes: 14,
+    },
+  ];
+
   var BAKERY_DEFAULT_PRIORITIES = [
     {
       id: "bakery-1",
@@ -361,6 +644,9 @@
   PLATFORM_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
+  FAMILY_DEFAULT_PRIORITIES.forEach(function (item) {
+    DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
+  });
 
   function thumbForId(id) {
     if (DEFAULT_THUMB_BY_ID[id]) return DEFAULT_THUMB_BY_ID[id];
@@ -405,10 +691,21 @@
     return label.indexOf("better platform") !== -1;
   }
 
+  function isFamilyTeam(team) {
+    if (!team) return false;
+    if (isBakeryTeam(team) || isUnionTeam(team) || isPlatformTeam(team)) return false;
+    if (team.prioritiesProfile === "family") return true;
+    var label = String(team.name || team.groupName || "").toLowerCase();
+    if (/\b(family|household|home)\b/.test(label)) return true;
+    var type = String(team.groupType || team.category || "").toLowerCase();
+    return type === "private";
+  }
+
   function defaultPrioritiesForTeam(team) {
     if (isBakeryTeam(team)) return BAKERY_DEFAULT_PRIORITIES;
     if (isUnionTeam(team)) return UNION_DEFAULT_PRIORITIES;
     if (isPlatformTeam(team)) return PLATFORM_DEFAULT_PRIORITIES;
+    if (isFamilyTeam(team)) return FAMILY_DEFAULT_PRIORITIES;
     return CHARITY_DEFAULT_PRIORITIES;
   }
 
@@ -515,6 +812,15 @@
     stripRemovedPriorities(team);
     if (isUserCreatedTeam(team)) {
       if (!team.priorities) team.priorities = [];
+      if (isFamilyTeam(team)) {
+        var familyLooksLikeCharity =
+          prioritiesMatchTemplate(team.priorities, CHARITY_DEFAULT_PRIORITIES) ||
+          (team.priorities[0] && team.priorities[0].title === LEGACY_CHARITY_FIRST_TITLE);
+        if (!team.priorities.length || familyLooksLikeCharity) {
+          team.priorities = cloneDefaults(team);
+        }
+      }
+      ensureAllThumbs(team.priorities);
       return sortByVotes(team.priorities);
     }
     var firstTitle =
@@ -546,6 +852,10 @@
       }
     } else if (isPlatformTeam(team)) {
       appendMissingTemplateItems(team, PLATFORM_DEFAULT_PRIORITIES);
+    } else if (isFamilyTeam(team) && looksLikeCharity) {
+      team.priorities = cloneDefaults(team);
+    } else if (isFamilyTeam(team)) {
+      appendMissingTemplateItems(team, FAMILY_DEFAULT_PRIORITIES);
     }
     stripRemovedPriorities(team);
     if (!team.priorities) team.priorities = [];
@@ -790,9 +1100,11 @@
     BAKERY_DEFAULT_PRIORITIES: BAKERY_DEFAULT_PRIORITIES,
     UNION_DEFAULT_PRIORITIES: UNION_DEFAULT_PRIORITIES,
     PLATFORM_DEFAULT_PRIORITIES: PLATFORM_DEFAULT_PRIORITIES,
+    FAMILY_DEFAULT_PRIORITIES: FAMILY_DEFAULT_PRIORITIES,
     isBakeryTeam: isBakeryTeam,
     isUnionTeam: isUnionTeam,
     isPlatformTeam: isPlatformTeam,
+    isFamilyTeam: isFamilyTeam,
     THUMB_EMOJI: THUMB_EMOJI,
     ensurePriorities: ensurePriorities,
     ensureItemThumb: ensureItemThumb,
