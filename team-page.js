@@ -1338,6 +1338,10 @@
   }
 
   var FAMILY_FEED_VERSION = 1;
+  var FAMILY_ROSTER_VERSION = 1;
+  var FAMILY_REMOVED_AUTHOR_IDS = {
+    "u-fam-sam": true,
+  };
   var FAMILY_HOUSEHOLD_MEMBERS = [
     {
       id: "u-fam-jordan",
@@ -1370,14 +1374,6 @@
       rank: "community-representative",
       color: "#059669",
       credibility: { tier: "purple", stars: 5 },
-    },
-    {
-      id: "u-fam-sam",
-      name: "Sam",
-      emoji: "🚲",
-      rank: "voter",
-      color: "#4f46e5",
-      credibility: { tier: "blue", stars: 3 },
     },
   ];
   var FAMILY_FEED_POSTS = [
@@ -1418,7 +1414,7 @@
     },
     {
       id: "p-fam-solar",
-      authorId: "u-fam-sam",
+      authorId: "u-fam-jordan",
       hoursAgo: 28,
       text:
         "Solar panel quotes came in. Are we agreeing to install this year, wait until 2027, or skip it? This is a household money decision — we should all be okay with the monthly number before anyone signs.",
@@ -1453,7 +1449,7 @@
     },
     {
       id: "p-fam-second-car",
-      authorId: "u-fam-sam",
+      authorId: "u-fam-jordan",
       hoursAgo: 70,
       text:
         "Should we sell the second car and use rides + one vehicle, or keep both until Maya is driving? Insurance and parking are adding up. Let’s put it on the family agenda.",
@@ -1490,6 +1486,100 @@
     );
   }
 
+  function familySelfId() {
+    return (currentUser && currentUser.id) || "u-self";
+  }
+
+  function isSeededFamilyMemberId(id) {
+    return !!(id && String(id).indexOf("u-fam-") === 0);
+  }
+
+  function buildFamilyHouseholdMember(person, joinedAt) {
+    return {
+      id: person.id,
+      name: person.name,
+      emoji: person.emoji,
+      role: "member",
+      rank: person.rank,
+      color: person.color,
+      credibility: person.credibility,
+      joinedAt: joinedAt,
+    };
+  }
+
+  function seedFamilyHouseholdRoster() {
+    if (!team || !isFamilyHouseholdTeam()) return false;
+    if (team.familyRosterVersion === FAMILY_ROSTER_VERSION) return false;
+
+    if (!team.members) team.members = [];
+    var selfId = familySelfId();
+    var intendedIds = {};
+    intendedIds[selfId] = true;
+    intendedIds["u-self"] = true;
+    FAMILY_HOUSEHOLD_MEMBERS.forEach(function (person) {
+      intendedIds[person.id] = true;
+    });
+
+    var hasOutsideMembers = team.members.some(function (member) {
+      return (
+        member &&
+        member.id &&
+        !intendedIds[member.id] &&
+        !isSeededFamilyMemberId(member.id)
+      );
+    });
+
+    var existingById = {};
+    team.members.forEach(function (member) {
+      if (member && member.id && !existingById[member.id]) {
+        existingById[member.id] = member;
+      }
+    });
+
+    var nextMembers = [];
+    var seen = {};
+    function keepMember(member) {
+      if (!member || !member.id || seen[member.id]) return;
+      nextMembers.push(member);
+      seen[member.id] = true;
+    }
+
+    keepMember(
+      existingById[selfId] || existingById["u-self"] || currentUser
+    );
+
+    var joinedAt = team.joinedAt || new Date().toISOString();
+    FAMILY_HOUSEHOLD_MEMBERS.forEach(function (person) {
+      keepMember(
+        existingById[person.id] || buildFamilyHouseholdMember(person, joinedAt)
+      );
+    });
+
+    if (hasOutsideMembers) {
+      team.members.forEach(function (member) {
+        if (!member || !member.id || seen[member.id]) return;
+        if (isSeededFamilyMemberId(member.id) && !intendedIds[member.id]) return;
+        keepMember(member);
+      });
+    }
+
+    team.members = nextMembers;
+    team.memberCount = team.members.length;
+    normalizeMembers();
+
+    var fallbackAuthor = FAMILY_HOUSEHOLD_MEMBERS[0]
+      ? FAMILY_HOUSEHOLD_MEMBERS[0].id
+      : selfId;
+    (team.posts || []).forEach(function (post) {
+      if (post && FAMILY_REMOVED_AUTHOR_IDS[post.authorId]) {
+        post.authorId = fallbackAuthor;
+      }
+    });
+
+    team.familyRosterVersion = FAMILY_ROSTER_VERSION;
+    return true;
+  }
+
   function seedFamilyHouseholdFeed() {
     if (!team || !isFamilyHouseholdTeam()) return false;
     if (team.familyFeedVersion === FAMILY_FEED_VERSION) return false;
@@ -1508,31 +1598,13 @@
       return false;
     }
 
-    if (!team.members) team.members = [];
     var memberIds = {};
-    team.members.forEach(function (member) {
+    (team.members || []).forEach(function (member) {
       if (member && member.id) memberIds[member.id] = true;
     });
-    var joinedAt = team.joinedAt || new Date().toISOString();
-    FAMILY_HOUSEHOLD_MEMBERS.forEach(function (person) {
-      if (memberIds[person.id]) return;
-      team.members.push({
-        id: person.id,
-        name: person.name,
-        emoji: person.emoji,
-        role: "member",
-        rank: person.rank,
-        color: person.color,
-        credibility: person.credibility,
-        joinedAt: joinedAt,
-      });
-      memberIds[person.id] = true;
-    });
-    team.memberCount = team.members.length;
-    normalizeMembers();
 
     var now = Date.now();
-    var selfId = (currentUser && currentUser.id) || "u-self";
+    var selfId = familySelfId();
     team.posts = FAMILY_FEED_POSTS.map(function (item) {
       var authorId = item.authorId === "u-self" ? selfId : item.authorId;
       return {
@@ -2594,7 +2666,9 @@
     seedWelcomeContent();
     if (migrateMessagesToFeed()) saveTeam();
     seedDemoFeed();
-    if (seedFamilyHouseholdFeed()) saveTeam();
+    var familySeeded = seedFamilyHouseholdRoster();
+    if (seedFamilyHouseholdFeed()) familySeeded = true;
+    if (familySeeded) saveTeam();
     refreshTeamFromStore();
     syncTeamBidAnnouncements();
     ensureCurrentUser();
