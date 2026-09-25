@@ -18,7 +18,8 @@
     crossorigin=""
   />
   <link rel="stylesheet" href="business-map.css" />
-  <link rel="stylesheet" href="join-team.css" />
+  <link rel="stylesheet" href="join-team.css?v=join-apply" />
+  <link rel="stylesheet" href="constitution-pdf.css?v=formatted-pdf-2" />
 </head>
 <body class="join-page">
   <div class="top-bar join-top-bar">
@@ -164,7 +165,13 @@
           <li>
             <button type="button" class="join-type-btn is-active" data-category="all" aria-pressed="true">
               All teams
-              <span class="join-type-count" data-category-count="all">54</span>
+              <span class="join-type-count" data-category-count="all">55</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="join-type-btn" data-category="dao" aria-pressed="false">
+              DAOs
+              <span class="join-type-count" data-category-count="dao">1</span>
             </button>
           </li>
           <li>
@@ -349,20 +356,47 @@
     </div>
   </dialog>
 
+  <dialog class="join-team-dialog join-request-dialog" id="joinRequestDialog" aria-labelledby="joinRequestTitle">
+    <div class="join-team-dialog-inner">
+      <button type="button" class="join-team-dialog-close" id="joinRequestClose" aria-label="Close">&times;</button>
+      <header class="join-team-dialog-header">
+        <p class="join-team-dialog-eyebrow" id="joinRequestEyebrow">Join request</p>
+        <h2 class="join-team-dialog-title" id="joinRequestTitle">Request to join</h2>
+        <p class="join-request-lede" id="joinRequestLede"></p>
+      </header>
+      <form class="join-request-form" id="joinRequestForm">
+        <div class="join-request-field">
+          <label for="joinRequestStatement">Why do you want to join?</label>
+          <textarea id="joinRequestStatement" name="statement" rows="4" maxlength="600" required placeholder="The team sees this note without seeing who you are."></textarea>
+        </div>
+        <section class="join-request-verify" id="joinRequestVerify" aria-label="Third-party verifications"></section>
+        <p class="join-request-anon">All members stay anonymous. A third-party verifier confirms required checks and reports only pass or fail — never your identity.</p>
+        <p class="join-request-status" id="joinRequestStatus" role="status" aria-live="polite"></p>
+        <div class="join-request-actions">
+          <button type="submit" class="btn btn-primary" id="joinRequestSubmit">Submit application</button>
+          <button type="button" class="join-request-cancel" id="joinRequestCancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
   <script src="business-map.js"></script>
   <script src="page-zoom.js"></script>
   <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
-  <script src="user-teams.js"></script>
-  <script src="join-teams-data.js?v=join-pages"></script>
-  <script src="join-team.js?v=join-filters"></script>
+  <script src="user-teams.js?v=join-apply"></script>
+  <script src="join-teams-data.js?v=kaspa-dao"></script>
+  <script src="constitution-pdf.js?v=formatted-pdf-2"></script>
+  <script src="join-team.js?v=join-apply2"></script>
   <script src="join-team-map.js"></script>
 </body>
 </html>

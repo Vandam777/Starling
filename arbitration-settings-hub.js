@@ -22,6 +22,38 @@
     return div.innerHTML;
   }
 
+  var CHEVRON_UP =
+    '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CHEVRON_DOWN =
+    '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function orderControlsHtml(id, name, index, total) {
+    var upDisabled = index <= 0 ? " disabled" : "";
+    var downDisabled = index >= total - 1 ? " disabled" : "";
+    return (
+      '<div class="team-settings-hub-row-order">' +
+      '<button type="button" class="team-settings-hub-order-btn" data-move="up" data-id="' +
+      escapeHtml(id) +
+      '" aria-label="Move ' +
+      escapeHtml(name) +
+      ' up"' +
+      upDisabled +
+      ">" +
+      CHEVRON_UP +
+      "</button>" +
+      '<button type="button" class="team-settings-hub-order-btn" data-move="down" data-id="' +
+      escapeHtml(id) +
+      '" aria-label="Move ' +
+      escapeHtml(name) +
+      ' down"' +
+      downDisabled +
+      ">" +
+      CHEVRON_DOWN +
+      "</button>" +
+      "</div>"
+    );
+  }
+
   function panelLine(group) {
     var count = group.members || 1;
     if (typeof count !== "number") count = 1;
@@ -44,7 +76,7 @@
     return categories.slice(0, 2).join(", ");
   }
 
-  function buildRow(group) {
+  function buildRow(group, index, total) {
     var li = document.createElement("li");
     li.className = "my-teams-row team-settings-hub-row";
 
@@ -54,6 +86,7 @@
       "arbitration-settings.html?id=" + encodeURIComponent(group.id);
     var rating =
       typeof group.rating === "number" ? group.rating.toFixed(1) : "—";
+    var name = group.name || "Arbitration group";
 
     li.innerHTML =
       '<div class="my-teams-row-left">' +
@@ -62,7 +95,7 @@
       '<a class="my-teams-row-name" href="' +
       escapeHtml(historyUrl) +
       '">' +
-      escapeHtml(group.name || "Arbitration group") +
+      escapeHtml(name) +
       "</a>" +
       '<p class="my-teams-row-meta">' +
       escapeHtml(focusLabel(group) + " · " + panelLine(group)) +
@@ -75,11 +108,12 @@
       escapeHtml(rating) +
       "</span>" +
       "</div>" +
+      orderControlsHtml(group.id, name, index, total) +
       '<div class="team-settings-hub-row-settings">' +
       '<a href="' +
       escapeHtml(settingsUrl) +
       '" class="team-settings-hub-gear" aria-label="Settings for ' +
-      escapeHtml(group.name || "Arbitration group") +
+      escapeHtml(name) +
       '">' +
       GEAR_SVG +
       "</a>" +
@@ -111,8 +145,24 @@
     emptyEl.hidden = true;
     if (listGridEl) listGridEl.hidden = false;
     if (listHeaderEl) listHeaderEl.setAttribute("aria-hidden", "false");
-    groups.forEach(function (group) {
-      listEl.appendChild(buildRow(group));
+    groups.forEach(function (group, index) {
+      listEl.appendChild(buildRow(group, index, groups.length));
+    });
+  }
+
+  if (listEl) {
+    listEl.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-move]");
+      if (!button || button.disabled) return;
+      var id = button.getAttribute("data-id");
+      var delta = button.getAttribute("data-move") === "up" ? -1 : 1;
+      if (
+        window.StarlingArbitrationTeams &&
+        window.StarlingArbitrationTeams.moveJoinedTeam &&
+        window.StarlingArbitrationTeams.moveJoinedTeam(id, delta)
+      ) {
+        render();
+      }
     });
   }
 

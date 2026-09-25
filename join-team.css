@@ -608,6 +608,15 @@
   background: #dcfce7;
 }
 
+.join-tag--dao {
+  color: #1e3a8a;
+  background: #e0e7ff;
+}
+
+.join-row--featured .join-team-name {
+  font-weight: 800;
+}
+
 .join-members {
   font-weight: 700;
   text-align: center;
@@ -673,9 +682,16 @@
   color: #49eacb;
 }
 
-.btn-join-action:focus-visible {
-  outline: 2px solid var(--join-purple);
-  outline-offset: 2px;
+.btn-join-action--joined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #f3f4f6;
+  color: #4b5563;
+  font-weight: 600;
+  cursor: default;
 }
 
 .join-empty {
@@ -982,4 +998,112 @@
     width: auto;
     min-width: 6.5rem;
   }
+}
+
+.join-request-lede,
+.join-request-anon {
+  margin: 0 0 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--join-muted);
+}
+
+.join-request-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.join-request-field label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.join-request-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--join-border);
+  font: inherit;
+  resize: vertical;
+  min-height: 5rem;
+}
+
+.join-request-card {
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--join-border);
+  background: #fafafa;
+}
+
+.join-request-card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.join-request-card p {
+  margin: 0 0 0.55rem;
+  font-size: 0.8125rem;
+  color: var(--join-muted);
+  line-height: 1.4;
+}
+
+.join-request-verify-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #000;
+  background: #fff;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.join-request-verify-btn:disabled {
+  cursor: default;
+}
+
+.join-request-card.is-verified {
+  border-color: #15803d;
+}
+
+.join-request-card.is-verified .join-request-verify-btn {
+  color: #15803d;
+  border-color: #15803d;
+}
+
+.join-request-status {
+  margin: 0;
+  min-height: 1.2rem;
+  font-size: 0.8125rem;
+  color: #15803d;
+}
+
+.join-request-status.is-error {
+  color: #b91c1c;
+}
+
+.join-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.join-request-cancel {
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--join-muted);
+  cursor: pointer;
+}
+
+.btn-join-action--pending {
+  background: #fff;
+  color: #111;
+  border: 1px solid var(--join-border);
 }

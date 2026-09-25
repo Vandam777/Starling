@@ -43,6 +43,46 @@
     return data.items && typeof data.items === "object" ? data.items : {};
   }
 
+  function applyItems(items) {
+    var dbKeys = keysOf(items);
+    var next = Object.create(null);
+    for (var k = 0; k < dbKeys.length; k++) {
+      var key = dbKeys[k];
+      var value = items[key];
+      if (value == null) value = "";
+      value = String(value);
+      next[key] = value;
+      if (memory[key] === value) continue;
+      try {
+        if (nativeGet.call(localStorage, key) !== value) {
+          nativeSet.call(localStorage, key, value);
+        }
+      } catch (quotaErr) {
+        /* SQLite still holds the value */
+      }
+    }
+    memory = next;
+    return dbKeys.length;
+  }
+
+  function seedFromLocalStorage() {
+    memory = Object.create(null);
+    var count = 0;
+    try {
+      var len = nativeLength.get.call(localStorage);
+      for (var i = 0; i < len; i++) {
+        var existingKey = nativeKey.call(localStorage, i);
+        if (!existingKey) continue;
+        memory[existingKey] = nativeGet.call(localStorage, existingKey);
+        count += 1;
+      }
+    } catch (err) {
+      memory = Object.create(null);
+      return 0;
+    }
+    return count;
+  }
+
   function hydrateFromDb() {
     var health;
     try {
@@ -82,23 +122,41 @@
         }
       }
 
-      memory = Object.create(null);
-      dbKeys = keysOf(items);
-      for (var k = 0; k < dbKeys.length; k++) {
-        var key = dbKeys[k];
-        var value = items[key];
-        if (value == null) value = "";
-        memory[key] = String(value);
-        try {
-          nativeSet.call(localStorage, key, memory[key]);
-        } catch (quotaErr) {
-          /* SQLite still holds the value */
-        }
-      }
+      applyItems(items);
       return true;
     } catch (err) {
       return false;
     }
+  }
+
+  function refreshFromDbAsync() {
+    var health = request("GET", API_HEALTH, null, false);
+    health.onreadystatechange = function () {
+      if (health.readyState !== 4) return;
+      if (health.status < 200 || health.status >= 300) return;
+      try {
+        JSON.parse(health.responseText);
+      } catch (err) {
+        return;
+      }
+      var kv = request("GET", API_KV, null, false);
+      kv.onreadystatechange = function () {
+        if (kv.readyState !== 4) return;
+        if (kv.status < 200 || kv.status >= 300) return;
+        try {
+          var items = parseItems(kv.responseText);
+          if (!items) return;
+          applyItems(items);
+          try {
+            sessionStorage.setItem("starling_store_hydrated_v1", "1");
+          } catch (err) {
+            /* ignore */
+          }
+        } catch (err) {
+          /* ignore */
+        }
+      };
+    };
   }
 
   function scheduleFlush() {
@@ -175,7 +233,73 @@
     scheduleFlush();
   }
 
-  persisted = hydrateFromDb();
+  function isLocalFilePage() {
+    var protocol = location.protocol || "";
+    var href = location.href || "";
+    return (
+      protocol === "file:" ||
+      /vscode-(webview|resource|file)/i.test(href) ||
+      /file\+\.vscode-resource/i.test(href)
+    );
+  }
+
+  function installLocalFileNavigation() {
+    if (!isLocalFilePage()) return;
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (event.defaultPrevented) return;
+        if (event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        var anchor =
+          event.target && event.target.closest
+            ? event.target.closest("a[href]")
+            : null;
+        if (!anchor) return;
+        var target = (anchor.getAttribute("target") || "").trim();
+        if (target && target !== "_self") return;
+        var href = (anchor.getAttribute("href") || "").trim();
+        if (!href || href.charAt(0) === "#") return;
+        if (/^(mailto:|tel:|javascript:)/i.test(href)) return;
+        if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+          if (!/^file:/i.test(href)) return;
+        }
+        event.preventDefault();
+        location.assign(href);
+      },
+      true
+    );
+  }
+
+  installLocalFileNavigation();
+
+  var seededCount = seedFromLocalStorage();
+  var alreadyHydrated = false;
+  try {
+    alreadyHydrated = sessionStorage.getItem("starling_store_hydrated_v1") === "1";
+  } catch (err) {
+    alreadyHydrated = false;
+  }
+
+  if (seededCount > 0 && alreadyHydrated) {
+    persisted = true;
+    refreshFromDbAsync();
+  } else {
+    persisted = hydrateFromDb();
+    if (persisted) {
+      try {
+        sessionStorage.setItem("starling_store_hydrated_v1", "1");
+      } catch (err) {
+        /* ignore */
+      }
+    } else if (seededCount > 0) {
+      persisted = true;
+      refreshFromDbAsync();
+    }
+  }
+
   if (!persisted) {
     window.StarlingStore = { persisted: false, ready: true };
     return;

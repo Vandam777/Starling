@@ -36,7 +36,7 @@
   var team = null;
   var currentUser = null;
   var pendingMedia = null;
-  var constitutionPdfUrl = null;
+  var constitutionPdfBusy = false;
   var profilePreviewEl = null;
   var profilePreviewHideTimer = null;
   var delegationMenuEl = null;
@@ -386,6 +386,9 @@
 
   function constitutionPdfFilename() {
     var name = (team && team.name) || "team";
+    if (window.StarlingConstitutionPdf && window.StarlingConstitutionPdf.pdfFilename) {
+      return window.StarlingConstitutionPdf.pdfFilename(name);
+    }
     var safe = name
       .replace(/[^\w\s-]/g, "")
       .trim()
@@ -395,108 +398,47 @@
     return safe + "-constitution.pdf";
   }
 
-  function makePdfTextLines(text) {
-    return String(text || "")
-      .replace(/\r/g, "")
-      .split("\n")
-      .map(function (line) {
-        return line.trim().length ? line : " ";
-      });
+  function constitutionFormattedHtml(text) {
+    if (window.StarlingConstitutionPdf && typeof window.StarlingConstitutionPdf.renderMarkdown === "function") {
+      return window.StarlingConstitutionPdf.renderMarkdown(text);
+    }
+    return "";
   }
 
-  function constitutionPageChunks(text) {
-    var lines = makePdfTextLines(text);
-    var linesPerPage = 46;
-    var pages = [];
-    var i = 0;
-    while (i < lines.length) {
-      pages.push(lines.slice(i, i + linesPerPage));
-      i += linesPerPage;
-    }
-    if (!pages.length) pages.push([" "]);
-    return pages;
+  function updateConstitutionDownloadState(hasText) {
+    if (!el.constitutionDownloadLink) return;
+    var enabled = !!hasText && !constitutionPdfBusy;
+    el.constitutionDownloadLink.href = "#";
+    el.constitutionDownloadLink.removeAttribute("download");
+    el.constitutionDownloadLink.setAttribute("aria-disabled", enabled ? "false" : "true");
+    el.constitutionDownloadLink.setAttribute("aria-busy", constitutionPdfBusy ? "true" : "false");
+    el.constitutionDownloadLink.style.pointerEvents = enabled ? "auto" : "none";
+    el.constitutionDownloadLink.style.opacity = enabled ? "1" : "0.55";
+    el.constitutionDownloadLink.textContent = constitutionPdfBusy
+      ? "Generating PDF…"
+      : "Download latest PDF";
   }
 
-  function escapePdfText(str) {
-    return String(str || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
-  }
-
-  function buildSimplePdfDataUri(text) {
-    var pages = constitutionPageChunks(text);
-    var pageCount = pages.length;
-    var fontObjectId = 3 + pageCount * 2;
-    var objects = [];
-    objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-
-    var kidRefs = [];
-    var pIdx;
-    for (pIdx = 0; pIdx < pageCount; pIdx += 1) {
-      kidRefs.push(3 + pIdx * 2 + " 0 R");
+  function downloadConstitutionPdf(event) {
+    if (event) event.preventDefault();
+    var text = (team && team.constitution) || "";
+    if (!text.trim() || constitutionPdfBusy) return;
+    if (!window.StarlingConstitutionPdf || typeof window.StarlingConstitutionPdf.download !== "function") {
+      window.alert("PDF export could not load. Check your connection and refresh the page.");
+      return;
     }
-    objects.push(
-      "2 0 obj\n<< /Type /Pages /Kids [" +
-        kidRefs.join(" ") +
-        "] /Count " +
-        pageCount +
-        " >>\nendobj\n"
-    );
-
-    for (pIdx = 0; pIdx < pageCount; pIdx += 1) {
-      var pageObjId = 3 + pIdx * 2;
-      var contentObjId = pageObjId + 1;
-      var pageLines = pages[pIdx];
-      var commands = ["BT", "/F1 11 Tf", "50 760 Td", "14 TL"];
-      pageLines.forEach(function (line, idx) {
-        if (idx === 0) {
-          commands.push("(" + escapePdfText(line) + ") Tj");
-        } else {
-          commands.push("T* (" + escapePdfText(line) + ") Tj");
-        }
-      });
-      commands.push("ET");
-      var stream = commands.join("\n");
-
-      objects.push(
-        pageObjId +
-          " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 " +
-          fontObjectId +
-          " 0 R >> >> /Contents " +
-          contentObjId +
-          " 0 R >>\nendobj\n"
-      );
-      objects.push(
-        contentObjId +
-          " 0 obj\n<< /Length " +
-          stream.length +
-          " >>\nstream\n" +
-          stream +
-          "\nendstream\nendobj\n"
-      );
-    }
-    objects.push(
-      fontObjectId + " 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
-    );
-
-    var body = "";
-    var offsets = [];
-    var offset = 0;
-    objects.forEach(function (obj) {
-      offsets.push(offset);
-      body += obj;
-      offset += obj.length;
+    window.StarlingConstitutionPdf.download({
+      markdown: text,
+      filename: constitutionPdfFilename(),
+      onStart: function () {
+        constitutionPdfBusy = true;
+        updateConstitutionDownloadState(true);
+      },
+      onFinish: function () {
+        constitutionPdfBusy = false;
+        updateConstitutionDownloadState(!!((team && team.constitution) || "").trim());
+      },
     });
-
-    var xrefStart = offset;
-    var xref = "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
-    offsets.forEach(function (n) {
-      xref += String(n).padStart(10, "0") + " 00000 n \n";
-    });
-
-    var trailer =
-      "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF";
-    var pdf = "%PDF-1.4\n" + body + xref + trailer;
-    var encoded = window.btoa(unescape(encodeURIComponent(pdf)));
-    return "data:application/pdf;base64," + encoded;
   }
 
   function renderConstitution() {
@@ -507,37 +449,17 @@
     }
     if (el.constitutionPdfPreview) {
       if (!text) {
-        constitutionPdfUrl = null;
         el.constitutionPdfPreview.innerHTML = '<p class="mission-text is-empty">No constitution yet.</p>';
       } else {
-        var pages = constitutionPageChunks(text);
-        var firstPage = pages[0] || [];
-        var firstPagePreview = firstPage.slice(0, 10).map(escapeHtml).join("<br>");
-        var pdfSrc = buildSimplePdfDataUri(text);
         el.constitutionPdfPreview.innerHTML =
-          '<div class="constitution-page-shot" role="img" aria-label="Static preview of page 1 of constitution">' +
-          '<div class="constitution-page-shot-lines">' +
-          firstPagePreview +
+          '<div class="constitution-page-shot" role="img" aria-label="Formatted constitution preview">' +
+          '<div class="constitution-page-shot-lines constitution-formatted-preview">' +
+          constitutionFormattedHtml(text) +
           "</div>" +
-          '<div class="constitution-page-shot-meta">Page 1 of ' +
-          pages.length +
-          "</div>" +
-          "</div>" +
-          '<p class="constitution-page-count">' +
-          pages.length +
-          " page" +
-          (pages.length === 1 ? "" : "s") +
-          "</p>";
-        constitutionPdfUrl = pdfSrc;
+          "</div>";
       }
     }
-    if (el.constitutionDownloadLink) {
-      el.constitutionDownloadLink.href = constitutionPdfUrl || "#";
-      el.constitutionDownloadLink.download = constitutionPdfFilename();
-      el.constitutionDownloadLink.setAttribute("aria-disabled", constitutionPdfUrl ? "false" : "true");
-      el.constitutionDownloadLink.style.pointerEvents = constitutionPdfUrl ? "auto" : "none";
-      el.constitutionDownloadLink.style.opacity = constitutionPdfUrl ? "1" : "0.55";
-    }
+    updateConstitutionDownloadState(!!text);
     if (el.constitutionDropdown) {
       el.constitutionDropdown.querySelectorAll("a.constitution-editor-link").forEach(function (link) {
         link.href = constitutionPageUrl(true);
@@ -2576,6 +2498,9 @@
         e.stopPropagation();
       });
     }
+    if (el.constitutionDownloadLink) {
+      el.constitutionDownloadLink.addEventListener("click", downloadConstitutionPdf);
+    }
     if (el.delegateDropdown) {
       el.delegateDropdown.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -2781,10 +2706,6 @@
       window.StarlingArbitrationRooms.markTeamNotificationsRead(team.id);
     }
   }
-
-  window.addEventListener("beforeunload", function () {
-    constitutionPdfUrl = null;
-  });
 
   window.addEventListener("focus", function () {
     if (!team || !team.id) return;

@@ -836,70 +836,32 @@
     el.downloadPdfBtn.textContent = pdfExporting ? "Generating PDF…" : "Download PDF";
   }
 
-  function buildPdfExportNode() {
-    var wrap = document.createElement("div");
-    wrap.className = "wiki-pdf-export";
-
-    var heading = document.createElement("h1");
-    heading.className = "wiki-pdf-export-title";
-    heading.textContent = el.title ? el.title.textContent : "Constitution";
-    wrap.appendChild(heading);
-
-    if (el.subtitle && el.subtitle.textContent) {
-      var sub = document.createElement("p");
-      sub.className = "wiki-pdf-export-subtitle";
-      sub.textContent = el.subtitle.textContent;
-      wrap.appendChild(sub);
-    }
-
-    var body = document.createElement("div");
-    body.className = "wiki-pdf-export-body wiki-content";
-    body.innerHTML = el.articleContent ? el.articleContent.innerHTML : "";
-    wrap.appendChild(body);
-
-    return wrap;
+  function constitutionSourceText() {
+    if (el.editor && el.editor.value.trim()) return el.editor.value;
+    return (team && team.constitution) || "";
   }
 
   function downloadArticlePdf() {
-    if (!hasArticleContent() || !el.articleContent) return;
-    if (typeof html2pdf === "undefined") {
+    var text = constitutionSourceText();
+    if (!text.trim()) return;
+    if (pdfExporting) return;
+    if (!window.StarlingConstitutionPdf || typeof window.StarlingConstitutionPdf.download !== "function") {
       window.alert("PDF export could not load. Check your connection and refresh the page.");
       return;
     }
-    if (pdfExporting) return;
 
-    var node = buildPdfExportNode();
-    node.setAttribute("aria-hidden", "true");
-    node.style.cssText = "position:fixed;left:-10000px;top:0;width:42rem;background:#fff;";
-    document.body.appendChild(node);
-
-    pdfExporting = true;
-    updateArticleDownloadButton();
-
-    var opt = {
-      margin: [0.65, 0.65, 0.65, 0.65],
+    window.StarlingConstitutionPdf.download({
+      markdown: text,
       filename: getPdfFilename(),
-      image: { type: "jpeg", quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"] },
-    };
-
-    html2pdf()
-      .set(opt)
-      .from(node)
-      .save()
-      .then(function () {
-        if (node.parentNode) node.parentNode.removeChild(node);
+      onStart: function () {
+        pdfExporting = true;
+        updateArticleDownloadButton();
+      },
+      onFinish: function () {
         pdfExporting = false;
         updateArticleDownloadButton();
-      })
-      .catch(function () {
-        if (node.parentNode) node.parentNode.removeChild(node);
-        pdfExporting = false;
-        updateArticleDownloadButton();
-        window.alert("Could not generate the PDF. Please try again.");
-      });
+      },
+    });
   }
 
   function renderArticleView() {

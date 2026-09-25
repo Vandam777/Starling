@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="starling-store.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAO — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="my-teams.css" />
+  <link rel="stylesheet" href="dao-page.css" />
+</head>
+<body class="my-teams-page dao-page">
+  <div class="top-bar my-teams-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">The Commons</a>
+        <a class="top-bar-tab" href="hire.html">Hire</a>
+        <a class="top-bar-tab is-active" href="my-teams.html" aria-current="page">Teams</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="my-teams-main dao-page-main">
+    <p class="dao-page-not-found" id="dao-page-not-found" hidden>
+      That DAO was not found. <a href="join-dao.html">Browse DAOs</a>
+    </p>
+    <article class="dao-page-card" id="dao-page-card" hidden></article>
+  </main>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="starling-daos.js"></script>
+  <script src="dao-page.js"></script>
+</body>
+</html>

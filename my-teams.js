@@ -9,6 +9,11 @@
   var arbHeaderEl = document.getElementById("my-arbitration-list-header");
   var arbGridEl = document.getElementById("my-arbitration-grid");
 
+  var daoListEl = document.getElementById("my-daos-list");
+  var daoEmptyEl = document.getElementById("my-daos-empty");
+  var daoHeaderEl = document.getElementById("my-daos-list-header");
+  var daoGridEl = document.getElementById("my-daos-grid");
+
   function requireSignIn() {
     if (window.StarlingSession && window.StarlingSession.getUser()) return true;
     window.location.replace("auth.html#signin");
@@ -97,18 +102,27 @@
     }
 
     var color = team.color || "#000000";
-    var emoji = team.emoji || "🐦";
     var teamUrl = "team-page.html?id=" + encodeURIComponent(team.id);
     var points = userPointsInTeam(team);
+    var iconHtml =
+      window.StarlingUserTeams && window.StarlingUserTeams.teamIconInnerHtml
+        ? window.StarlingUserTeams.teamIconInnerHtml(team)
+        : escapeHtml(team.emoji || "🐦");
+    var iconClass =
+      window.StarlingUserTeams && window.StarlingUserTeams.teamIconClassNames
+        ? window.StarlingUserTeams.teamIconClassNames("my-teams-avatar", team)
+        : "my-teams-avatar";
 
     li.innerHTML =
       '<div class="my-teams-row-left">' +
-      '<span class="my-teams-avatar" style="background:' +
+      '<span class="' +
+      escapeHtml(iconClass) +
+      '" style="background:' +
       escapeHtml(color) +
       '22;color:' +
       escapeHtml(color) +
       '">' +
-      escapeHtml(emoji) +
+      iconHtml +
       "</span>" +
       '<div class="my-teams-row-info">' +
       '<a class="my-teams-row-name" href="' +
@@ -251,6 +265,86 @@
     return li;
   }
 
+  function daoMemberLine(dao) {
+    if (window.StarlingDaos && window.StarlingDaos.memberLine) {
+      return window.StarlingDaos.memberLine(dao);
+    }
+    var count = (dao && dao.members) || 1;
+    return count === 1 ? "1 member" : count + " members";
+  }
+
+  function daoTreasuryLine(dao) {
+    if (window.StarlingDaos && window.StarlingDaos.formatTreasury) {
+      return window.StarlingDaos.formatTreasury(dao && dao.treasuryKas);
+    }
+    return "0 KAS";
+  }
+
+  function daoProposalLine(dao) {
+    if (window.StarlingDaos && window.StarlingDaos.proposalLine) {
+      return window.StarlingDaos.proposalLine(dao);
+    }
+    return "No open proposals";
+  }
+
+  function buildDaoRow(dao) {
+    var li = document.createElement("li");
+    li.className = "my-teams-row my-teams-row--dao";
+
+    var daoUrl = "dao-page.html?id=" + encodeURIComponent(dao.id);
+    var color = dao.color || "#111111";
+    var emoji = dao.emoji || "⬡";
+    var openCount = (dao && dao.openProposals) || 0;
+
+    li.innerHTML =
+      '<div class="my-teams-row-left">' +
+      '<span class="my-teams-avatar my-teams-avatar--dao" style="background:' +
+      escapeHtml(color) +
+      '22;color:' +
+      escapeHtml(color) +
+      '">' +
+      escapeHtml(emoji) +
+      "</span>" +
+      '<div class="my-teams-row-info">' +
+      '<a class="my-teams-row-name" href="' +
+      escapeHtml(daoUrl) +
+      '">' +
+      escapeHtml(dao.name || "DAO") +
+      "</a>" +
+      '<p class="my-teams-row-meta">' +
+      escapeHtml((dao.categoryLabel || "DAO") + " · " + daoMemberLine(dao)) +
+      "</p>" +
+      "</div>" +
+      "</div>" +
+      '<div class="my-teams-row-rank">' +
+      '<span class="my-teams-rank-label">Role</span>' +
+      '<span class="my-teams-rank-value">' +
+      escapeHtml(dao.role || "Member") +
+      "</span>" +
+      "</div>" +
+      '<div class="my-teams-row-points">' +
+      '<span class="my-teams-points-label">Members</span>' +
+      '<span class="my-teams-points-value">' +
+      escapeHtml(String(dao.members || 1)) +
+      "</span>" +
+      "</div>" +
+      '<div class="my-teams-row-type">' +
+      '<span class="my-teams-type-label">Treasury</span>' +
+      '<span class="my-teams-type-value">' +
+      escapeHtml(daoTreasuryLine(dao)) +
+      "</span>" +
+      "</div>" +
+      '<div class="my-teams-row-right">' +
+      '<p class="my-teams-notifications' +
+      (openCount > 0 ? " is-pending" : "") +
+      '">' +
+      escapeHtml(daoProposalLine(dao)) +
+      "</p>" +
+      "</div>";
+
+    return li;
+  }
+
   function renderTeams() {
     var teams =
       window.StarlingUserTeams && window.StarlingUserTeams.getTeams
@@ -302,10 +396,36 @@
     });
   }
 
+  function renderDaos() {
+    if (!daoListEl || !daoEmptyEl) return;
+
+    var daos =
+      window.StarlingDaos && window.StarlingDaos.getJoinedDaos
+        ? window.StarlingDaos.getJoinedDaos()
+        : [];
+
+    daoListEl.innerHTML = "";
+
+    if (!daos.length) {
+      daoEmptyEl.hidden = false;
+      if (daoGridEl) daoGridEl.hidden = true;
+      if (daoHeaderEl) daoHeaderEl.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    daoEmptyEl.hidden = true;
+    if (daoGridEl) daoGridEl.hidden = false;
+    if (daoHeaderEl) daoHeaderEl.setAttribute("aria-hidden", "false");
+    daos.forEach(function (dao) {
+      daoListEl.appendChild(buildDaoRow(dao));
+    });
+  }
+
   function render() {
     if (!requireSignIn()) return;
     renderTeams();
     renderArbitration();
+    renderDaos();
   }
 
   if (document.readyState === "loading") {
@@ -313,4 +433,5 @@
   } else {
     render();
   }
+  window.addEventListener("pageshow", render);
 })();

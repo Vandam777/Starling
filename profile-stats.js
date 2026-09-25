@@ -80,6 +80,7 @@
         id: team.id,
         name: team.name || team.groupName || "Team",
         emoji: team.emoji || "🐦",
+        iconImage: team.iconImage || "",
         color: team.color || "#000000",
         rankLabel: getTeamRankLabel(team, memberId),
         memberCount: team.memberCount || (team.members || []).length,
@@ -242,6 +243,7 @@
           : 0;
       var teamName = team.name || team.groupName || "Team";
       var teamEmoji = team.emoji || "🐦";
+      var teamIconImage = team.iconImage || "";
       var accountHref =
         "team-account.html?id=" + encodeURIComponent(team.id || "");
 
@@ -253,6 +255,7 @@
         id: team.id,
         name: teamName,
         emoji: teamEmoji,
+        iconImage: teamIconImage,
         color: team.color || "#000000",
         depositedKas: depositedKas,
         depositedUsd: depositedUsd,

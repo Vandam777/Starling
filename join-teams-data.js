@@ -1,5 +1,15 @@
 (function () {
   window.STARLING_JOIN_TEAMS = [
+    {
+      teamNumber: 70,
+      name: "Kaspa DAO",
+      desc: "KDAO 2.0 on Starling — community treasury, staking, and governance for the Kaspa ecosystem. Home: kdao2.net",
+      category: "dao",
+      members: 86,
+      access: "open",
+      featured: true,
+      homepage: "https://kdao2.net/",
+    },
     { teamNumber: 1042, name: "Riverside Food Pantry Coalition", desc: "Coordinate donations, delivery routes, and weekend packing shifts.", category: "charity", members: 42, access: "open" },
     { teamNumber: 1187, name: "Youth Mentorship Network", desc: "Match mentors with students for tutoring and career workshops.", category: "charity", members: 31, access: "open" },
     { teamNumber: 1293, name: "Neighborhood Clean-Up Crew", desc: "Plan monthly litter picks and supply runs for local parks.", category: "charity", members: 18, access: "permissioned" },

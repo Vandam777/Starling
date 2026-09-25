@@ -56,6 +56,29 @@
     return team.groupName || team.name || "Team";
   }
 
+  function iconInnerHtml(team) {
+    if (window.StarlingUserTeams && window.StarlingUserTeams.teamIconInnerHtml) {
+      return window.StarlingUserTeams.teamIconInnerHtml(team);
+    }
+    return escapeHtml((team && team.emoji) || "🐦");
+  }
+
+  function iconClassNames(base, team) {
+    if (window.StarlingUserTeams && window.StarlingUserTeams.teamIconClassNames) {
+      return window.StarlingUserTeams.teamIconClassNames(base, team);
+    }
+    return base;
+  }
+
+  function paintTeamIcon(el, team) {
+    if (!el) return;
+    if (window.StarlingUserTeams && window.StarlingUserTeams.applyTeamIcon) {
+      window.StarlingUserTeams.applyTeamIcon(el, team);
+      return;
+    }
+    el.textContent = (team && team.emoji) || "🐦";
+  }
+
   function hashSeed(str) {
     var h = 0;
     var s = String(str || "");
@@ -189,7 +212,8 @@
 
   function refreshDissolveUi(card, team, dissolveVotesEl, dissolveStatusEl) {
     if (dissolveVotesEl) {
-      dissolveVotesEl.textContent = dissolveVoteSummaryText(team);
+      dissolveVotesEl.textContent = "";
+      dissolveVotesEl.hidden = true;
     }
     if (dissolveStatusEl && dissolveStatusEl.dataset.persistent !== "true") {
       dissolveStatusEl.textContent = "";
@@ -265,6 +289,415 @@
     return rankLabels;
   }
 
+  function joinRulesFromTeam(team) {
+    if (window.StarlingUserTeams && window.StarlingUserTeams.getJoinRules) {
+      return window.StarlingUserTeams.getJoinRules(team);
+    }
+    return {
+      requireEmployment: false,
+      employmentArea: "",
+      requireQualifications: false,
+      qualificationsNote: "",
+      requireCriminalRecord: false,
+      acceptVoteFraction: "1/3",
+    };
+  }
+
+  function collectJoinRules(form, existing) {
+    var current = joinRulesFromTeam(existing);
+    var employmentBox = form.querySelector('[name="requireEmployment"]');
+    var qualsBox = form.querySelector('[name="requireQualifications"]');
+    var recordBox = form.querySelector('[name="requireCriminalRecord"]');
+    var fractionField = form.querySelector('[name="acceptVoteFraction"]');
+    current.requireEmployment = !!(employmentBox && employmentBox.checked);
+    current.employmentArea = String(
+      (form.querySelector('[name="employmentArea"]') || {}).value || ""
+    ).trim();
+    current.requireQualifications = !!(qualsBox && qualsBox.checked);
+    current.qualificationsNote = String(
+      (form.querySelector('[name="qualificationsNote"]') || {}).value || ""
+    ).trim();
+    current.requireCriminalRecord = !!(recordBox && recordBox.checked);
+    if (fractionField) current.acceptVoteFraction = String(fractionField.value || "1/3");
+    if (window.StarlingUserTeams && window.StarlingUserTeams.normalizeJoinRules) {
+      return window.StarlingUserTeams.normalizeJoinRules(current);
+    }
+    return current;
+  }
+
+  function buildJoinRulesSection(team) {
+    var rules = joinRulesFromTeam(team);
+    var id = escapeHtml(team.id);
+    var fraction = rules.acceptVoteFraction || "1/3";
+    return (
+      '<section class="team-settings-join-rules" aria-labelledby="join-rules-' +
+      id +
+      '">' +
+      '<h3 class="team-settings-join-rules-title" id="join-rules-' +
+      id +
+      '">Join applications</h3>' +
+      '<p class="team-settings-join-rules-hint">Members stay anonymous. Employment, qualifications, and criminal-record checks are confirmed by a third-party verifier — the team only sees that a check passed, never who the applicant is. Choose how many current members must vote to accept someone.</p>' +
+      '<div class="team-settings-check">' +
+      '<input type="checkbox" id="join-emp-' +
+      id +
+      '" name="requireEmployment"' +
+      (rules.requireEmployment ? " checked" : "") +
+      " />" +
+      '<label for="join-emp-' +
+      id +
+      '">Require proof of employment in a specific area</label>' +
+      "</div>" +
+      '<div class="team-settings-field team-settings-join-extra" data-for="requireEmployment"' +
+      (rules.requireEmployment ? "" : " hidden") +
+      ">" +
+      '<label for="join-emp-area-' +
+      id +
+      '">Employment area to verify</label>' +
+      '<input type="text" id="join-emp-area-' +
+      id +
+      '" name="employmentArea" value="' +
+      escapeHtml(rules.employmentArea || "") +
+      '" maxlength="120" placeholder="e.g. licensed food handling in this city" />' +
+      "</div>" +
+      '<div class="team-settings-check">' +
+      '<input type="checkbox" id="join-qual-' +
+      id +
+      '" name="requireQualifications"' +
+      (rules.requireQualifications ? " checked" : "") +
+      " />" +
+      '<label for="join-qual-' +
+      id +
+      '">Require relevant qualifications to be verified</label>' +
+      "</div>" +
+      '<div class="team-settings-field team-settings-join-extra" data-for="requireQualifications"' +
+      (rules.requireQualifications ? "" : " hidden") +
+      ">" +
+      '<label for="join-qual-note-' +
+      id +
+      '">Qualifications to verify</label>' +
+      '<input type="text" id="join-qual-note-' +
+      id +
+      '" name="qualificationsNote" value="' +
+      escapeHtml(rules.qualificationsNote || "") +
+      '" maxlength="160" placeholder="e.g. trade license, first-aid certificate" />' +
+      "</div>" +
+      '<div class="team-settings-check">' +
+      '<input type="checkbox" id="join-record-' +
+      id +
+      '" name="requireCriminalRecord"' +
+      (rules.requireCriminalRecord ? " checked" : "") +
+      " />" +
+      '<label for="join-record-' +
+      id +
+      '">Require a clean criminal record verified by a third party</label>' +
+      "</div>" +
+      '<div class="team-settings-field">' +
+      '<label for="join-vote-' +
+      id +
+      '">Member votes needed to accept an applicant</label>' +
+      '<select id="join-vote-' +
+      id +
+      '" name="acceptVoteFraction">' +
+      '<option value="1/3"' +
+      (fraction === "1/3" ? " selected" : "") +
+      ">One third of members</option>" +
+      '<option value="1/4"' +
+      (fraction === "1/4" ? " selected" : "") +
+      ">One quarter of members</option>" +
+      '<option value="1/5"' +
+      (fraction === "1/5" ? " selected" : "") +
+      ">One fifth of members</option>" +
+      "</select>" +
+      "</div>" +
+      '<div class="team-settings-join-apps" data-team-id="' +
+      id +
+      '"></div>' +
+      "</section>"
+    );
+  }
+
+  function adsApi() {
+    return window.StarlingTeamAds || null;
+  }
+
+  function collectAssociatedBusinessIds(form) {
+    var boxes = form.querySelectorAll('input[name="associatedBusiness"]:checked');
+    var ids = [];
+    boxes.forEach(function (box) {
+      if (box.value) ids.push(box.value);
+    });
+    return ids;
+  }
+
+  function buildFrequencyOptionsHtml(selected) {
+    var api = adsApi();
+    var options = (api && api.FREQUENCY_OPTIONS) || [3, 5, 8, 10, 15];
+    var current = Number(selected) || 5;
+    return options
+      .map(function (n) {
+        return (
+          '<option value="' +
+          n +
+          '"' +
+          (n === current ? " selected" : "") +
+          ">" +
+          n +
+          " messages</option>"
+        );
+      })
+      .join("");
+  }
+
+  function buildAssociatedBusinessesHtml(team) {
+    var api = adsApi();
+    var advertisers = api && api.pickerAdvertisers ? api.pickerAdvertisers() : [];
+    var selected =
+      api && api.resolvePolicy ? api.resolvePolicy(team).associatedBusinessIds : [];
+    if (!advertisers.length) {
+      return '<p class="team-settings-ads-empty">No nearby businesses are listed yet.</p>';
+    }
+    return (
+      '<ul class="team-settings-ads-biz-list">' +
+      advertisers
+        .map(function (biz) {
+          var checked = selected.indexOf(biz.id) !== -1;
+          var kind =
+            api && api.advertiserKindLabel
+              ? api.advertiserKindLabel(biz)
+              : biz.sellerKind === "individual"
+                ? "Individual"
+                : "Business";
+          return (
+            '<li class="team-settings-ads-biz">' +
+            '<label class="team-settings-ads-biz-label">' +
+            '<input type="checkbox" name="associatedBusiness" value="' +
+            escapeHtml(biz.id) +
+            '"' +
+            (checked ? " checked" : "") +
+            " />" +
+            "<span>" +
+            '<span class="team-settings-ads-biz-name">' +
+            escapeHtml(biz.name) +
+            "</span>" +
+            '<span class="team-settings-ads-biz-meta">' +
+            escapeHtml(kind) +
+            (biz.distanceKm != null ? " · " + biz.distanceKm + " km" : "") +
+            "</span>" +
+            "</span>" +
+            "</label>" +
+            "</li>"
+          );
+        })
+        .join("") +
+      "</ul>"
+    );
+  }
+
+  function buildFeedAdsSection(team) {
+    var api = adsApi();
+    var id = escapeHtml(team.id);
+    var resolved = api && api.resolvePolicy ? api.resolvePolicy(team) : null;
+    var allowed = !!(resolved && resolved.allowed);
+    var myVote = resolved && resolved.myAllowVote;
+    var frequency = resolved ? resolved.messagesPerAd : 5;
+    var price = resolved ? resolved.priceKas : 250;
+    var myFrequency = (resolved && resolved.myFrequency) || frequency;
+    var myPrice = (resolved && resolved.myPrice) || price;
+    var summary =
+      api && api.allowSummary
+        ? api.allowSummary(team)
+        : "Members vote to allow or block ads in the team feed.";
+    var priceLabel =
+      api && api.formatKas ? api.formatKas(price) : price + " KAS";
+
+    return (
+      '<section class="team-settings-ads" aria-labelledby="feed-ads-' +
+      id +
+      '">' +
+      '<h3 class="team-settings-ads-title" id="feed-ads-' +
+      id +
+      '">Team feed ads</h3>' +
+      '<p class="team-settings-ads-hint">Businesses and individuals associated with this team, plus those inside the current search range of your chosen businesses, can run ads in the team feed. Ads can promote sales, deals, promo codes, and new products. Payment goes to the team vault.</p>' +
+      '<p class="team-settings-ads-votes" aria-live="polite">' +
+      escapeHtml(summary) +
+      "</p>" +
+      '<div class="team-settings-ads-vote-row">' +
+      '<button type="button" class="team-settings-ads-vote" data-ad-vote="yes"' +
+      (myVote === "yes" ? " aria-pressed=\"true\"" : ' aria-pressed="false"') +
+      ">Allow ads</button>" +
+      '<button type="button" class="team-settings-ads-vote" data-ad-vote="no"' +
+      (myVote === "no" ? " aria-pressed=\"true\"" : ' aria-pressed="false"') +
+      ">Block ads</button>" +
+      "</div>" +
+      '<div class="team-settings-field">' +
+      '<label for="ad-frequency-' +
+      id +
+      '">Team messages shown before each ad</label>' +
+      '<select id="ad-frequency-' +
+      id +
+      '" name="adFrequency">' +
+      buildFrequencyOptionsHtml(myFrequency) +
+      "</select>" +
+      '<p class="team-settings-ads-resolved">Current spacing: every ' +
+      escapeHtml(String(frequency)) +
+      " messages (median of member votes).</p>" +
+      "</div>" +
+      '<div class="team-settings-field">' +
+      '<label for="ad-price-' +
+      id +
+      '">Price to charge advertisers (KAS)</label>' +
+      '<input type="number" id="ad-price-' +
+      id +
+      '" name="adPrice" min="25" max="25000" step="25" value="' +
+      escapeHtml(String(myPrice)) +
+      '" />' +
+      '<p class="team-settings-ads-resolved">Team rate: ' +
+      escapeHtml(priceLabel) +
+      " per ad, paid into the team vault.</p>" +
+      "</div>" +
+      '<div class="team-settings-ads-associated">' +
+      "<p class=\"team-settings-ads-associated-title\">Associated businesses &amp; individuals</p>" +
+      '<p class="team-settings-ads-hint">Choose who this team is associated with. They can always advertise. Anyone in search range of those choices can advertise too.</p>' +
+      buildAssociatedBusinessesHtml(team) +
+      "</div>" +
+      (allowed
+        ? '<p class="team-settings-ads-status">Ads are currently allowed in this team feed.</p>'
+        : '<p class="team-settings-ads-status">Ads are currently blocked.</p>') +
+      "</section>"
+    );
+  }
+
+  function refreshFeedAdsUi(card, team) {
+    var root = card.querySelector(".team-settings-ads");
+    var api = adsApi();
+    if (!root || !api || !api.resolvePolicy) return;
+    var resolved = api.resolvePolicy(team);
+    var summaryEl = root.querySelector(".team-settings-ads-votes");
+    if (summaryEl) summaryEl.textContent = api.allowSummary(team);
+    root.querySelectorAll(".team-settings-ads-vote").forEach(function (btn) {
+      var choice = btn.getAttribute("data-ad-vote");
+      btn.setAttribute(
+        "aria-pressed",
+        resolved.myAllowVote === choice ? "true" : "false"
+      );
+    });
+    var notes = root.querySelectorAll(".team-settings-ads-resolved");
+    if (notes[0]) {
+      notes[0].textContent =
+        "Current spacing: every " +
+        resolved.messagesPerAd +
+        " messages (median of member votes).";
+    }
+    if (notes[1]) {
+      notes[1].textContent =
+        "Team rate: " +
+        api.formatKas(resolved.priceKas) +
+        " per ad, paid into the team vault.";
+    }
+    var statusEl = root.querySelector(".team-settings-ads-status");
+    if (statusEl) {
+      statusEl.textContent = resolved.allowed
+        ? "Ads are currently allowed in this team feed."
+        : "Ads are currently blocked.";
+    }
+  }
+
+  function applicationVerificationsHtml(app) {
+    var v = (app && app.verifications) || {};
+    var bits = [];
+    if (v.employment && v.employment.required) {
+      bits.push(
+        v.employment.status === "verified"
+          ? "Employment verified"
+          : "Employment pending"
+      );
+    }
+    if (v.qualifications && v.qualifications.required) {
+      bits.push(
+        v.qualifications.status === "verified"
+          ? "Qualifications verified"
+          : "Qualifications pending"
+      );
+    }
+    if (v.criminalRecord && v.criminalRecord.required) {
+      bits.push(
+        v.criminalRecord.status === "verified"
+          ? "Criminal record verified"
+          : "Criminal record pending"
+      );
+    }
+    if (!bits.length) return "No third-party checks required.";
+    return bits.join(" · ");
+  }
+
+  function renderJoinApplications(card, team) {
+    var mount = card.querySelector(".team-settings-join-apps");
+    if (!mount || !window.StarlingUserTeams) return;
+    var apps = window.StarlingUserTeams.getPendingJoinApplications
+      ? window.StarlingUserTeams.getPendingJoinApplications(team)
+      : [];
+    var rules = joinRulesFromTeam(team);
+    var needed = window.StarlingUserTeams.joinAcceptVotesNeeded
+      ? window.StarlingUserTeams.joinAcceptVotesNeeded(team, rules)
+      : 1;
+    var fractionLabel = window.StarlingUserTeams.joinVoteFractionLabel
+      ? window.StarlingUserTeams.joinVoteFractionLabel(rules.acceptVoteFraction)
+      : "one third";
+    if (!apps.length) {
+      mount.innerHTML =
+        '<p class="team-settings-join-apps-empty">No pending join requests. Applicants remain anonymous; ' +
+        escapeHtml(fractionLabel) +
+        " of members (" +
+        needed +
+        " vote" +
+        (needed === 1 ? "" : "s") +
+        ") must accept a request.</p>";
+      return;
+    }
+    mount.innerHTML =
+      '<h4 class="team-settings-join-apps-heading">Pending requests</h4>' +
+      '<ul class="team-settings-join-apps-list">' +
+      apps
+        .map(function (app) {
+          var yes = (app.votesYes || []).length;
+          var voted =
+            (app.votesYes || []).indexOf(
+              window.StarlingUserTeams.CURRENT_USER_ID || "u-self"
+            ) !== -1;
+          return (
+            '<li class="team-settings-join-app" data-app-id="' +
+            escapeHtml(app.id) +
+            '">' +
+            '<p class="team-settings-join-app-who">' +
+            escapeHtml(app.publicLabel || "Applicant") +
+            "</p>" +
+            '<p class="team-settings-join-app-meta">' +
+            escapeHtml(applicationVerificationsHtml(app)) +
+            "</p>" +
+            (app.statement
+              ? '<p class="team-settings-join-app-statement">' +
+                escapeHtml(app.statement) +
+                "</p>"
+              : "") +
+            '<p class="team-settings-join-app-votes">' +
+            yes +
+            " of " +
+            needed +
+            " member votes to accept (" +
+            escapeHtml(fractionLabel) +
+            ").</p>" +
+            '<button type="button" class="team-settings-join-app-vote"' +
+            (voted ? " disabled" : "") +
+            ">" +
+            (voted ? "Voted to accept" : "Vote to accept") +
+            "</button>" +
+            "</li>"
+          );
+        })
+        .join("") +
+      "</ul>";
+  }
+
   function applyGroupNameToDocument(team) {
     var label = displayName(team);
     if (titleEl) titleEl.textContent = label + " settings";
@@ -299,6 +732,7 @@
             { id: "neighborhood", label: "Neighborhood" },
             { id: "learning", label: "Learning" },
             { id: "food", label: "Food" },
+            { id: "dao", label: "DAO" },
           ];
     return options
       .map(function (opt) {
@@ -346,18 +780,29 @@
             .trim();
     var isPublic = form.querySelector('[name="isPublic"]').checked;
     if (groupType === "private") isPublic = false;
+    var iconImageField = form.querySelector('[name="iconImage"]');
+    var iconImage = iconImageField
+      ? String(iconImageField.value || "").trim()
+      : String(data.get("iconImage") || "").trim();
     var updated = Object.assign({}, existing, {
       name: groupName,
       groupName: groupName,
       rankLabels: collectRankLabels(form, existing),
       mission: String(data.get("mission") || "").trim(),
       emoji: String(data.get("emoji") || "").trim() || existing.emoji,
+      iconImage: iconImage,
       color: String(data.get("color") || "").trim() || existing.color,
       category: groupType,
       groupType: groupType,
       isPublic: isPublic,
+      joinRules: collectJoinRules(form, existing),
       settingsUpdatedAt: new Date().toISOString(),
     });
+    if (window.StarlingTeamAds && window.StarlingTeamAds.normalizePolicy) {
+      var adPolicy = window.StarlingTeamAds.normalizePolicy(existing);
+      adPolicy.associatedBusinessIds = collectAssociatedBusinessIds(form);
+      updated.adPolicy = adPolicy;
+    }
 
     if (!window.StarlingUserTeams.upsertTeam(updated)) {
       if (statusEl && !options.quiet) {
@@ -375,10 +820,18 @@
     if (titleNode) titleNode.textContent = displayName(updated);
     var avatar = card.querySelector(".team-settings-card-avatar");
     if (avatar) {
-      avatar.textContent = updated.emoji;
+      paintTeamIcon(avatar, updated);
       avatar.style.background = updated.color + "22";
       avatar.style.color = updated.color;
     }
+    var preview = form.querySelector(".team-settings-icon-preview");
+    if (preview) {
+      paintTeamIcon(preview, updated);
+      preview.style.background = updated.color + "22";
+      preview.style.color = updated.color;
+    }
+    var clearBtn = form.querySelector(".team-settings-icon-clear");
+    if (clearBtn) clearBtn.hidden = !updated.iconImage;
     var publicInput = form.querySelector('[name="isPublic"]');
     if (publicInput) publicInput.checked = updated.isPublic !== false;
     applyGroupNameToDocument(updated);
@@ -392,16 +845,19 @@
 
     var color = team.color || "#000000";
     var emoji = team.emoji || "🐦";
+    var iconImage = team.iconImage || "";
     var teamUrl = "team-page.html?id=" + encodeURIComponent(team.id);
+    var avatarStyle =
+      "background:" + escapeHtml(color) + "22;color:" + escapeHtml(color);
 
     card.innerHTML =
       '<header class="team-settings-card-head">' +
-      '<span class="team-settings-card-avatar" style="background:' +
-      escapeHtml(color) +
-      '22;color:' +
-      escapeHtml(color) +
+      '<span class="' +
+      escapeHtml(iconClassNames("team-settings-card-avatar", team)) +
+      '" style="' +
+      avatarStyle +
       '">' +
-      escapeHtml(emoji) +
+      iconInnerHtml(team) +
       "</span>" +
       "<div>" +
       '<h2 class="team-settings-card-title">' +
@@ -447,14 +903,39 @@
       "</div>" +
       '<div class="team-settings-row">' +
       '<div class="team-settings-field">' +
-      '<label for="team-emoji-' +
+      '<label id="team-icon-label-' +
+      escapeHtml(team.id) +
+      '" for="team-emoji-' +
       escapeHtml(team.id) +
       '">Icon</label>' +
+      '<div class="team-settings-icon-picker" role="group" aria-labelledby="team-icon-label-' +
+      escapeHtml(team.id) +
+      '">' +
+      '<button type="button" class="team-settings-icon-preview ' +
+      escapeHtml(iconClassNames("", team).trim()) +
+      '" style="' +
+      avatarStyle +
+      '" aria-label="Upload team icon photo">' +
+      iconInnerHtml(team) +
+      "</button>" +
+      '<div class="team-settings-icon-controls">' +
+      '<input type="hidden" name="iconImage" value="' +
+      escapeHtml(iconImage) +
+      '" />' +
       '<input type="text" id="team-emoji-' +
       escapeHtml(team.id) +
       '" name="emoji" value="' +
       escapeHtml(emoji) +
-      '" maxlength="4" />' +
+      '" maxlength="8" aria-label="Emoji icon" />' +
+      '<div class="team-settings-icon-file-row">' +
+      '<button type="button" class="team-settings-icon-upload">Upload photo</button>' +
+      '<button type="button" class="team-settings-icon-clear"' +
+      (iconImage ? "" : " hidden") +
+      ">Remove photo</button>" +
+      '<input type="file" class="team-settings-icon-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />' +
+      "</div>" +
+      "</div>" +
+      "</div>" +
       "</div>" +
       '<div class="team-settings-field">' +
       '<label for="team-color-' +
@@ -477,6 +958,8 @@
       escapeHtml(team.id) +
       '">List team as open to new members</label>' +
       "</div>" +
+      buildJoinRulesSection(team) +
+      buildFeedAdsSection(team) +
       buildRankGroupsSection(team) +
       '<div class="team-settings-actions">' +
       '<button type="submit" class="team-settings-save">Save changes</button>' +
@@ -488,8 +971,7 @@
       "</form>" +
       '<div class="team-settings-danger">' +
       '<h3 class="team-settings-danger-title">Dissolve team</h3>' +
-      '<p class="team-settings-danger-note">Dissolving this team requires a <strong>two-thirds vote</strong> from members. ' +
-      "All funds in the team vault must be fully refunded to members before dissolution can complete.</p>" +
+      '<p class="team-settings-danger-note">Dissolving this team deletes it. Members will be notified and refunded from the team vault.</p>' +
       '<p class="team-settings-dissolve-votes" aria-live="polite"></p>' +
       '<button type="button" class="team-settings-dissolve">Dissolve team</button>' +
       '<p class="team-settings-dissolve-status" role="status" aria-live="polite"></p>' +
@@ -503,6 +985,76 @@
     var dissolveStatusEl = card.querySelector(".team-settings-dissolve-status");
 
     refreshDissolveUi(card, team, dissolveVotesEl, dissolveStatusEl);
+    renderJoinApplications(card, team);
+
+    card.addEventListener("click", function (event) {
+      var adVoteBtn = event.target.closest(".team-settings-ads-vote");
+      if (adVoteBtn && window.StarlingTeamAds && window.StarlingTeamAds.voteAllow) {
+        var choice = adVoteBtn.getAttribute("data-ad-vote");
+        if (choice === "yes" || choice === "no") {
+          var latestForAds =
+            window.StarlingUserTeams.getTeamById &&
+            window.StarlingUserTeams.getTeamById(team.id);
+          team = window.StarlingTeamAds.voteAllow(latestForAds || team, choice) || team;
+          refreshFeedAdsUi(card, team);
+        }
+        return;
+      }
+      var voteBtn = event.target.closest(".team-settings-join-app-vote");
+      if (!voteBtn || voteBtn.disabled) return;
+      var item = voteBtn.closest(".team-settings-join-app");
+      var appId = item && item.getAttribute("data-app-id");
+      if (!appId || !window.StarlingUserTeams || !window.StarlingUserTeams.voteOnJoinApplication) {
+        return;
+      }
+      var latest =
+        window.StarlingUserTeams.getTeamById &&
+        window.StarlingUserTeams.getTeamById(team.id);
+      window.StarlingUserTeams.voteOnJoinApplication(latest || team, appId);
+      team =
+        (window.StarlingUserTeams.getTeamById &&
+          window.StarlingUserTeams.getTeamById(team.id)) ||
+        team;
+      renderJoinApplications(card, team);
+    });
+
+    var joinRulesRoot = card.querySelector(".team-settings-join-rules");
+    if (joinRulesRoot) {
+      joinRulesRoot.addEventListener("change", function (event) {
+        var box = event.target;
+        if (!box || box.type !== "checkbox" || !box.name) return;
+        var extra = joinRulesRoot.querySelector(
+          '.team-settings-join-extra[data-for="' + box.name + '"]'
+        );
+        if (extra) extra.hidden = !box.checked;
+      });
+    }
+
+    card.addEventListener("change", function (event) {
+      var target = event.target;
+      if (!target || !window.StarlingTeamAds) return;
+      var latest =
+        window.StarlingUserTeams.getTeamById &&
+        window.StarlingUserTeams.getTeamById(team.id);
+      var current = latest || team;
+      if (target.name === "adFrequency") {
+        team = window.StarlingTeamAds.voteFrequency(current, target.value) || current;
+        refreshFeedAdsUi(card, team);
+        return;
+      }
+      if (target.name === "adPrice") {
+        team = window.StarlingTeamAds.votePrice(current, target.value) || current;
+        refreshFeedAdsUi(card, team);
+        return;
+      }
+      if (target.name === "associatedBusiness") {
+        team =
+          window.StarlingTeamAds.setAssociatedBusinesses(
+            current,
+            collectAssociatedBusinessIds(form)
+          ) || current;
+      }
+    });
 
     var groupTypeSelect = form.querySelector('[name="groupType"]');
     var publicInput = form.querySelector('[name="isPublic"]');
@@ -514,6 +1066,81 @@
       });
     }
 
+    var iconFile = form.querySelector(".team-settings-icon-file");
+    var iconImageInput = form.querySelector('[name="iconImage"]');
+    var iconUploadBtn = form.querySelector(".team-settings-icon-upload");
+    var iconClearBtn = form.querySelector(".team-settings-icon-clear");
+    var iconPreview = form.querySelector(".team-settings-icon-preview");
+    var emojiInput = form.querySelector('[name="emoji"]');
+
+    function openIconPicker() {
+      if (iconFile) iconFile.click();
+    }
+
+    function applyIconChoice(nextImage, quiet) {
+      if (iconImageInput) iconImageInput.value = nextImage || "";
+      if (iconClearBtn) iconClearBtn.hidden = !nextImage;
+      var updated = saveSettingsFromForm(form, team, statusEl, card, {
+        quiet: !!quiet,
+      });
+      if (updated) team = updated;
+    }
+
+    if (iconUploadBtn) {
+      iconUploadBtn.addEventListener("click", openIconPicker);
+    }
+    if (iconPreview) {
+      iconPreview.addEventListener("click", openIconPicker);
+    }
+    if (iconFile) {
+      iconFile.addEventListener("change", function () {
+        var file = iconFile.files && iconFile.files[0];
+        iconFile.value = "";
+        if (!file) return;
+        if (
+          !window.StarlingUserTeams ||
+          !window.StarlingUserTeams.readTeamIconFile
+        ) {
+          if (statusEl) {
+            statusEl.textContent = "Could not upload photo.";
+            statusEl.className = "team-settings-status is-error";
+          }
+          return;
+        }
+        window.StarlingUserTeams.readTeamIconFile(file, function (dataUrl, error) {
+          if (error || !dataUrl) {
+            if (statusEl) {
+              statusEl.textContent = error || "Could not upload photo.";
+              statusEl.className = "team-settings-status is-error";
+            }
+            return;
+          }
+          applyIconChoice(dataUrl, false);
+        });
+      });
+    }
+    if (iconClearBtn) {
+      iconClearBtn.addEventListener("click", function () {
+        applyIconChoice("", false);
+      });
+    }
+    if (emojiInput) {
+      emojiInput.addEventListener("input", function () {
+        if (iconImageInput && iconImageInput.value) return;
+        paintTeamIcon(iconPreview, {
+          emoji: emojiInput.value,
+          iconImage: "",
+          color: team.color,
+        });
+        var avatar = card.querySelector(".team-settings-card-avatar");
+        paintTeamIcon(avatar, {
+          emoji: emojiInput.value,
+          iconImage: "",
+          color: team.color,
+        });
+      });
+    }
+
     openLink.addEventListener("click", function () {
       if (window.StarlingUserTeams) {
         window.StarlingUserTeams.setActiveTeam(team);
@@ -522,40 +1149,12 @@
 
     dissolveBtn.addEventListener("click", function () {
       var label = displayName(team);
-      var vaultBalance = vaultKasBalance(team);
-      var summary = dissolveVoteSummary(team);
-      var forceDelete = canForceDeleteTeam(team);
-      var confirmMessage = forceDelete
-        ? 'Delete "' +
-          label +
-          '"?\n\nThis will permanently remove the team. This cannot be undone.'
-        : 'Dissolve "' +
-          label +
-          '"?\n\n' +
-          "This requires a two-thirds vote from members and cannot be undone.\n\n" +
-          "All funds in the team vault must be fully refunded to members before dissolution can complete." +
-          (vaultBalance > 0
-            ? "\n\nThe vault currently holds about " +
-              formatKas(vaultBalance) +
-              "."
-            : "");
+      var confirmMessage =
+        'Dissolve "' +
+        label +
+        '"?\n\nThis will delete the team. Members will be notified and refunded from the team vault. This cannot be undone.';
 
       if (!window.confirm(confirmMessage)) {
-        return;
-      }
-
-      if (forceDelete) {
-        if (
-          window.StarlingUserTeams &&
-          window.StarlingUserTeams.removeTeam &&
-          window.StarlingUserTeams.removeTeam(team.id)
-        ) {
-          window.location.href = "team-settings-hub.html";
-        } else {
-          dissolveStatusEl.textContent = "Could not delete team.";
-          dissolveStatusEl.className = "team-settings-dissolve-status is-error";
-          dissolveStatusEl.dataset.persistent = "true";
-        }
         return;
       }
 
@@ -571,6 +1170,7 @@
       }
 
       if (
+        !canForceDeleteTeam(current) &&
         window.StarlingUserTeams &&
         window.StarlingUserTeams.canCastInContext &&
         !window.StarlingUserTeams.canCastInContext(current, "dissolve", "u-self")
@@ -587,49 +1187,47 @@
         return;
       }
 
-      var updatedTeam = castDissolveVote(current, "u-self") || current;
-      team = updatedTeam;
-      refreshDissolveUi(card, team, dissolveVotesEl, dissolveStatusEl);
-      summary = dissolveVoteSummary(team);
-
-      if (vaultKasBalance(team) > 0) {
-        notifyTeamVaultRefundRequired(team);
-        dissolveStatusEl.textContent =
-          "Cannot dissolve while the team vault still holds funds (" +
-          formatKas(vaultKasBalance(team)) +
-          "). Members have been notified to refund the vault first.";
-        dissolveStatusEl.className = "team-settings-dissolve-status is-error";
-        dissolveStatusEl.dataset.persistent = "true";
-        return;
-      }
-
-      if (!summary.hasEnough) {
-        dissolveStatusEl.textContent =
-          "Your vote was recorded. Dissolution still needs " +
-          (summary.required - summary.yesCount) +
-          " more yes vote" +
-          (summary.required - summary.yesCount === 1 ? "" : "s") +
-          " to reach two-thirds (" +
-          summary.required +
-          " of " +
-          summary.total +
-          " members).";
-        dissolveStatusEl.className = "team-settings-dissolve-status is-warn";
-        dissolveStatusEl.dataset.persistent = "true";
-        return;
+      if (
+        window.StarlingTeamVaults &&
+        typeof window.StarlingTeamVaults.refundVault === "function"
+      ) {
+        window.StarlingTeamVaults.refundVault(current);
+      } else if (
+        window.StarlingTeamVaults &&
+        typeof window.StarlingTeamVaults.setVault === "function"
+      ) {
+        window.StarlingTeamVaults.setVault(current, {
+          kas: 0,
+          medallions: 0,
+          deposits: [],
+        });
       }
 
       if (
-        window.StarlingUserTeams &&
-        window.StarlingUserTeams.removeTeam &&
-        window.StarlingUserTeams.removeTeam(team.id)
+        !window.StarlingUserTeams ||
+        !window.StarlingUserTeams.removeTeam ||
+        !window.StarlingUserTeams.removeTeam(current.id)
       ) {
-        window.location.href = "team-settings-hub.html";
-      } else {
         dissolveStatusEl.textContent = "Could not dissolve team.";
         dissolveStatusEl.className = "team-settings-dissolve-status is-error";
         dissolveStatusEl.dataset.persistent = "true";
+        return;
       }
+
+      var flash =
+        "Members have been notified and refunded from the team vault.";
+      try {
+        sessionStorage.setItem(
+          "starling-dissolve-flash",
+          JSON.stringify({
+            name: label,
+            text: flash,
+          })
+        );
+      } catch (e) {
+        /* ignore */
+      }
+      window.location.href = "team-settings-hub.html";
     });
 
     form.addEventListener("submit", function (event) {

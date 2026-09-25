@@ -211,6 +211,420 @@
     },
   ];
 
+  var HEALTH_DEFAULT_PRIORITIES = [
+    {
+      id: "health-1",
+      thumb: "⚖️",
+      title: "Write the member covenant and not-insurance disclosures",
+      description:
+        "State that Group Health is voluntary peer-to-peer medical sharing, not insurance and not a guarantee of payment. Spell out what members owe each other, what the group never promises, and how disputes are voted.",
+      votes: 48,
+    },
+    {
+      id: "health-2",
+      thumb: "📋",
+      title: "Set membership eligibility and prior-condition waiting periods",
+      description:
+        "Decide who can join, what health history must be disclosed, and when bills tied to already-known conditions become shareable. CrowdHealth-style groups typically wait two years, then cap prior-condition sharing.",
+      votes: 45,
+    },
+    {
+      id: "health-3",
+      thumb: "💰",
+      title: "Fix monthly costs: ops fee, share cap, and first-dollar member share",
+      description:
+        "Separate a small fee that pays advocates and tools from the monthly amount members send to someone with a bill. Set a hard monthly cap and a per-event member share (CrowdHealth uses $500, or $3,000 for maternity).",
+      votes: 42,
+    },
+    {
+      id: "health-4",
+      thumb: "🔗",
+      title: "Stand up member-to-member payment rails",
+      description:
+        "Match contributors to a specific member bill so money moves person-to-person, or use the team vault with a published matching record. Do not quietly pool funds. Open the receiving account when a member joins.",
+      votes: 39,
+    },
+    {
+      id: "health-5",
+      thumb: "🤝",
+      title: "Hire care advocates who stay with each family",
+      description:
+        "Pair every member with one advocate who knows their story, finds cash-pay doctors, and coordinates bills. This is the core hire at groups like CrowdHealth — not a rotating call center.",
+      votes: 36,
+    },
+    {
+      id: "health-6",
+      thumb: "💼",
+      title: "Hire bill negotiators with hospital coding experience",
+      description:
+        "Staff people who have worked medical coding or hospital billing, plus legal backup for inflated emergency invoices. Their job is to get cash prices and challenge chargemaster rates before the crowd is asked to fund.",
+      votes: 33,
+    },
+    {
+      id: "health-7",
+      thumb: "🏥",
+      title: "Build a cash-pay doctor and DPC directory",
+      description:
+        "Collect members' trusted physicians and add direct-primary-care, imaging, and surgery centers that quote cash. There is no insurance network — members may keep their doctor if that doctor will take a cash price.",
+      votes: 30,
+    },
+    {
+      id: "health-8",
+      thumb: "📊",
+      title: "Design bill intake, fair-price review, and funding ratings",
+      description:
+        "Members upload bills after paying the cash price (or before paying a large emergency bill). Review for legitimacy and fair market rate, then mark requests green or red so members know what is worth funding.",
+      votes: 27,
+    },
+    {
+      id: "health-9",
+      thumb: "💊",
+      title: "Partner for prescription discounts and short-term med sharing",
+      description:
+        "Issue a discount card at the pharmacy and share acute prescriptions tied to a health event for a limited window (often 12 months). Long-term maintenance drugs stay on the discount card, not the crowd.",
+      votes: 24,
+    },
+    {
+      id: "health-10",
+      thumb: "📱",
+      title: "Add virtual primary care, urgent care, and talk therapy",
+      description:
+        "Contract licensed virtual visits in all member states so everyday care does not hit an ER. Make those visits eligible for sharing so members use them first.",
+      votes: 21,
+    },
+    {
+      id: "health-11",
+      thumb: "🌱",
+      title: "Fund annual wellness without the first-dollar share",
+      description:
+        "Each year, share a modest wellness amount (exam, labs, well-child, gynecology, dental cleaning, vision exam, or a DPC membership fee) so members stay healthy before a crisis.",
+      votes: 18,
+    },
+    {
+      id: "health-12",
+      thumb: "🚑",
+      title: "Write emergency and planned-surgery playbooks",
+      description:
+        "Emergencies: notify the advocate before paying if the bill is large, then negotiate. Planned care: shop and pre-negotiate cash prices so the crowd funds a known amount before the procedure.",
+      votes: 15,
+    },
+    {
+      id: "health-13",
+      thumb: "💝",
+      title: "Map maternity as one event with a higher member share",
+      description:
+        "Treat prenatal, delivery, and postpartum as a single pregnancy event with a larger first-dollar share. Newborn wellness is a separate member event once the baby is added.",
+      votes: 12,
+    },
+    {
+      id: "health-14",
+      thumb: "🛡️",
+      title: "Keep state insurance mandates separate from sharing",
+      description:
+        "This membership does not satisfy Minimum Essential Coverage. Members in mandate states (including CA, MA, NJ, RI, VT, and DC) still need qualifying coverage on their own. Publish that in onboarding.",
+      votes: 9,
+    },
+    {
+      id: "health-15",
+      thumb: "📣",
+      title: "Recruit founding members and publish monthly funding reports",
+      description:
+        "Invite a first cohort large enough to spread big bills, track who actually contributes, and post what was asked, what was funded, and what was negotiated off. Transparency is what keeps a crowd funding the next bill.",
+      votes: 6,
+    },
+  ];
+
+  var FAMILY_DEFAULT_PRIORITIES = [
+    {
+      id: "family-1",
+      thumb: "🧊",
+      title: "Repair the refrigerator",
+      description:
+        "Hire an appliance technician to diagnose the leak and compressor noise, replace the failing part, and check whether a new fridge is cheaper than another repair.",
+      votes: 44,
+    },
+    {
+      id: "family-2",
+      thumb: "☀️",
+      title: "Buy and install solar panels",
+      description:
+        "Get three quotes for rooftop solar and a battery, confirm the roof can take the array, and hire a licensed installer before the rebate window closes.",
+      votes: 42,
+    },
+    {
+      id: "family-3",
+      thumb: "✂️",
+      title: "Hire an at-home barber",
+      description:
+        "Book a mobile barber or hairdresser who can do the whole household on Sundays so nobody loses a Saturday to the shop.",
+      votes: 41,
+    },
+    {
+      id: "family-4",
+      thumb: "⚖️",
+      title: "Get a lawyer for the neighbor dispute",
+      description:
+        "Hire a property lawyer for the fence line, noise, and drainage complaints next door. Send a letter before this turns into a court date.",
+      votes: 40,
+    },
+    {
+      id: "family-5",
+      thumb: "🚿",
+      title: "Hire a plumber for the downstairs leak",
+      description:
+        "Stop the ceiling stain in the den. Camera the line, replace the failed joint, and check the water heater while they are here.",
+      votes: 39,
+    },
+    {
+      id: "family-6",
+      thumb: "💡",
+      title: "Hire an electrician for the kitchen circuit",
+      description:
+        "The outlets trip when the kettle and toaster run together. Upgrade the circuit, add GFCI, and get the panel labeled.",
+      votes: 38,
+    },
+    {
+      id: "family-7",
+      thumb: "🌬️",
+      title: "Service the HVAC before winter",
+      description:
+        "Tune the furnace and A/C, replace filters, and decide whether the 18-year-old unit gets another season or a replacement bid.",
+      votes: 37,
+    },
+    {
+      id: "family-8",
+      thumb: "🏠",
+      title: "Replace the roof and inspect flashing",
+      description:
+        "Hire a roofer after the last storm. Compare shingle vs metal, check the chimney flashing, and confirm the warranty in writing.",
+      votes: 36,
+    },
+    {
+      id: "family-9",
+      thumb: "🐛",
+      title: "Pest control for the attic and garage",
+      description:
+        "Treat for mice, ants, and the wasp nest over the side door. Seal entry points so this is not a monthly emergency.",
+      votes: 35,
+    },
+    {
+      id: "family-10",
+      thumb: "🧹",
+      title: "Hire a weekly house cleaner",
+      description:
+        "Find a bonded cleaning crew for bathrooms, kitchen, and floors so weekends are family time instead of a second job.",
+      votes: 34,
+    },
+    {
+      id: "family-11",
+      thumb: "🌿",
+      title: "Hire a landscaper for lawn and garden",
+      description:
+        "Mow, edge, prune, and redo the front beds. Ask for a spring and fall package, not a one-off visit.",
+      votes: 33,
+    },
+    {
+      id: "family-12",
+      thumb: "🧸",
+      title: "Hire a nanny or after-school sitter",
+      description:
+        "Cover the 3–6 p.m. gap, homework, and pickup days. Check references, driving, and backup coverage for sick days.",
+      votes: 32,
+    },
+    {
+      id: "family-13",
+      thumb: "📚",
+      title: "Hire tutors for math and reading",
+      description:
+        "Weekly in-home or online help before report cards. Match a tutor to each kid instead of one generic session.",
+      votes: 31,
+    },
+    {
+      id: "family-14",
+      thumb: "🐕",
+      title: "Hire a dog walker and overnight pet sitter",
+      description:
+        "Weekday walks plus coverage when we travel. Meet the sitter at the house before the first overnight.",
+      votes: 30,
+    },
+    {
+      id: "family-15",
+      thumb: "💪",
+      title: "Hire a personal trainer for the household",
+      description:
+        "Someone who can do a family session at home — kids included — instead of four unused gym memberships.",
+      votes: 29,
+    },
+    {
+      id: "family-16",
+      thumb: "🧾",
+      title: "Hire a tax accountant for the household",
+      description:
+        "File the return, track side-gig income, and set estimated payments so April is not a scramble.",
+      votes: 28,
+    },
+    {
+      id: "family-17",
+      thumb: "📜",
+      title: "Hire an estate lawyer to update the will",
+      description:
+        "Guardianship, the house, and the accounts. Add a living will and powers of attorney while everyone is healthy.",
+      votes: 27,
+    },
+    {
+      id: "family-18",
+      thumb: "🏡",
+      title: "Hire a realtor to price the guest house",
+      description:
+        "Get a market opinion if we rent or sell the back unit. Compare property-management fees before listing.",
+      votes: 26,
+    },
+    {
+      id: "family-19",
+      thumb: "📦",
+      title: "Hire movers for Grandma's downsizing",
+      description:
+        "Pack, move, and donate. Book a crew that will also haul the furniture she does not want to keep.",
+      votes: 25,
+    },
+    {
+      id: "family-20",
+      thumb: "🎨",
+      title: "Hire painters for the bedrooms",
+      description:
+        "Prep, prime, and paint the kids' rooms and the hall. Get a lead-safe crew if the old paint might be pre-1978.",
+      votes: 24,
+    },
+    {
+      id: "family-21",
+      thumb: "🔨",
+      title: "Hire a carpenter to rebuild the deck",
+      description:
+        "Replace the rot, railings, and stairs. Pull the permit and confirm the joists before anyone hosts a cookout on it.",
+      votes: 23,
+    },
+    {
+      id: "family-22",
+      thumb: "🔑",
+      title: "Rekey the house after the lost keys",
+      description:
+        "Hire a locksmith for every exterior door, the garage, and the shed. Add a coded lock so we stop hiding a spare rock.",
+      votes: 22,
+    },
+    {
+      id: "family-23",
+      thumb: "🚗",
+      title: "Take the minivan to a mechanic",
+      description:
+        "Brakes, inspection, and the check-engine light. Get a written estimate before authorizing anything over $400.",
+      votes: 21,
+    },
+    {
+      id: "family-24",
+      thumb: "🎹",
+      title: "Hire a piano teacher",
+      description:
+        "Weekly lessons at home. Confirm they will teach both kids and whether we rent or buy the upright.",
+      votes: 20,
+    },
+    {
+      id: "family-25",
+      thumb: "📷",
+      title: "Book a family portrait photographer",
+      description:
+        "Outdoor session before the holidays. Get digital files in the contract, not just a print package.",
+      votes: 19,
+    },
+    {
+      id: "family-26",
+      thumb: "🍽️",
+      title: "Hire a caterer for the family reunion",
+      description:
+        "Food, plates, and a setup crew for 40 people in the backyard. Confirm dietary notes and rain backup.",
+      votes: 18,
+    },
+    {
+      id: "family-27",
+      thumb: "🪵",
+      title: "Install a fence along the property line",
+      description:
+        "Survey first, then hire a fence crew. Match height and material to the neighbor agreement so we do not pay twice.",
+      votes: 17,
+    },
+    {
+      id: "family-28",
+      thumb: "🏊",
+      title: "Hire pool and spa maintenance",
+      description:
+        "Weekly chemistry, filter, and cover. Ask for an opening/closing package if we only use it five months a year.",
+      votes: 16,
+    },
+    {
+      id: "family-29",
+      thumb: "🍂",
+      title: "Clean the gutters and add leaf guards",
+      description:
+        "Hire a gutter crew before the next storm. Photograph the roof edge so we know what they actually did.",
+      votes: 15,
+    },
+    {
+      id: "family-30",
+      thumb: "🌳",
+      title: "Remove the tree hanging over the driveway",
+      description:
+        "Hire a licensed arborist, not a guy with a chainsaw. Confirm insurance, stump grinding, and who hauls the wood.",
+      votes: 14,
+    },
+    {
+      id: "family-31",
+      thumb: "🔍",
+      title: "Hire a home inspector before the renovation",
+      description:
+        "Full inspection plus moisture and electrical. Use the report to sequence kitchen work and avoid surprise rot.",
+      votes: 13,
+    },
+    {
+      id: "family-32",
+      thumb: "🛡️",
+      title: "Review home and auto insurance with a broker",
+      description:
+        "Compare deductibles, umbrella coverage, and whether the solar and rebuild cost are actually covered.",
+      votes: 12,
+    },
+    {
+      id: "family-33",
+      thumb: "💻",
+      title: "Hire IT help for family devices and backups",
+      description:
+        "Set up shared photos, password manager, kid screen limits, and an off-site backup so a dead laptop is not a crisis.",
+      votes: 11,
+    },
+    {
+      id: "family-34",
+      thumb: "🩺",
+      title: "Arrange visiting nurse or elder-care help",
+      description:
+        "A few hours a week for a parent — meds, meals, and rides. Check agency vs independent caregiver and backup coverage.",
+      votes: 10,
+    },
+    {
+      id: "family-35",
+      thumb: "🔥",
+      title: "Sweep the chimney and service the fireplace",
+      description:
+        "Creosote, damper, and the cracked firebrick. Do this before anyone lights the first fire of the season.",
+      votes: 9,
+    },
+    {
+      id: "family-36",
+      thumb: "💧",
+      title: "Service the well or septic system",
+      description:
+        "Pump, inspect, and test water quality. Get the next service date on the calendar so we are not calling in a backup.",
+      votes: 8,
+    },
+  ];
+
   var BAKERY_DEFAULT_PRIORITIES = [
     {
       id: "bakery-1",
@@ -348,6 +762,14 @@
     "team-mpc6qag0": true,
   };
 
+  var HEALTH_TEAM_IDS = {
+    "team-mtumyyxm": true,
+  };
+
+  var FAMILY_TEAM_IDS = {
+    "team-mtjnlhyr": true,
+  };
+
   var DEFAULT_THUMB_BY_ID = {};
   CHARITY_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
@@ -359,6 +781,12 @@
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
   PLATFORM_DEFAULT_PRIORITIES.forEach(function (item) {
+    DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
+  });
+  HEALTH_DEFAULT_PRIORITIES.forEach(function (item) {
+    DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
+  });
+  FAMILY_DEFAULT_PRIORITIES.forEach(function (item) {
     DEFAULT_THUMB_BY_ID[item.id] = item.thumb;
   });
 
@@ -405,10 +833,28 @@
     return label.indexOf("better platform") !== -1;
   }
 
+  function isHealthTeam(team) {
+    if (!team) return false;
+    if (HEALTH_TEAM_IDS[team.id]) return true;
+    if (team.prioritiesProfile === "health") return true;
+    var label = String(team.name || team.groupName || "").toLowerCase();
+    return label === "group health" || label.indexOf("crowdhealth") !== -1;
+  }
+
+  function isFamilyTeam(team) {
+    if (!team) return false;
+    if (FAMILY_TEAM_IDS[team.id]) return true;
+    if (team.prioritiesProfile === "family") return true;
+    var label = String(team.name || team.groupName || "").toLowerCase();
+    return label.indexOf("cool family") !== -1;
+  }
+
   function defaultPrioritiesForTeam(team) {
     if (isBakeryTeam(team)) return BAKERY_DEFAULT_PRIORITIES;
     if (isUnionTeam(team)) return UNION_DEFAULT_PRIORITIES;
     if (isPlatformTeam(team)) return PLATFORM_DEFAULT_PRIORITIES;
+    if (isHealthTeam(team)) return HEALTH_DEFAULT_PRIORITIES;
+    if (isFamilyTeam(team)) return FAMILY_DEFAULT_PRIORITIES;
     return CHARITY_DEFAULT_PRIORITIES;
   }
 
@@ -513,6 +959,40 @@
   function ensurePriorities(team) {
     if (!team) return [];
     stripRemovedPriorities(team);
+    if (isHealthTeam(team)) {
+      if (!team.priorities || !team.priorities.length) {
+        team.priorities = cloneDefaults(team);
+      } else if (hasCharityTemplateItems(team.priorities)) {
+        team.priorities = stripCharityTemplateItems(team.priorities);
+        if (!team.priorities.length) {
+          team.priorities = cloneDefaults(team);
+        } else {
+          appendMissingTemplateItems(team, HEALTH_DEFAULT_PRIORITIES);
+        }
+      } else {
+        appendMissingTemplateItems(team, HEALTH_DEFAULT_PRIORITIES);
+      }
+      stripRemovedPriorities(team);
+      ensureAllThumbs(team.priorities);
+      return sortByVotes(team.priorities);
+    }
+    if (isFamilyTeam(team)) {
+      if (!team.priorities || !team.priorities.length) {
+        team.priorities = cloneDefaults(team);
+      } else if (hasCharityTemplateItems(team.priorities)) {
+        team.priorities = stripCharityTemplateItems(team.priorities);
+        if (!team.priorities.length) {
+          team.priorities = cloneDefaults(team);
+        } else {
+          appendMissingTemplateItems(team, FAMILY_DEFAULT_PRIORITIES);
+        }
+      } else {
+        appendMissingTemplateItems(team, FAMILY_DEFAULT_PRIORITIES);
+      }
+      stripRemovedPriorities(team);
+      ensureAllThumbs(team.priorities);
+      return sortByVotes(team.priorities);
+    }
     if (isUserCreatedTeam(team)) {
       if (!team.priorities) team.priorities = [];
       return sortByVotes(team.priorities);
@@ -790,9 +1270,13 @@
     BAKERY_DEFAULT_PRIORITIES: BAKERY_DEFAULT_PRIORITIES,
     UNION_DEFAULT_PRIORITIES: UNION_DEFAULT_PRIORITIES,
     PLATFORM_DEFAULT_PRIORITIES: PLATFORM_DEFAULT_PRIORITIES,
+    HEALTH_DEFAULT_PRIORITIES: HEALTH_DEFAULT_PRIORITIES,
+    FAMILY_DEFAULT_PRIORITIES: FAMILY_DEFAULT_PRIORITIES,
     isBakeryTeam: isBakeryTeam,
     isUnionTeam: isUnionTeam,
     isPlatformTeam: isPlatformTeam,
+    isHealthTeam: isHealthTeam,
+    isFamilyTeam: isFamilyTeam,
     THUMB_EMOJI: THUMB_EMOJI,
     ensurePriorities: ensurePriorities,
     ensureItemThumb: ensureItemThumb,

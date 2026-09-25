@@ -39,7 +39,9 @@
       var cases = casesEl ? casesEl.textContent.trim() : "";
       var focus = focusLabel(row);
       var id = "join-arb-" + (teamId || name.toLowerCase().replace(/\s+/g, "-"));
-      items.push({
+      var lat = parseFloat(row.getAttribute("data-lat"));
+      var lng = parseFloat(row.getAttribute("data-lng"));
+      var item = {
         id: id,
         kind: "biz",
         name: name,
@@ -56,7 +58,13 @@
           (desc ? "<p>" + escapeHtml(desc) + "</p>" : "") +
           (cases ? "<p>" + escapeHtml(cases) + " cases resolved</p>" : "") +
           "</div></div>",
-      });
+      };
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        item.lat = lat;
+        item.lng = lng;
+        item.country = "United States";
+      }
+      items.push(item);
     });
     return items;
   }

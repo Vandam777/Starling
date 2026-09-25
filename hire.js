@@ -2744,6 +2744,7 @@
     mode: "browse",
     bidType: null,
     bidStep2Complete: false,
+    taxiRequest: null,
     hireBoardId: null,
     whiteboardPriority: null,
     whiteboardTeamId: null,
@@ -5396,7 +5397,9 @@
     }
 
     var inBidStep3 = state.mode === "post" && !!state.bidType && state.bidStep2Complete;
-    if (state.mode === "post" && (!state.bidType || !state.bidStep2Complete)) {
+    var taxiStep3 =
+      inBidStep3 && state.bidType === "service" && isTaxiQuery(state.query);
+    if (state.mode === "post" && (!state.bidType || !state.bidStep2Complete || taxiStep3)) {
       if (panel) panel.hidden = true;
       updateBidStep3UI();
       return;
@@ -5714,6 +5717,24 @@
           ? "Shop local. Buy from businesses near you."
           : "Find professionals. Post jobs. Get bids.";
     }
+    syncQuickSearch();
+  }
+
+  function syncQuickSearch() {
+    var nav = $("hireQuickSearch");
+    if (!nav) return;
+    var catalog = state.mode === "products" || state.mode === "rental";
+    var current = catalog
+      ? (els.shopQueryInput && els.shopQueryInput.value) || ""
+      : (els.queryInput && els.queryInput.value) || state.query || "";
+    current = String(current).trim().toLowerCase();
+    nav.querySelectorAll("[data-quick-search]").forEach(function (btn) {
+      var term = (btn.getAttribute("data-quick-search") || "").toLowerCase();
+      var on = term && term === current;
+      btn.classList.toggle("is-active", on);
+      if (on) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    });
   }
 
   function populateJobCategories(bidType) {
@@ -5740,11 +5761,15 @@
 
   function updateBidStep3UI() {
     var inBidStep3 = state.mode === "post" && !!state.bidType && state.bidStep2Complete;
+    var taxiStep3 = inBidStep3 && state.bidType === "service" && isTaxiQuery(state.query);
 
-    if (els.bidStep3Wrap) els.bidStep3Wrap.hidden = !inBidStep3;
-    if (els.bidPostWrap) els.bidPostWrap.hidden = !inBidStep3;
-    if (els.mapPanel) els.mapPanel.classList.toggle("is-bid-step-3", inBidStep3);
-    if (inBidStep3) {
+    if (els.bidStep3Wrap) els.bidStep3Wrap.hidden = !inBidStep3 || taxiStep3;
+    if (els.bidPostWrap) els.bidPostWrap.hidden = !inBidStep3 || taxiStep3;
+    if (els.mapPanel) {
+      els.mapPanel.classList.toggle("is-bid-step-3", inBidStep3 && !taxiStep3);
+      if (taxiStep3) els.mapPanel.hidden = true;
+    }
+    if (inBidStep3 && !taxiStep3) {
       state.mapAreaExpanded = true;
       updateMapPanelCollapseUI();
     }
@@ -5754,9 +5779,10 @@
       return;
     }
 
-    if (!inBidStep3) {
+    if (!inBidStep3 || taxiStep3) {
       if (els.bidDistanceControls) els.bidDistanceControls.hidden = false;
       if (els.bidSellerPanel) els.bidSellerPanel.hidden = true;
+      if (taxiStep3) return;
       var sliderRow = $("hireMapRadiusSlider") && $("hireMapRadiusSlider").closest(".bizmap-radius-slider-row");
       var presetRow = $("hireMapRadius") && $("hireMapRadius").closest(".bizmap-radius-row");
       if (sliderRow) sliderRow.hidden = false;
@@ -6069,16 +6095,49 @@
 
     var hasBidType = post && !!state.bidType;
     var inBidStep3 = hasBidType && state.bidStep2Complete;
+    var taxiFlow =
+      hasBidType && state.bidType === "service" && isTaxiQuery(state.query);
     if (els.postPanel) {
       els.postPanel.hidden = !hasBidType;
       els.postPanel.classList.toggle("is-active", hasBidType);
     }
-    if (els.bidStep2Wrap) els.bidStep2Wrap.hidden = !hasBidType || inBidStep3;
+    if (els.bidStep2Wrap) els.bidStep2Wrap.hidden = !hasBidType || inBidStep3 || taxiFlow;
     if (els.bidServiceFlow) {
-      els.bidServiceFlow.hidden = !hasBidType || inBidStep3;
+      els.bidServiceFlow.hidden = !hasBidType || (inBidStep3 && !taxiFlow);
+    }
+    if (els.jobForm) {
+      els.jobForm.hidden = taxiFlow;
     }
     syncBidFormFields();
     updateBidStep3UI();
+    syncTaxiPanel();
+  }
+
+  function isTaxiQuery(query) {
+    return /\btaxis?\b/i.test(String(query || ""));
+  }
+
+  function syncTaxiPanel() {
+    var isTaxi =
+      state.mode === "post" &&
+      state.bidType === "service" &&
+      isTaxiQuery(state.query);
+    var step3 = isTaxi && state.bidStep2Complete;
+    if (window.StarlingHireTaxi) {
+      window.StarlingHireTaxi.setActive(isTaxi);
+      window.StarlingHireTaxi.setOffersActive(step3, state.taxiRequest || null);
+    }
+  }
+
+  function enterTaxiBid() {
+    state.bidStep2Complete = false;
+    state.taxiRequest = null;
+    state.bidType = "service";
+    if (state.mode !== "post") {
+      setMode("post");
+      return;
+    }
+    setBidType("service", { keepProgress: true });
   }
 
   function setMode(mode) {
@@ -6096,6 +6155,7 @@
     if (!post) {
       state.bidType = null;
       state.bidStep2Complete = false;
+      state.taxiRequest = null;
     }
 
     els.modeBrowse.classList.toggle("is-active", browse);
@@ -6176,9 +6236,17 @@
   function bindEvents() {
     els.searchForm.addEventListener("submit", function (e) {
       e.preventDefault();
+      var wasTaxi = state.mode === "post" && isTaxiQuery(state.query);
       state.query = els.queryInput.value;
+      if (isTaxiQuery(state.query)) {
+        enterTaxiBid();
+        syncQuickSearch();
+        return;
+      }
+      if (wasTaxi) setMode("browse");
       renderPros();
       maybeRefreshBidTitleFromSearch();
+      syncQuickSearch();
     });
 
     els.queryInput.addEventListener("input", function () {
@@ -6268,6 +6336,28 @@
         e.preventDefault();
         runShopSearch();
         maybeRefreshBidTitleFromSearch();
+        syncQuickSearch();
+      });
+    }
+
+    var quickSearch = $("hireQuickSearch");
+    if (quickSearch) {
+      quickSearch.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-quick-search]");
+        if (!btn) return;
+        var term = btn.getAttribute("data-quick-search") || "";
+        var catalog = state.mode === "products" || state.mode === "rental";
+        if (catalog && els.shopQueryInput) {
+          els.shopQueryInput.value = term;
+          runShopSearch();
+          maybeRefreshBidTitleFromSearch();
+          syncQuickSearch();
+          return;
+        }
+        if (els.queryInput) els.queryInput.value = term;
+        if (els.searchForm && els.searchForm.requestSubmit) {
+          els.searchForm.requestSubmit();
+        }
       });
     }
 
@@ -6764,6 +6854,18 @@
     bindEvents();
     updateNominateBanner();
 
+    window.StarlingHireTaxiAdvance = function (request) {
+      state.taxiRequest = request || null;
+      state.bidStep2Complete = true;
+      updateBidFlow();
+      syncMap();
+    };
+    window.StarlingHireTaxiBack = function () {
+      state.bidStep2Complete = false;
+      updateBidFlow();
+      syncMap();
+    };
+
     if (params.get("q")) {
       var hash = location.hash.replace("#", "");
       if (hash === "products") {
@@ -6823,6 +6925,9 @@
     saveJobs: saveJobs,
     sendQuickMessage: sendQuickMessage,
     getBusinessById: businessById,
+    listBusinesses: function () {
+      return LOCAL_BUSINESSES.slice();
+    },
     businessProfileUrl: businessProfileUrl,
     supplierTypeLabel: businessSupplierTypeLabel,
     categoryLabel: categoryLabel,

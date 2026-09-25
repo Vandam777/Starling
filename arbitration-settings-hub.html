@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="top-bar-home.css" />
   <link rel="stylesheet" href="my-teams.css" />
-  <link rel="stylesheet" href="team-settings-hub.css" />
+  <link rel="stylesheet" href="team-settings-hub.css?v=list-order" />
 </head>
 <body class="my-teams-page team-settings-hub-page">
   <div class="top-bar my-teams-top-bar">
@@ -31,7 +31,7 @@
     <header class="my-teams-header">
       <a class="team-settings-hub-back" href="my-teams.html#arbitration">&larr; Back to My Teams</a>
       <h1 class="team-settings-hub-title">Arbitration settings</h1>
-      <p class="team-settings-hub-intro">Choose an arbitration group to manage membership or leave the panel.</p>
+      <p class="team-settings-hub-intro">Choose an arbitration group to manage membership or leave the panel. Use the arrows to set the order they appear on My Teams.</p>
     </header>
 
     <section class="my-teams-panel" aria-labelledby="arb-settings-hub-section-title">
@@ -40,6 +40,7 @@
         <div class="my-teams-list-columns team-settings-hub-list-columns" id="arb-settings-hub-list-header" aria-hidden="true">
           <span class="my-teams-col-team">Group</span>
           <span class="my-teams-col-rank">Rating</span>
+          <span class="team-settings-hub-col-order">Order</span>
           <span class="team-settings-hub-col-settings">Settings</span>
         </div>
         <ul class="my-teams-list" id="arb-settings-hub-list" role="list"></ul>
@@ -65,7 +66,7 @@
   <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
-  <script src="arbitration-teams-data.js"></script>
-  <script src="arbitration-settings-hub.js"></script>
+  <script src="arbitration-teams-data.js?v=list-order3"></script>
+  <script src="arbitration-settings-hub.js?v=list-order2"></script>
 </body>
 </html>

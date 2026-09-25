@@ -648,8 +648,24 @@
   }
 
   function buildTransactions(team, data) {
+    var adTxs = [];
+    if (window.StarlingTeamVaults && window.StarlingTeamVaults.getVault) {
+      var vault = window.StarlingTeamVaults.getVault(team);
+      (vault.deposits || []).forEach(function (entry) {
+        if (!entry) return;
+        var wallet = String(entry.wallet || "");
+        if (wallet.toLowerCase().indexOf("ad") === -1) return;
+        adTxs.push({
+          type: "credit",
+          desc: "Feed ad payment — " + wallet.replace(/^Ad:\s*/i, ""),
+          amount: Math.max(0, Math.round(Number(entry.amount) || 0)),
+          date: entry.at || new Date().toISOString(),
+          currency: "kas",
+        });
+      });
+    }
     if (isUserCreatedTeam(team)) {
-      return [];
+      return adTxs;
     }
     var seed = hash((team.id || "team") + "::tx");
     var txs = [
@@ -691,11 +707,13 @@
       },
     ];
 
-    return txs.map(function (tx) {
-      return Object.assign({}, tx, {
-        date: new Date(Date.now() - tx.daysAgo * 86400000).toISOString(),
-      });
-    });
+    return adTxs.concat(
+      txs.map(function (tx) {
+        return Object.assign({}, tx, {
+          date: new Date(Date.now() - tx.daysAgo * 86400000).toISOString(),
+        });
+      })
+    );
   }
 
   function renderActivity(transactions) {
@@ -709,6 +727,8 @@
       .map(function (tx) {
         var isCredit = tx.amount > 0;
         var sign = isCredit ? "+" : "";
+        var amountLabel =
+          tx.currency === "kas" ? sign + formatKas(Math.abs(tx.amount)) : sign + formatMoney(Math.abs(tx.amount));
         return (
           '<li class="account-activity-item account-activity-item--' +
           (isCredit ? "credit" : "debit") +
@@ -724,8 +744,7 @@
           '<span class="account-activity-amount ' +
           (isCredit ? "is-credit" : "is-debit") +
           '">' +
-          sign +
-          formatMoney(Math.abs(tx.amount)) +
+          amountLabel +
           "</span>" +
           "</li>"
         );
@@ -734,7 +753,13 @@
   }
 
   function renderSummary(team, data) {
-    if (el.teamEmoji) el.teamEmoji.textContent = team.emoji || "🐦";
+    if (el.teamEmoji) {
+      if (window.StarlingUserTeams && window.StarlingUserTeams.applyTeamIcon) {
+        window.StarlingUserTeams.applyTeamIcon(el.teamEmoji, team);
+      } else {
+        el.teamEmoji.textContent = team.emoji || "🐦";
+      }
+    }
     if (el.teamName) {
       el.teamName.textContent =
         window.StarlingUserTeams && window.StarlingUserTeams.displayGroupName

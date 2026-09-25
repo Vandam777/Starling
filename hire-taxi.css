@@ -1,0 +1,1174 @@
+/* Taxi step 2 — Uber ride-request layout with a live nearby-car map. */
+
+.hire-taxi {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  min-height: 680px;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+  font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #000;
+}
+
+.hire-taxi[hidden] {
+  display: none !important;
+}
+
+.hire-taxi-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 14px 16px 12px;
+  min-width: 0;
+}
+
+.hire-taxi-panel .hire-bid-step-eyebrow {
+  margin-bottom: 0.1rem;
+}
+
+.hire-taxi-title {
+  margin: 0 0 6px;
+  font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #000;
+}
+
+.hire-taxi-city {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+}
+
+.hire-taxi-city svg {
+  flex: 0 0 auto;
+}
+
+.taxi-locs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taxi-locs::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 20px;
+  width: 2px;
+  height: 46px;
+  background: #000;
+  z-index: 0;
+}
+
+.taxi-loc {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.taxi-mark {
+  justify-self: center;
+  background: #000;
+}
+
+.taxi-mark--dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.taxi-mark--sq {
+  width: 8px;
+  height: 8px;
+}
+
+.taxi-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  background: #f3f3f3;
+  border-radius: 8px;
+}
+
+.taxi-field:focus-within {
+  box-shadow: inset 0 0 0 2px #000;
+}
+
+.taxi-input {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 40px 0 12px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: #000;
+  outline: none;
+}
+
+.taxi-input::placeholder {
+  color: #4b4b4b;
+}
+
+.taxi-loc:last-child .taxi-input {
+  padding-right: 14px;
+}
+
+.taxi-locate {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #000;
+  cursor: pointer;
+}
+
+.taxi-locate:hover,
+.taxi-locate:focus-visible {
+  background: #e6e6e6;
+}
+
+.taxi-locate[aria-busy="true"] {
+  opacity: 0.45;
+}
+
+.taxi-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  max-height: 240px;
+  overflow: auto;
+}
+
+.taxi-results[hidden] {
+  display: none !important;
+}
+
+.taxi-results button {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #000;
+  cursor: pointer;
+}
+
+.taxi-results button:hover,
+.taxi-results button:focus-visible {
+  background: #f3f3f3;
+}
+
+.taxi-results small {
+  display: block;
+  margin-top: 2px;
+  color: #6b6b6b;
+  font-size: 12px;
+}
+
+.taxi-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.7rem;
+  margin: 6px 0 0;
+}
+
+.taxi-places button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+
+.taxi-places button:hover,
+.taxi-places button:focus-visible,
+.taxi-places button.is-active {
+  color: #0f766e;
+  outline: none;
+}
+
+.taxi-places #hireTaxiSaveHome {
+  font-weight: 500;
+  color: #6b6b6b;
+  text-decoration: none;
+}
+
+.taxi-places #hireTaxiSaveHome:hover,
+.taxi-places #hireTaxiSaveHome:focus-visible {
+  color: #111;
+  text-decoration: underline;
+}
+
+.taxi-when {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.taxi-when-schedule {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.taxi-when-schedule[hidden] {
+  display: none !important;
+}
+
+.taxi-when-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 5px 10px;
+  background: #f3f3f3;
+  border-radius: 8px;
+}
+
+.taxi-when-chip--grow {
+  width: 100%;
+}
+
+.taxi-when-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #545454;
+}
+
+.taxi-when-select,
+.taxi-when-input {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+  outline: none;
+  cursor: pointer;
+}
+
+.taxi-when-input {
+  cursor: text;
+}
+
+.taxi-rides {
+  margin-top: 10px;
+  min-height: 0;
+}
+
+.taxi-rides[hidden] {
+  display: none !important;
+}
+
+.taxi-rides-title {
+  margin: 0 0 4px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000;
+}
+
+.taxi-rides-lede {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #6b6b6b;
+}
+
+.taxi-rides-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  border-top: 1px solid #eee;
+}
+
+.taxi-ride {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 5px 4px;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.taxi-ride:hover,
+.taxi-ride:focus-visible {
+  background: #f7f7f7;
+}
+
+.taxi-ride.is-selected {
+  background: #f3f3f3;
+  box-shadow: inset 3px 0 0 #000;
+}
+
+.taxi-ride-icon {
+  width: 56px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+
+.taxi-ride-icon .taxi-car {
+  width: 56px;
+  height: 28px;
+  background-image: url("assets/tesla-ride-front.png?v=2");
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+
+.taxi-ride-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #000;
+}
+
+.taxi-ride-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #6b6b6b;
+}
+
+.taxi-ride-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #000;
+  white-space: nowrap;
+}
+
+.taxi-ride-eta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #545454;
+  text-align: right;
+}
+
+.taxi-radius {
+  margin-top: 10px;
+  padding-top: 0;
+}
+
+.taxi-radius-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.taxi-count {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000;
+}
+
+.taxi-radius-label {
+  margin: 0;
+  font-size: 14px;
+  color: #545454;
+}
+
+.taxi-radius-label strong {
+  color: #000;
+  font-weight: 700;
+}
+
+#hireTaxiRadius {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#hireTaxiRadius::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #e2e2e2;
+  border-radius: 999px;
+}
+
+#hireTaxiRadius::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+#hireTaxiRadius::-moz-range-track {
+  height: 4px;
+  background: #e2e2e2;
+  border: 0;
+  border-radius: 999px;
+}
+
+#hireTaxiRadius::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.hire-taxi-map {
+  position: relative;
+  min-height: 680px;
+  background: #e8e8e8;
+}
+
+.hire-taxi-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+  min-height: 680px;
+  background: #e5e3df;
+  font-family: inherit;
+}
+
+.taxi-car-icon {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.taxi-car {
+  width: 16px;
+  height: 36px;
+  transform-origin: 50% 50%;
+  background: url("assets/taxi-car-3d.png?v=3") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+.taxi-car img {
+  display: none;
+}
+
+.taxi-you-icon,
+.taxi-dest-icon {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.taxi-you {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+}
+
+.taxi-you::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(39, 110, 241, 0.28);
+  animation: taxi-pulse 1.8s ease-out infinite;
+}
+
+.taxi-you span {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #276ef1;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.taxi-you-icon {
+  cursor: grab !important;
+}
+
+body.taxi-dragging-pin .taxi-you,
+body.taxi-dragging-pin .taxi-you-icon {
+  cursor: grabbing !important;
+}
+
+body.taxi-dragging-pin .taxi-you::before {
+  animation: none;
+  background: rgba(39, 110, 241, 0.4);
+}
+
+.taxi-dest {
+  width: 14px;
+  height: 14px;
+  background: #000;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes taxi-pulse {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 800px) {
+  .hire-taxi {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .hire-taxi-map,
+  .hire-taxi-map .leaflet-container {
+    min-height: 420px;
+    height: 420px;
+  }
+
+  .hire-taxi-title {
+    font-size: 28px;
+  }
+}
+
+.hire-taxi-offers {
+  margin-top: 1.25rem;
+  padding: 1.35rem 1.35rem 1.5rem;
+  background: #fff;
+  border: 2px solid var(--hire-border, #d5d5d5);
+  border-radius: 16px;
+}
+
+.hire-taxi-offers[hidden] {
+  display: none !important;
+}
+
+.hire-taxi-offers-head {
+  margin-bottom: 1rem;
+}
+
+.hire-taxi-offers-title {
+  margin: 0 0 0.35rem;
+  font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #000;
+}
+
+.hire-taxi-offers-lede {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+  color: #6b6b6b;
+}
+
+.hire-taxi-offers-back {
+  margin: 0;
+}
+
+.hire-taxi-offers-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  background: #f5f5f5;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: #111;
+}
+
+.hire-taxi-offers-summary strong {
+  font-weight: 700;
+}
+
+.hire-taxi-offers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.85rem;
+}
+
+.hire-taxi-offer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+}
+
+.hire-taxi-offer-card.is-accepted {
+  border-color: #000;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+.hire-taxi-offer-pro {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.hire-taxi-offer-avatar {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f3f3f3;
+}
+
+.hire-taxi-offer-avatar--fallback {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #000;
+}
+
+.hire-taxi-offer-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.hire-taxi-offer-name-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hire-taxi-offer-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #000;
+}
+
+.hire-taxi-offer-price {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #000;
+  white-space: nowrap;
+}
+
+.hire-taxi-offer-title {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: #6b6b6b;
+}
+
+.hire-taxi-offer-rating {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: #111;
+}
+
+.hire-taxi-offer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #eee;
+}
+
+.hire-taxi-offer-time {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #545454;
+}
+
+.hire-taxi-offer-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.hire-taxi-offer-actions .btn {
+  min-height: 34px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.hire-taxi-offer-status {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.hire-taxi-offers-empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: #6b6b6b;
+  background: #f7f7f7;
+  border-radius: 10px;
+}
+
+.hire-taxi-contract {
+  margin-top: 1.25rem;
+}
+
+.hire-taxi-contract[hidden] {
+  display: none !important;
+}
+
+.hire-taxi-contract-step {
+  margin-bottom: 0.85rem;
+}
+
+.taxi-contract {
+  max-width: 640px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  box-shadow: 0 24px 56px rgba(17, 24, 39, 0.12);
+}
+
+.taxi-contract-map-wrap {
+  position: relative;
+  background: #e5e3df;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.taxi-contract-map {
+  height: 188px;
+  background: #e5e3df;
+}
+
+.taxi-contract-map .leaflet-control-attribution {
+  font-size: 9px;
+  line-height: 1.2;
+  max-width: 55%;
+}
+
+.taxi-contract-eta {
+  position: absolute;
+  z-index: 500;
+  left: 0.65rem;
+  bottom: 0.65rem;
+  margin: 0;
+  max-width: calc(100% - 4.5rem);
+  padding: 0.4rem 0.65rem;
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111;
+  box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
+}
+
+.taxi-contract-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem 0.85rem;
+  background: #fff;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.taxi-contract-stamps {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.85rem;
+  text-align: right;
+}
+
+.taxi-contract-stamp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  margin: 0;
+}
+
+.taxi-contract-stamp-label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.taxi-contract-stamp-date,
+.taxi-contract-stamp-time {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #111;
+}
+
+.taxi-contract-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.taxi-contract-title {
+  margin: 0;
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #111;
+}
+
+.taxi-contract-summary {
+  margin: 0.3rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #71717a;
+}
+
+.taxi-contract-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem 1.05rem 1.1rem;
+}
+
+.taxi-contract-signature-label,
+.taxi-contract-terms-label {
+  margin: 0 0 0.3rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.taxi-contract-terms-label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: #52525b;
+}
+
+.taxi-contract-signature-party {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #111;
+}
+
+.taxi-contract-signature-status {
+  margin: 0.2rem 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  color: #a1a1aa;
+}
+
+.taxi-contract-terms {
+  padding: 0.6rem 0.7rem 0.65rem;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(24, 24, 27, 0.04), 0 10px 24px rgba(24, 24, 27, 0.07);
+}
+
+.taxi-contract-terms-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.taxi-contract-terms-total {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #111;
+}
+
+.taxi-contract-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.taxi-contract-module {
+  padding: 0.75rem 0.8rem 0.8rem;
+  border: 2px solid #111;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+}
+
+.taxi-contract-module .taxi-contract-module-head h4 {
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+}
+
+.taxi-contract-module .taxi-contract-module-head p {
+  font-size: 1rem;
+}
+
+.taxi-contract-module .taxi-contract-term dd {
+  font-size: 0.875rem;
+}
+
+.taxi-contract-module-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.taxi-contract-module-head h4 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #111;
+}
+
+.taxi-contract-module-head p,
+.taxi-contract-module-note {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #3f3f46;
+}
+
+.taxi-contract-module-head p {
+  font-weight: 700;
+  color: #111;
+}
+
+.taxi-contract-module .taxi-contract-terms-grid {
+  margin: 0.35rem 0 0;
+}
+
+.taxi-contract-module-field {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+.taxi-contract-module-field span {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.taxi-contract-module-field input {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #e4e4e7;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: #111;
+  background: #fff;
+}
+
+.taxi-contract-module-field input:focus {
+  outline: 2px solid #111;
+  outline-offset: 1px;
+}
+
+.taxi-contract-module-remove,
+.taxi-contract-add button,
+.taxi-contract-add-wait select {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.taxi-contract-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.taxi-contract-add-wait select {
+  margin: 0;
+}
+
+.taxi-contract-terms-clause {
+  margin: 0.35rem 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  color: #a1a1aa;
+}
+
+.taxi-contract-terms-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem 0.75rem;
+  margin: 0.35rem 0 0.35rem;
+}
+
+.taxi-contract-term:nth-child(5),
+.taxi-contract-term:nth-child(6) {
+  grid-column: span 2;
+}
+
+.taxi-contract-term {
+  min-width: 0;
+}
+
+.taxi-contract-term dt {
+  margin: 0;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.taxi-contract-term dd {
+  margin: 0.05rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #111;
+}
+
+.taxi-contract-signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.taxi-contract-signature {
+  padding: 0.7rem 0.75rem 0.8rem;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+}
+
+.taxi-contract-pad {
+  display: grid;
+  place-items: center;
+  min-height: 4.25rem;
+  margin: 0.45rem 0 0.55rem;
+  border: 1px dashed #d4d4d8;
+  background: #fafafa;
+}
+
+.taxi-contract-pad.is-signed {
+  border-style: solid;
+  border-color: #e4e4e7;
+  background: #fff;
+}
+
+.taxi-contract-sign-placeholder {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}
+
+.taxi-contract-sign-script {
+  margin: 0;
+  font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", cursive;
+  font-size: 1.55rem;
+  line-height: 1;
+  color: #1a1a1a;
+}
+
+.taxi-contract-sign-btn {
+  min-height: 34px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.taxi-contract-sign-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .taxi-contract-signatures {
+    grid-template-columns: 1fr;
+  }
+
+  .taxi-contract-terms-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .taxi-contract-term:nth-child(5),
+  .taxi-contract-term:nth-child(6) {
+    grid-column: auto;
+  }
+}

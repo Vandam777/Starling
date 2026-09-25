@@ -36,7 +36,7 @@
   var team = null;
   var currentUser = null;
   var pendingMedia = null;
-  var constitutionPdfUrl = null;
+  var constitutionPdfBusy = false;
   var profilePreviewEl = null;
   var profilePreviewHideTimer = null;
   var delegationMenuEl = null;
@@ -61,6 +61,16 @@
     composerPhoto: document.getElementById("composer-photo"),
     composerVideo: document.getElementById("composer-video"),
     composerPost: document.getElementById("composer-post-btn"),
+    composerAdBtn: document.getElementById("composer-ad-btn"),
+    adComposer: document.getElementById("feed-ad-composer"),
+    adComposerLede: document.getElementById("feed-ad-composer-lede"),
+    adAdvertiser: document.getElementById("feed-ad-advertiser"),
+    adKind: document.getElementById("feed-ad-kind"),
+    adHeadline: document.getElementById("feed-ad-headline"),
+    adText: document.getElementById("feed-ad-text"),
+    adCode: document.getElementById("feed-ad-code"),
+    adSubmit: document.getElementById("feed-ad-submit"),
+    adStatus: document.getElementById("feed-ad-status"),
     feedList: document.getElementById("team-feed-list"),
     feedEmpty: document.getElementById("team-feed-empty"),
     prioritiesPreviewList: document.getElementById("priorities-preview-list"),
@@ -98,6 +108,9 @@
     teamParticipationSummary: document.getElementById("team-participation-summary"),
     teamWorkloadGraph: document.getElementById("team-workload-graph"),
     teamParticipationMoreLink: document.getElementById("team-participation-more-link"),
+    joinRequestsCard: document.getElementById("join-requests-card"),
+    joinRequestsLede: document.getElementById("join-requests-lede"),
+    joinRequestsList: document.getElementById("join-requests-list"),
   };
 
   var openDropdown = null;
@@ -386,6 +399,9 @@
 
   function constitutionPdfFilename() {
     var name = (team && (team.groupName || team.name)) || "team";
+    if (window.StarlingConstitutionPdf && window.StarlingConstitutionPdf.pdfFilename) {
+      return window.StarlingConstitutionPdf.pdfFilename(name);
+    }
     var safe = name
       .replace(/[^\w\s-]/g, "")
       .trim()
@@ -395,108 +411,47 @@
     return safe + "-constitution.pdf";
   }
 
-  function makePdfTextLines(text) {
-    return String(text || "")
-      .replace(/\r/g, "")
-      .split("\n")
-      .map(function (line) {
-        return line.trim().length ? line : " ";
-      });
+  function constitutionFormattedHtml(text) {
+    if (window.StarlingConstitutionPdf && typeof window.StarlingConstitutionPdf.renderMarkdown === "function") {
+      return window.StarlingConstitutionPdf.renderMarkdown(text);
+    }
+    return "";
   }
 
-  function constitutionPageChunks(text) {
-    var lines = makePdfTextLines(text);
-    var linesPerPage = 46;
-    var pages = [];
-    var i = 0;
-    while (i < lines.length) {
-      pages.push(lines.slice(i, i + linesPerPage));
-      i += linesPerPage;
-    }
-    if (!pages.length) pages.push([" "]);
-    return pages;
+  function updateConstitutionDownloadState(hasText) {
+    if (!el.constitutionDownloadLink) return;
+    var enabled = !!hasText && !constitutionPdfBusy;
+    el.constitutionDownloadLink.href = "#";
+    el.constitutionDownloadLink.removeAttribute("download");
+    el.constitutionDownloadLink.setAttribute("aria-disabled", enabled ? "false" : "true");
+    el.constitutionDownloadLink.setAttribute("aria-busy", constitutionPdfBusy ? "true" : "false");
+    el.constitutionDownloadLink.style.pointerEvents = enabled ? "auto" : "none";
+    el.constitutionDownloadLink.style.opacity = enabled ? "1" : "0.55";
+    el.constitutionDownloadLink.textContent = constitutionPdfBusy
+      ? "Generating PDF…"
+      : "Download latest PDF";
   }
 
-  function escapePdfText(str) {
-    return String(str || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
-  }
-
-  function buildSimplePdfDataUri(text) {
-    var pages = constitutionPageChunks(text);
-    var pageCount = pages.length;
-    var fontObjectId = 3 + pageCount * 2;
-    var objects = [];
-    objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-
-    var kidRefs = [];
-    var pIdx;
-    for (pIdx = 0; pIdx < pageCount; pIdx += 1) {
-      kidRefs.push(3 + pIdx * 2 + " 0 R");
+  function downloadConstitutionPdf(event) {
+    if (event) event.preventDefault();
+    var text = (team && team.constitution) || "";
+    if (!text.trim() || constitutionPdfBusy) return;
+    if (!window.StarlingConstitutionPdf || typeof window.StarlingConstitutionPdf.download !== "function") {
+      window.alert("PDF export could not load. Check your connection and refresh the page.");
+      return;
     }
-    objects.push(
-      "2 0 obj\n<< /Type /Pages /Kids [" +
-        kidRefs.join(" ") +
-        "] /Count " +
-        pageCount +
-        " >>\nendobj\n"
-    );
-
-    for (pIdx = 0; pIdx < pageCount; pIdx += 1) {
-      var pageObjId = 3 + pIdx * 2;
-      var contentObjId = pageObjId + 1;
-      var pageLines = pages[pIdx];
-      var commands = ["BT", "/F1 11 Tf", "50 760 Td", "14 TL"];
-      pageLines.forEach(function (line, idx) {
-        if (idx === 0) {
-          commands.push("(" + escapePdfText(line) + ") Tj");
-        } else {
-          commands.push("T* (" + escapePdfText(line) + ") Tj");
-        }
-      });
-      commands.push("ET");
-      var stream = commands.join("\n");
-
-      objects.push(
-        pageObjId +
-          " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 " +
-          fontObjectId +
-          " 0 R >> >> /Contents " +
-          contentObjId +
-          " 0 R >>\nendobj\n"
-      );
-      objects.push(
-        contentObjId +
-          " 0 obj\n<< /Length " +
-          stream.length +
-          " >>\nstream\n" +
-          stream +
-          "\nendstream\nendobj\n"
-      );
-    }
-    objects.push(
-      fontObjectId + " 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
-    );
-
-    var body = "";
-    var offsets = [];
-    var offset = 0;
-    objects.forEach(function (obj) {
-      offsets.push(offset);
-      body += obj;
-      offset += obj.length;
+    window.StarlingConstitutionPdf.download({
+      markdown: text,
+      filename: constitutionPdfFilename(),
+      onStart: function () {
+        constitutionPdfBusy = true;
+        updateConstitutionDownloadState(true);
+      },
+      onFinish: function () {
+        constitutionPdfBusy = false;
+        updateConstitutionDownloadState(!!((team && team.constitution) || "").trim());
+      },
     });
-
-    var xrefStart = offset;
-    var xref = "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
-    offsets.forEach(function (n) {
-      xref += String(n).padStart(10, "0") + " 00000 n \n";
-    });
-
-    var trailer =
-      "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF";
-    var pdf = "%PDF-1.4\n" + body + xref + trailer;
-    var encoded = window.btoa(unescape(encodeURIComponent(pdf)));
-    return "data:application/pdf;base64," + encoded;
   }
 
   function renderConstitution() {
@@ -507,37 +462,17 @@
     }
     if (el.constitutionPdfPreview) {
       if (!text) {
-        constitutionPdfUrl = null;
         el.constitutionPdfPreview.innerHTML = '<p class="mission-text is-empty">No constitution yet.</p>';
       } else {
-        var pages = constitutionPageChunks(text);
-        var firstPage = pages[0] || [];
-        var firstPagePreview = firstPage.slice(0, 10).map(escapeHtml).join("<br>");
-        var pdfSrc = buildSimplePdfDataUri(text);
         el.constitutionPdfPreview.innerHTML =
-          '<div class="constitution-page-shot" role="img" aria-label="Static preview of page 1 of constitution">' +
-          '<div class="constitution-page-shot-lines">' +
-          firstPagePreview +
+          '<div class="constitution-page-shot" role="img" aria-label="Formatted constitution preview">' +
+          '<div class="constitution-page-shot-lines constitution-formatted-preview">' +
+          constitutionFormattedHtml(text) +
           "</div>" +
-          '<div class="constitution-page-shot-meta">Page 1 of ' +
-          pages.length +
-          "</div>" +
-          "</div>" +
-          '<p class="constitution-page-count">' +
-          pages.length +
-          " page" +
-          (pages.length === 1 ? "" : "s") +
-          "</p>";
-        constitutionPdfUrl = pdfSrc;
+          "</div>";
       }
     }
-    if (el.constitutionDownloadLink) {
-      el.constitutionDownloadLink.href = constitutionPdfUrl || "#";
-      el.constitutionDownloadLink.download = constitutionPdfFilename();
-      el.constitutionDownloadLink.setAttribute("aria-disabled", constitutionPdfUrl ? "false" : "true");
-      el.constitutionDownloadLink.style.pointerEvents = constitutionPdfUrl ? "auto" : "none";
-      el.constitutionDownloadLink.style.opacity = constitutionPdfUrl ? "1" : "0.55";
-    }
+    updateConstitutionDownloadState(!!text);
     if (el.constitutionDropdown) {
       el.constitutionDropdown.querySelectorAll("a.constitution-editor-link").forEach(function (link) {
         link.href = constitutionPageUrl(true);
@@ -1322,7 +1257,11 @@
   }
 
   function seedDemoFeed() {
-    if (!team || !window.StarlingUserTeams || isUserCreatedTeam()) return;
+    if (!team || !window.StarlingUserTeams) return;
+    var healthTeam =
+      window.StarlingUserTeams.isHealthSharingTeam &&
+      window.StarlingUserTeams.isHealthSharingTeam(team);
+    if (isUserCreatedTeam() && !healthTeam) return;
 
     refreshTeamFromStore();
 
@@ -1593,16 +1532,289 @@
     saveTeam();
   }
 
+  function renderJoinRequests() {
+    if (!el.joinRequestsCard || !el.joinRequestsList) return;
+    if (!window.StarlingUserTeams || !window.StarlingUserTeams.getPendingJoinApplications) {
+      el.joinRequestsCard.hidden = true;
+      return;
+    }
+    var apps = window.StarlingUserTeams.getPendingJoinApplications(team);
+    var rules = window.StarlingUserTeams.getJoinRules
+      ? window.StarlingUserTeams.getJoinRules(team)
+      : { acceptVoteFraction: "1/3" };
+    var needed = window.StarlingUserTeams.joinAcceptVotesNeeded
+      ? window.StarlingUserTeams.joinAcceptVotesNeeded(team, rules)
+      : 1;
+    var fractionLabel = window.StarlingUserTeams.joinVoteFractionLabel
+      ? window.StarlingUserTeams.joinVoteFractionLabel(rules.acceptVoteFraction)
+      : "one third";
+    if (!apps.length) {
+      el.joinRequestsCard.hidden = true;
+      el.joinRequestsList.innerHTML = "";
+      return;
+    }
+    el.joinRequestsCard.hidden = false;
+    if (el.joinRequestsLede) {
+      el.joinRequestsLede.textContent =
+        "Applicants stay anonymous. Third-party checks are already confirmed. " +
+        fractionLabel.charAt(0).toUpperCase() +
+        fractionLabel.slice(1) +
+        " of members (" +
+        needed +
+        (needed === 1 ? " vote" : " votes") +
+        ") must accept.";
+    }
+    var uid =
+      (window.StarlingUserTeams && window.StarlingUserTeams.CURRENT_USER_ID) ||
+      "u-self";
+    el.joinRequestsList.innerHTML = apps
+      .map(function (app) {
+        var yes = (app.votesYes || []).length;
+        var voted = (app.votesYes || []).indexOf(uid) !== -1;
+        var checks = [];
+        var v = app.verifications || {};
+        if (v.employment && v.employment.status === "verified") checks.push("Employment");
+        if (v.qualifications && v.qualifications.status === "verified") {
+          checks.push("Qualifications");
+        }
+        if (v.criminalRecord && v.criminalRecord.status === "verified") {
+          checks.push("Criminal record");
+        }
+        return (
+          '<li class="join-requests-item" data-app-id="' +
+          escapeHtml(app.id) +
+          '">' +
+          '<p class="join-requests-who">' +
+          escapeHtml(app.publicLabel || "Applicant") +
+          "</p>" +
+          (checks.length
+            ? '<p class="join-requests-meta">Verified: ' +
+              escapeHtml(checks.join(", ")) +
+              "</p>"
+            : "") +
+          (app.statement
+            ? '<p class="join-requests-statement">' +
+              escapeHtml(app.statement) +
+              "</p>"
+            : "") +
+          '<p class="join-requests-votes">' +
+          yes +
+          " of " +
+          needed +
+          " votes</p>" +
+          '<button type="button" class="join-requests-vote"' +
+          (voted || app.applicantId === uid ? " disabled" : "") +
+          ">" +
+          (app.applicantId === uid
+            ? "Your request"
+            : voted
+              ? "Voted to accept"
+              : "Vote to accept") +
+          "</button>" +
+          "</li>"
+        );
+      })
+      .join("");
+  }
+
+  function adsApi() {
+    return window.StarlingTeamAds || null;
+  }
+
+  function teamAdPolicy() {
+    var api = adsApi();
+    if (!api || !api.resolvePolicy) return { allowed: false, messagesPerAd: 5, priceKas: 250 };
+    return api.resolvePolicy(team);
+  }
+
+  function renderAdComposer() {
+    var api = adsApi();
+    var policy = teamAdPolicy();
+    if (el.composerAdBtn) el.composerAdBtn.hidden = !policy.allowed;
+    if (!el.adComposer) return;
+    if (!policy.allowed) {
+      el.adComposer.hidden = true;
+      return;
+    }
+    var eligible = api && api.eligibleAdvertisers ? api.eligibleAdvertisers(team) : [];
+    if (el.adAdvertiser) {
+      var previous = el.adAdvertiser.value;
+      el.adAdvertiser.innerHTML = eligible
+        .map(function (biz) {
+          var kind =
+            api && api.advertiserKindLabel ? api.advertiserKindLabel(biz) : "Business";
+          return (
+            '<option value="' +
+            escapeAttr(biz.id) +
+            '">' +
+            escapeHtml(biz.name) +
+            " (" +
+            escapeHtml(kind) +
+            ")</option>"
+          );
+        })
+        .join("");
+      if (previous && eligible.some(function (biz) { return biz.id === previous; })) {
+        el.adAdvertiser.value = previous;
+      }
+    }
+    if (el.adComposerLede) {
+      el.adComposerLede.textContent =
+        "This team charges " +
+        (api && api.formatKas ? api.formatKas(policy.priceKas) : policy.priceKas + " KAS") +
+        " per ad, paid into the team vault. Ads appear after every " +
+        policy.messagesPerAd +
+        " team messages.";
+    }
+    if (el.adSubmit) {
+      el.adSubmit.disabled = !eligible.length;
+      el.adSubmit.textContent = eligible.length
+        ? "Pay " +
+          (api && api.formatKas ? api.formatKas(policy.priceKas) : policy.priceKas + " KAS") +
+          " and publish"
+        : "No eligible advertisers";
+    }
+  }
+
+  function toggleAdComposer() {
+    if (!el.adComposer) return;
+    if (!teamAdPolicy().allowed) {
+      el.adComposer.hidden = true;
+      return;
+    }
+    el.adComposer.hidden = !el.adComposer.hidden;
+    if (!el.adComposer.hidden) renderAdComposer();
+  }
+
+  function submitFeedAd() {
+    var api = adsApi();
+    if (!api || !api.runAd) return;
+    if (el.adStatus) el.adStatus.textContent = "";
+    var result = api.runAd(team, {
+      businessId: el.adAdvertiser ? el.adAdvertiser.value : "",
+      kind: el.adKind ? el.adKind.value : "deal",
+      headline: el.adHeadline ? el.adHeadline.value : "",
+      text: el.adText ? el.adText.value : "",
+      promoCode: el.adCode ? el.adCode.value : "",
+    });
+    if (!result || !result.ok) {
+      if (el.adStatus) el.adStatus.textContent = (result && result.error) || "Could not publish ad.";
+      return;
+    }
+    team = result.team || team;
+    if (el.adHeadline) el.adHeadline.value = "";
+    if (el.adText) el.adText.value = "";
+    if (el.adCode) el.adCode.value = "";
+    if (el.adStatus) {
+      el.adStatus.textContent =
+        "Ad published. " +
+        (api.formatKas ? api.formatKas(result.paidKas) : result.paidKas + " KAS") +
+        " added to the team vault.";
+    }
+    renderFeed();
+  }
+
+  function renderFeedAd(ad) {
+    var api = adsApi();
+    var kindId = ad.kind && String(ad.kind) ? String(ad.kind) : "deal";
+    var li = document.createElement("li");
+    li.className = "feed-ad feed-ad--" + kindId;
+    li.setAttribute("data-kind", kindId);
+    var advertiser = (api && api.getAdvertiser && ad.businessId)
+      ? api.getAdvertiser(ad.businessId)
+      : null;
+    var name = ad.businessName || (advertiser && advertiser.name) || "Advertiser";
+    var kind = api && api.kindLabel ? api.kindLabel(kindId) : "Sponsored";
+    var seller =
+      api && api.advertiserKindLabel
+        ? api.advertiserKindLabel(advertiser || { sellerKind: ad.sellerKind })
+        : ad.sellerKind === "individual"
+          ? "Individual"
+          : "Business";
+    var profileUrl =
+      api && api.advertiserProfileUrl
+        ? api.advertiserProfileUrl(ad.businessId)
+        : "hire-business.html?biz=" + encodeURIComponent(ad.businessId || "");
+    var avatar = ad.avatar || (advertiser && advertiser.avatar) || "";
+    var avatarHtml = avatar
+      ? '<img class="feed-ad-avatar" src="' +
+        escapeAttr(avatar) +
+        '" alt="" />'
+      : '<span class="feed-ad-avatar feed-ad-avatar--fallback">' +
+        escapeHtml((name.charAt(0) || "A").toUpperCase()) +
+        "</span>";
+
+    li.innerHTML =
+      '<div class="feed-ad-banner">' +
+      '<span class="feed-ad-stamp">Sponsored</span>' +
+      '<span class="feed-ad-kind">' +
+      escapeHtml(kind) +
+      "</span>" +
+      "</div>" +
+      '<div class="feed-ad-sheet">' +
+      '<div class="feed-ad-header">' +
+      '<a class="feed-ad-avatar-link" href="' +
+      escapeAttr(profileUrl) +
+      '">' +
+      avatarHtml +
+      "</a>" +
+      '<div class="feed-ad-meta">' +
+      '<p class="feed-ad-name"><a href="' +
+      escapeAttr(profileUrl) +
+      '">' +
+      escapeHtml(name) +
+      "</a></p>" +
+      '<p class="feed-ad-time">' +
+      escapeHtml(seller) +
+      " · " +
+      escapeHtml(formatTime(ad.createdAt)) +
+      "</p>" +
+      "</div></div>" +
+      (ad.headline
+        ? '<p class="feed-ad-headline">' + escapeHtml(ad.headline) + "</p>"
+        : "") +
+      (ad.text ? '<p class="feed-ad-body">' + escapeHtml(ad.text) + "</p>" : "") +
+      '<div class="feed-ad-footer">' +
+      (ad.promoCode
+        ? '<p class="feed-ad-promo"><span class="feed-ad-promo-label">Code</span><strong>' +
+          escapeHtml(ad.promoCode) +
+          "</strong></p>"
+        : "") +
+      '<a class="feed-ad-link" href="' +
+      escapeAttr(profileUrl) +
+      '">View shop</a>' +
+      "</div></div>";
+    return li;
+  }
+
   function renderFeed() {
     if (!el.feedList) return;
     el.feedList.innerHTML = "";
     var posts = team.posts || [];
+    var api = adsApi();
+    var policy = teamAdPolicy();
+    if (policy.allowed && api && api.maybeSeedDemoAds) {
+      var seeded = api.maybeSeedDemoAds(team);
+      if (seeded) team = seeded;
+    }
+    var ads = policy.allowed && api && api.listAds ? api.listAds(team) : [];
+    var items =
+      policy.allowed && api && api.mixFeedItems
+        ? api.mixFeedItems(posts, ads, policy.messagesPerAd)
+        : posts.map(function (post) {
+            return { type: "post", post: post };
+          });
 
     if (el.feedEmpty) {
-      el.feedEmpty.classList.toggle("is-hidden", posts.length > 0);
+      el.feedEmpty.classList.toggle("is-hidden", items.length > 0);
     }
 
-    posts.forEach(function (post) {
+    items.forEach(function (item) {
+      if (item.type === "ad") {
+        el.feedList.appendChild(renderFeedAd(item.ad));
+        return;
+      }
+      var post = item.post || item;
       var li = document.createElement("li");
       li.className = "feed-post";
 
@@ -1709,6 +1921,7 @@
       el.feedList.appendChild(li);
     });
     bindProfilePreviewTriggers();
+    renderAdComposer();
   }
 
   function ensureProfilePreviewElement() {
@@ -2170,6 +2383,22 @@
   }
 
   function bindEvents() {
+    if (el.joinRequestsList) {
+      el.joinRequestsList.addEventListener("click", function (event) {
+        var btn = event.target.closest(".join-requests-vote");
+        if (!btn || btn.disabled) return;
+        var item = btn.closest(".join-requests-item");
+        var appId = item && item.getAttribute("data-app-id");
+        if (!appId || !window.StarlingUserTeams || !window.StarlingUserTeams.voteOnJoinApplication) {
+          return;
+        }
+        window.StarlingUserTeams.voteOnJoinApplication(team, appId);
+        if (window.StarlingUserTeams.getTeamById) {
+          team = window.StarlingUserTeams.getTeamById(team.id) || team;
+        }
+        renderJoinRequests();
+      });
+    }
     if (el.toggleInviteBtn) {
       el.toggleInviteBtn.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -2227,6 +2456,9 @@
         e.stopPropagation();
       });
     }
+    if (el.constitutionDownloadLink) {
+      el.constitutionDownloadLink.addEventListener("click", downloadConstitutionPdf);
+    }
     if (el.delegateDropdown) {
       el.delegateDropdown.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -2282,6 +2514,12 @@
     }
     if (el.composerPost) {
       el.composerPost.addEventListener("click", submitPost);
+    }
+    if (el.composerAdBtn) {
+      el.composerAdBtn.addEventListener("click", toggleAdComposer);
+    }
+    if (el.adSubmit) {
+      el.adSubmit.addEventListener("click", submitFeedAd);
     }
     if (el.emailForm) {
       el.emailForm.addEventListener("submit", handleEmailInvite);
@@ -2395,6 +2633,8 @@
     renderConstitution();
     renderPrioritiesPreview();
     renderFeed();
+    renderAdComposer();
+    renderJoinRequests();
     bindEvents();
     updateComposerState();
 
@@ -2412,10 +2652,6 @@
       window.StarlingUserTeams.markTeamNotificationsRead(team.id);
     }
   }
-
-  window.addEventListener("beforeunload", function () {
-    constitutionPdfUrl = null;
-  });
 
   window.addEventListener("focus", function () {
     if (!team || !team.id) return;

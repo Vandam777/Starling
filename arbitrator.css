@@ -45,6 +45,31 @@
   color: #f5f5f5;
 }
 
+.arb-hero-actions {
+  margin: 1.35rem 0 0;
+}
+
+.arb-hero-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  padding: 0.45rem 1rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #111;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #fff;
+}
+
+.arb-hero-link:hover {
+  background: #49eacb;
+  border-color: #49eacb;
+  color: #000;
+}
+
 .arb-main {
   max-width: var(--arb-max);
   margin: 0 auto;

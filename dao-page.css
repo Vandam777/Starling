@@ -1,0 +1,114 @@
+.dao-page-card {
+  background: var(--mt-paper);
+  border: 1px solid var(--mt-border);
+  padding: 1.25rem 1.35rem 1.5rem;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.1);
+}
+
+.dao-page-back {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mt-link);
+  text-decoration: none;
+}
+
+.dao-page-back:hover {
+  text-decoration: underline;
+}
+
+.dao-page-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dao-page-mission {
+  margin: 0 0 1.25rem;
+  max-width: 42rem;
+  color: var(--mt-muted);
+  line-height: 1.5;
+}
+
+.dao-page-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.dao-page-stat {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  background: var(--mt-paper-soft);
+  border: 1px solid var(--mt-border);
+}
+
+.dao-page-stat dt {
+  margin: 0 0 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mt-muted);
+}
+
+.dao-page-stat dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.dao-page-proposals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dao-page-proposals li {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--mt-border);
+}
+
+.dao-page-proposals-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.dao-page-not-found {
+  margin: 0;
+  color: var(--mt-muted);
+}
+
+.dao-page-join {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.35rem 0.85rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #fff;
+  background: #000;
+  border: 1px solid #000;
+  cursor: pointer;
+}
+
+.dao-page-join:hover {
+  background: #49eacb;
+  border-color: #49eacb;
+  color: #000;
+}
+
+@media (max-width: 720px) {
+  .dao-page-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}

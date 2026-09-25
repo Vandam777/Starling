@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="starling-store.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join a DAO — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="top-bar-home.css" />
+  <link rel="stylesheet" href="join-team.css" />
+</head>
+<body class="join-page">
+  <div class="top-bar join-top-bar">
+    <div class="top-bar-inner">
+      <nav class="top-bar-tabs" aria-label="Site sections">
+        <a class="top-bar-tab" href="index.html">The Commons</a>
+        <a class="top-bar-tab" href="hire.html">Hire</a>
+        <a class="top-bar-tab is-active" href="my-teams.html" aria-current="page">Teams</a>
+      </nav>
+      <div class="top-bar-actions">
+        <a class="top-bar-link top-bar-link--sign-in" href="auth.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="join-header">
+    <div class="join-header-inner">
+      <a class="join-back" href="my-teams.html#daos">&larr; Back to My Teams</a>
+      <h1>Join a DAO</h1>
+      <p class="join-lead">
+        Browse decentralized autonomous organizations. Members vote on treasuries, grants, and shared work.
+      </p>
+    </div>
+  </header>
+
+  <main class="join-main">
+    <div class="join-layout">
+      <aside class="join-sidebar" aria-label="DAO filters">
+        <h2 class="join-sidebar-title">DAO type</h2>
+        <ul class="join-type-list" id="joinDaoTypeList" role="list"></ul>
+      </aside>
+
+      <section class="join-results" aria-labelledby="join-dao-results-title">
+        <div class="join-results-head">
+          <h2 id="join-dao-results-title">DAOs</h2>
+          <form class="join-search" role="search" action="#" method="get">
+            <label class="visually-hidden" for="join-dao-query">Search DAOs</label>
+            <input
+              type="search"
+              id="join-dao-query"
+              class="join-search-input"
+              placeholder="Search by name or keyword…"
+              autocomplete="off"
+            />
+          </form>
+        </div>
+
+        <p class="join-results-meta" id="join-dao-meta">Showing DAOs</p>
+
+        <div class="join-table-wrap">
+          <table class="join-table">
+            <thead>
+              <tr>
+                <th scope="col">DAO</th>
+                <th scope="col">Type</th>
+                <th scope="col">Members</th>
+                <th scope="col">Treasury</th>
+                <th scope="col">Proposals</th>
+                <th scope="col"><span class="visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="join-dao-rows"></tbody>
+          </table>
+        </div>
+
+        <p class="join-empty is-hidden" id="join-dao-empty">No DAOs match your search. Try another type or keyword.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="page-zoom.js"></script>
+  <script src="top-bar-home.js"></script>
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="starling-daos.js"></script>
+  <script src="join-dao.js"></script>
+</body>
+</html>

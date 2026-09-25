@@ -410,6 +410,7 @@
   justify-content: center;
   font-size: 1.1rem;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .profile-team-link {
@@ -634,6 +635,7 @@
   justify-content: center;
   font-size: 1.1rem;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .profile-financials-team-link {

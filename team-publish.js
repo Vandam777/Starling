@@ -470,7 +470,11 @@
           : team.name || "Team";
     }
     if (el.teamEmoji) {
-      el.teamEmoji.textContent = team.emoji || "🐦";
+      if (window.StarlingUserTeams && window.StarlingUserTeams.applyTeamIcon) {
+        window.StarlingUserTeams.applyTeamIcon(el.teamEmoji, team);
+      } else {
+        el.teamEmoji.textContent = team.emoji || "🐦";
+      }
       if (team.color) {
         el.teamEmoji.style.background = team.color + "22";
       }

@@ -15,6 +15,14 @@
   var dialog = document.getElementById("joinTeamDialog");
   var dialogClose = document.getElementById("joinTeamDialogClose");
   var dialogPdf = document.getElementById("joinTeamDialogPdf");
+  var requestDialog = document.getElementById("joinRequestDialog");
+  var requestClose = document.getElementById("joinRequestClose");
+  var requestCancel = document.getElementById("joinRequestCancel");
+  var requestForm = document.getElementById("joinRequestForm");
+  var requestVerifyEl = document.getElementById("joinRequestVerify");
+  var requestStatusEl = document.getElementById("joinRequestStatus");
+  var requestStatement = document.getElementById("joinRequestStatement");
+  var activeRequest = null;
   var activeCategory = "all";
   var activeAccess = "all";
   var activeMembers = "all";
@@ -45,6 +53,7 @@
     neighborhood: "Neighborhood projects",
     learning: "Learning & skills",
     food: "Food & retail co-ops",
+    dao: "DAOs",
   };
 
   var TAG_LABELS = {
@@ -54,6 +63,7 @@
     neighborhood: "Neighborhood",
     learning: "Learning",
     food: "Food co-op",
+    dao: "DAO",
   };
 
   function escapeHtml(str) {
@@ -110,7 +120,11 @@
   }
 
   function computeFilteredTeams() {
-    return TEAMS.filter(teamMatchesFilters);
+    return TEAMS.filter(teamMatchesFilters).sort(function (a, b) {
+      var af = a && a.featured ? 1 : 0;
+      var bf = b && b.featured ? 1 : 0;
+      return bf - af;
+    });
   }
 
   function totalPages(count) {
@@ -128,6 +142,7 @@
     var tag = TAG_LABELS[team.category] || team.category;
     return (
       '<tr class="join-row' +
+      (team.featured ? " join-row--featured" : "") +
       (pageHidden ? " is-page-hidden" : "") +
       '" data-category="' +
       escapeHtml(team.category) +
@@ -166,12 +181,56 @@
       escapeHtml(accessLabel(team.access)) +
       "</span></td>" +
       '<td class="join-action-cell">' +
-      '<button type="button" class="btn-join-action btn-join-action--' +
-      (isRequest ? "request" : "join") +
-      '">' +
-      (isRequest ? "Request to Join" : "Join Team") +
-      "</button></td></tr>"
+      joinActionButtonHtml(team) +
+      "</td></tr>"
     );
+  }
+
+  function teamInfoFromDirectory(team) {
+    return {
+      teamNumber: team.teamNumber,
+      name: team.name,
+      groupName: team.name,
+      memberCount: team.members,
+      members: team.members,
+      category: team.category,
+      access: team.access,
+    };
+  }
+
+  function rulesForDirectoryTeam(team) {
+    if (window.StarlingUserTeams && window.StarlingUserTeams.joinRulesForTeamInfo) {
+      return window.StarlingUserTeams.joinRulesForTeamInfo(teamInfoFromDirectory(team));
+    }
+    if (window.StarlingUserTeams && window.StarlingUserTeams.directoryJoinRules) {
+      return window.StarlingUserTeams.directoryJoinRules(teamInfoFromDirectory(team));
+    }
+    return {
+      requireEmployment: false,
+      employmentArea: "",
+      requireQualifications: false,
+      qualificationsNote: "",
+      requireCriminalRecord: false,
+      acceptVoteFraction: "1/3",
+    };
+  }
+
+  function hasPendingJoinRequest(team) {
+    if (!window.StarlingUserTeams || !window.StarlingUserTeams.getMyJoinApplication) {
+      return false;
+    }
+    return !!window.StarlingUserTeams.getMyJoinApplication(teamInfoFromDirectory(team));
+  }
+
+  function joinActionButtonHtml(team) {
+    var isRequest = team.access === "permissioned";
+    if (!isRequest) {
+      return '<button type="button" class="btn-join-action btn-join-action--join">Join Team</button>';
+    }
+    if (hasPendingJoinRequest(team)) {
+      return '<button type="button" class="btn-join-action btn-join-action--pending" disabled>Request pending</button>';
+    }
+    return '<button type="button" class="btn-join-action btn-join-action--request">Request to Join</button>';
   }
 
   function renderPagination(pageCount) {
@@ -246,6 +305,13 @@
     markClickableCells();
     wireTeamPreview();
     wireJoinButtons();
+    tbody.querySelectorAll(".btn-join-action--request").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openJoinRequest(btn.closest(".join-row"));
+      });
+    });
     renderPagination(pages);
     updateMeta(filteredTeams.length);
 
@@ -339,7 +405,22 @@
     }
 
     if (/permissioned/i.test(access)) {
-      requirements.push("Submit a join request and be approved by current members.");
+      var rules = rulesForDirectoryTeam({
+        category: category,
+        name: "",
+        teamNumber: seed,
+        access: access,
+        members: 1,
+      });
+      if (window.StarlingUserTeams && window.StarlingUserTeams.joinVoteFractionLabel) {
+        requirements.push(
+          "Submit a join request. A third-party verifier confirms any required checks without revealing your identity. Then " +
+            window.StarlingUserTeams.joinVoteFractionLabel(rules.acceptVoteFraction) +
+            " of current members must vote to accept you."
+        );
+      } else {
+        requirements.push("Submit a join request and be approved by current members.");
+      }
     } else {
       requirements.push("Agree to the team constitution and participation norms on join.");
     }
@@ -572,56 +653,15 @@
     activePreview = null;
   }
 
-  function constitutionToHtml(text) {
-    return text
-      .split("\n")
-      .map(function (line) {
-        if (line.indexOf("# ") === 0) {
-          return "<h1>" + escapeHtml(line.slice(2)) + "</h1>";
-        }
-        if (line.indexOf("## ") === 0) {
-          return "<h2>" + escapeHtml(line.slice(3)) + "</h2>";
-        }
-        if (line.indexOf("- ") === 0) {
-          return "<p>• " + escapeHtml(line.slice(2)) + "</p>";
-        }
-        if (!line.trim()) return "";
-        return "<p>" + escapeHtml(line) + "</p>";
-      })
-      .join("");
-  }
-
   function downloadConstitutionPdf() {
     if (!activePreview) return;
-    if (typeof html2pdf === "undefined") {
+    if (pdfExporting) return;
+    if (!window.StarlingConstitutionPdf || typeof window.StarlingConstitutionPdf.download !== "function") {
       window.alert("PDF export could not load. Check your connection and refresh the page.");
       return;
     }
-    if (pdfExporting) return;
 
-    var wrap = document.createElement("div");
-    wrap.className = "join-team-pdf-export";
-    wrap.innerHTML =
-      "<h1>" +
-      escapeHtml(activePreview.name) +
-      " — Constitution</h1>" +
-      '<p class="join-team-pdf-sub">Team #' +
-      escapeHtml(String(activePreview.teamNumber)) +
-      " · Starling</p>" +
-      '<div class="join-team-pdf-body">' +
-      constitutionToHtml(activePreview.constitution) +
-      "</div>";
-    wrap.setAttribute("aria-hidden", "true");
-    wrap.style.cssText =
-      "position:fixed;left:-10000px;top:0;width:42rem;background:#fff;color:#111;padding:1rem;font-family:Georgia,serif;";
-    document.body.appendChild(wrap);
-
-    pdfExporting = true;
-    if (dialogPdf) {
-      dialogPdf.disabled = true;
-      dialogPdf.textContent = "Generating PDF…";
-    }
-
+    var markdown = activePreview.constitution || "";
     var filename =
       "constitution-team-" +
       activePreview.teamNumber +
@@ -632,30 +672,24 @@
         .replace(/^-|-$/g, "") +
       ".pdf";
 
-    function finishPdfExport() {
-      pdfExporting = false;
-      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-      if (dialogPdf) {
-        dialogPdf.disabled = false;
-        dialogPdf.textContent = "Download constitution PDF";
-      }
-    }
-
-    html2pdf()
-      .set({
-        margin: [0.65, 0.65, 0.65, 0.65],
-        filename: filename,
-        image: { type: "jpeg", quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"] },
-      })
-      .from(wrap)
-      .save()
-      .then(finishPdfExport, function () {
-        window.alert("Could not generate the PDF. Please try again.");
-        finishPdfExport();
-      });
+    window.StarlingConstitutionPdf.download({
+      markdown: markdown,
+      filename: filename,
+      onStart: function () {
+        pdfExporting = true;
+        if (dialogPdf) {
+          dialogPdf.disabled = true;
+          dialogPdf.textContent = "Generating PDF…";
+        }
+      },
+      onFinish: function () {
+        pdfExporting = false;
+        if (dialogPdf) {
+          dialogPdf.disabled = false;
+          dialogPdf.textContent = "Download constitution PDF";
+        }
+      },
+    });
   }
 
   function wireTeamPreview() {
@@ -694,38 +728,239 @@
     });
   }
 
+  function handleJoinActionClick(event) {
+    var el = event.target;
+    if (el && el.nodeType === 3) el = el.parentElement;
+    if (!el || !el.closest) return;
+    var button = el.closest(".btn-join-action");
+    if (!button) return;
+    var row = button.closest(".join-row");
+    if (!row) return;
+    var tableBody = document.getElementById("join-team-rows");
+    if (!tableBody || !tableBody.contains(button)) return;
+
+    var teamName = row.querySelector(".join-team-name")
+      ? row.querySelector(".join-team-name").textContent
+      : "this team";
+    var isRequest = button.classList.contains("btn-join-action--request");
+
+    if (isRequest) {
+      event.preventDefault();
+      openJoinRequest(row);
+      return;
+    }
+
+    if (button.disabled || button.classList.contains("btn-join-action--pending")) {
+      return;
+    }
+
+    if (!window.StarlingSession || !window.StarlingSession.getUser()) {
+      window.location.href = "auth.html#signin";
+      return;
+    }
+
+    if (window.StarlingUserTeams) {
+      var team = window.StarlingUserTeams.teamFromJoinRow(row);
+      window.StarlingUserTeams.upsertTeam(team);
+      window.location.href = "my-teams.html";
+      return;
+    }
+
+    window.alert("You joined: " + teamName + " (preview)");
+  }
+
   function wireJoinButtons() {
-    if (!tbody || tbody.dataset.joinWired === "1") return;
-    tbody.dataset.joinWired = "1";
+    if (document.documentElement.dataset.joinActionWired === "1") return;
+    document.documentElement.dataset.joinActionWired = "1";
+    document.addEventListener("click", handleJoinActionClick);
+  }
 
-    tbody.addEventListener("click", function (event) {
-      var button = event.target.closest(".btn-join-action");
-      if (!button || !tbody.contains(button)) return;
-      var row = button.closest(".join-row");
-      var teamName = row
-        ? row.querySelector(".join-team-name").textContent
-        : "this team";
-      var isRequest = button.classList.contains("btn-join-action--request");
+  function directoryTeamFromRow(row) {
+    if (!row) return null;
+    var nameEl = row.querySelector(".join-team-name");
+    var descEl = row.querySelector(".join-team-desc");
+    var membersEl = row.querySelector(".join-members");
+    return {
+      teamNumber: parseInt(row.getAttribute("data-team-number") || "0", 10) || null,
+      name: nameEl ? nameEl.textContent.trim() : "Team",
+      desc: descEl ? descEl.textContent.trim() : "",
+      members: membersEl ? parseInt(membersEl.textContent, 10) || 1 : 1,
+      category: row.getAttribute("data-category") || "default",
+      access: row.getAttribute("data-access") || "permissioned",
+    };
+  }
 
-      if (isRequest) {
-        window.alert("Request sent to join: " + teamName + " (preview)");
-        return;
-      }
+  function closeJoinRequest() {
+    if (requestDialog && requestDialog.open) requestDialog.close();
+    activeRequest = null;
+  }
 
-      if (!window.StarlingSession || !window.StarlingSession.getUser()) {
-        window.location.href = "auth.html#signin";
-        return;
-      }
+  function verificationCardHtml(kind, title, detail, state) {
+    var verified = state === "verified";
+    var busy = state === "pending";
+    return (
+      '<article class="join-request-card' +
+      (verified ? " is-verified" : "") +
+      '" data-verify="' +
+      kind +
+      '">' +
+      "<h3>" +
+      escapeHtml(title) +
+      "</h3>" +
+      "<p>" +
+      escapeHtml(detail) +
+      "</p>" +
+      '<button type="button" class="join-request-verify-btn"' +
+      (verified || busy ? " disabled" : "") +
+      ">" +
+      (verified
+        ? "Verified by Starling Verify"
+        : busy
+          ? "Contacting verifier…"
+          : "Request third-party verification") +
+      "</button>" +
+      "</article>"
+    );
+  }
 
-      if (row && window.StarlingUserTeams) {
-        var team = window.StarlingUserTeams.teamFromJoinRow(row);
-        window.StarlingUserTeams.upsertTeam(team);
-        window.location.href = "my-teams.html";
-        return;
-      }
+  function renderRequestVerifications() {
+    if (!requestVerifyEl || !activeRequest) return;
+    var rules = activeRequest.rules;
+    var v = activeRequest.verifications;
+    var html = "";
+    if (rules.requireEmployment) {
+      html += verificationCardHtml(
+        "employment",
+        "Employment",
+        "Confirm you are employed in " +
+          (rules.employmentArea || "the area this team specified") +
+          ". The team never sees your employer or name.",
+        v.employment && v.employment.status
+      );
+    }
+    if (rules.requireQualifications) {
+      html += verificationCardHtml(
+        "qualifications",
+        "Qualifications",
+        "A verifier confirms " +
+          (rules.qualificationsNote ||
+            "relevant qualifications for this team's work") +
+          " without sharing the documents with members.",
+        v.qualifications && v.qualifications.status
+      );
+    }
+    if (rules.requireCriminalRecord) {
+      html += verificationCardHtml(
+        "criminalRecord",
+        "Criminal record",
+        "A third party confirms a clean criminal record. Members only see that the check passed.",
+        v.criminalRecord && v.criminalRecord.status
+      );
+    }
+    requestVerifyEl.innerHTML = html || "";
+  }
 
-      window.alert("You joined: " + teamName + " (preview)");
-    });
+  function requiredVerificationsComplete() {
+    if (!activeRequest) return false;
+    var rules = activeRequest.rules;
+    var v = activeRequest.verifications || {};
+    if (rules.requireEmployment && (!v.employment || v.employment.status !== "verified")) {
+      return false;
+    }
+    if (
+      rules.requireQualifications &&
+      (!v.qualifications || v.qualifications.status !== "verified")
+    ) {
+      return false;
+    }
+    if (
+      rules.requireCriminalRecord &&
+      (!v.criminalRecord || v.criminalRecord.status !== "verified")
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  function openJoinRequest(row) {
+    try {
+      openJoinRequestInner(row);
+    } catch (err) {
+      window.alert("Could not open the application form. " + (err && err.message ? err.message : err));
+    }
+  }
+
+  function openJoinRequestInner(row) {
+    if (!window.StarlingSession || !window.StarlingSession.getUser()) {
+      window.location.href = "auth.html#signin";
+      return;
+    }
+    var info = directoryTeamFromRow(row);
+    if (!info) return;
+    var existingMember =
+      window.StarlingUserTeams &&
+      window.StarlingUserTeams.findTeamByDirectoryIdentity &&
+      window.StarlingUserTeams.findTeamByDirectoryIdentity(info);
+    if (existingMember) {
+      window.alert("You are already a member of " + info.name + ".");
+      return;
+    }
+    var rules = rulesForDirectoryTeam(info);
+    var fractionLabel =
+      window.StarlingUserTeams && window.StarlingUserTeams.joinVoteFractionLabel
+        ? window.StarlingUserTeams.joinVoteFractionLabel(rules.acceptVoteFraction)
+        : "one third";
+    var needed =
+      window.StarlingUserTeams && window.StarlingUserTeams.joinAcceptVotesNeeded
+        ? window.StarlingUserTeams.joinAcceptVotesNeeded(info, rules)
+        : 1;
+    activeRequest = {
+      info: info,
+      row: row,
+      rules: rules,
+      verifications: {
+        employment: rules.requireEmployment
+          ? { required: true, status: "idle", area: rules.employmentArea }
+          : null,
+        qualifications: rules.requireQualifications
+          ? {
+              required: true,
+              status: "idle",
+              note: rules.qualificationsNote,
+            }
+          : null,
+        criminalRecord: rules.requireCriminalRecord
+          ? { required: true, status: "idle" }
+          : null,
+      },
+    };
+    var title = document.getElementById("joinRequestTitle");
+    var lede = document.getElementById("joinRequestLede");
+    if (title) title.textContent = "Request to join " + info.name;
+    if (lede) {
+      lede.textContent =
+        "This team is permissioned. After checks pass, " +
+        fractionLabel +
+        " of current members (" +
+        needed +
+        (needed === 1 ? " vote" : " votes") +
+        ") must accept your anonymous application.";
+    }
+    if (requestStatement) requestStatement.value = "";
+    if (requestStatusEl) {
+      requestStatusEl.textContent = "";
+      requestStatusEl.className = "join-request-status";
+    }
+    renderRequestVerifications();
+    if (requestDialog && typeof requestDialog.showModal === "function") {
+      requestDialog.showModal();
+    }
+  }
+
+  function setRequestStatus(text, isError) {
+    if (!requestStatusEl) return;
+    requestStatusEl.textContent = text || "";
+    requestStatusEl.className = "join-request-status" + (isError ? " is-error" : "");
   }
 
   function wireFilters() {
@@ -799,6 +1034,69 @@
   if (dialog) {
     dialog.addEventListener("click", function (event) {
       if (event.target === dialog) closePreview();
+    });
+  }
+
+  if (requestClose) requestClose.addEventListener("click", closeJoinRequest);
+  if (requestCancel) requestCancel.addEventListener("click", closeJoinRequest);
+  if (requestDialog) {
+    requestDialog.addEventListener("click", function (event) {
+      if (event.target === requestDialog) closeJoinRequest();
+    });
+  }
+  if (requestVerifyEl) {
+    requestVerifyEl.addEventListener("click", function (event) {
+      var btn = event.target.closest(".join-request-verify-btn");
+      if (!btn || btn.disabled || !activeRequest) return;
+      var card = btn.closest(".join-request-card");
+      var kind = card && card.getAttribute("data-verify");
+      if (!kind || !activeRequest.verifications[kind]) return;
+      activeRequest.verifications[kind].status = "pending";
+      renderRequestVerifications();
+      window.setTimeout(function () {
+        if (!activeRequest || !activeRequest.verifications[kind]) return;
+        activeRequest.verifications[kind].status = "verified";
+        activeRequest.verifications[kind].provider = "Starling Verify";
+        activeRequest.verifications[kind].verifiedAt = new Date().toISOString();
+        renderRequestVerifications();
+        setRequestStatus("Starling Verify confirmed this check. The team will not see your identity.");
+      }, 700);
+    });
+  }
+  if (requestForm) {
+    requestForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!activeRequest) return;
+      if (!window.StarlingUserTeams || !window.StarlingUserTeams.submitJoinApplication) {
+        setRequestStatus("Could not submit this application.", true);
+        return;
+      }
+      if (!requiredVerificationsComplete()) {
+        setRequestStatus("Request every required third-party check before submitting.", true);
+        return;
+      }
+      var statement = requestStatement ? requestStatement.value.trim() : "";
+      if (!statement) {
+        setRequestStatus("Add a short note for the team.", true);
+        return;
+      }
+      var info = activeRequest.info;
+      var snapshot =
+        window.StarlingUserTeams.teamFromJoinRow && activeRequest.row
+          ? window.StarlingUserTeams.teamFromJoinRow(activeRequest.row)
+          : null;
+      window.StarlingUserTeams.submitJoinApplication({
+        teamNumber: info.teamNumber,
+        name: info.name,
+        teamName: info.name,
+        memberCount: info.members,
+        teamSnapshot: snapshot,
+        statement: statement,
+        verifications: activeRequest.verifications,
+        rules: activeRequest.rules,
+      });
+      closeJoinRequest();
+      renderTable();
     });
   }
 

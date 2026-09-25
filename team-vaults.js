@@ -229,6 +229,19 @@
     return ensureVault(teamOrId, options).medallions;
   }
 
+  function refundVault(teamOrId, options) {
+    return setVault(
+      teamOrId,
+      {
+        kas: 0,
+        medallions: 0,
+        deposits: [],
+        seeded: true,
+      },
+      options
+    );
+  }
+
   window.StarlingTeamVaults = {
     DEFAULT_DEPOSIT_KAS: DEFAULT_DEPOSIT_KAS,
     getVault: getVault,
@@ -237,5 +250,6 @@
     getKas: getKas,
     getMedallions: getMedallions,
     ensureVault: ensureVault,
+    refundVault: refundVault,
   };
 })();

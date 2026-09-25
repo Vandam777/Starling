@@ -7,6 +7,26 @@
     return div.innerHTML;
   }
 
+  function teamIconSpan(className, team, color) {
+    var iconHtml =
+      window.StarlingUserTeams && window.StarlingUserTeams.teamIconInnerHtml
+        ? window.StarlingUserTeams.teamIconInnerHtml(team)
+        : escapeHtml((team && team.emoji) || "🐦");
+    var iconClass =
+      window.StarlingUserTeams && window.StarlingUserTeams.teamIconClassNames
+        ? window.StarlingUserTeams.teamIconClassNames(className, team)
+        : className;
+    return (
+      '<span class="' +
+      escapeHtml(iconClass) +
+      '" style="background:' +
+      escapeHtml(color || (team && team.color) || "#000000") +
+      '20">' +
+      iconHtml +
+      "</span>"
+    );
+  }
+
   function getCredibility(user) {
     if (window.StarlingCredibility) {
       return window.StarlingCredibility.normalize(
@@ -131,11 +151,7 @@
         return (
           "<tr>" +
           '<td><div class="profile-team-cell">' +
-          '<span class="profile-team-emoji" style="background:' +
-          escapeHtml(team.color) +
-          '20">' +
-          escapeHtml(team.emoji) +
-          "</span>" +
+          teamIconSpan("profile-team-emoji", team, team.color) +
           '<a class="profile-team-link" href="' +
           escapeHtml(team.href) +
           '">' +
@@ -877,11 +893,7 @@
         return (
           "<tr>" +
           '<td><div class="profile-financials-team">' +
-          '<span class="profile-financials-team-emoji" style="background:' +
-          escapeHtml(row.color) +
-          '20">' +
-          escapeHtml(row.emoji) +
-          "</span>" +
+          teamIconSpan("profile-financials-team-emoji", row, row.color) +
           '<a class="profile-financials-team-link" href="' +
           escapeHtml(row.href) +
           '">' +

@@ -89,21 +89,6 @@
     } catch (err) {
       /* ignore */
     }
-
-    // Keep file:// navigation inside this project folder.
-    if (location.protocol === "file:") {
-      var folder = location.href.replace(/[#?].*$/, "").replace(/[^/\\]*$/, "");
-      document.querySelectorAll("a[href]").forEach(function (anchor) {
-        var href = anchor.getAttribute("href");
-        if (!href || href.charAt(0) === "#") return;
-        if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return;
-        try {
-          anchor.setAttribute("href", new URL(href, folder).href);
-        } catch (err) {
-          /* ignore */
-        }
-      });
-    }
   </script>
   <script src="landing-flock.js"></script>
   <script src="credibility-stars.js"></script>

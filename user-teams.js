@@ -1,7 +1,7 @@
 (function loadShippedWhiteboardLayouts() {
   if (typeof document === "undefined" || typeof document.write !== "function") return;
   if (!window.StarlingWhiteboardLayoutMap) {
-    document.write('<script src="whiteboard-layout-map.js"><\/script>');
+    document.write('<script src="whiteboard-layout-map.js?v=keep-delete"><\/script>');
   }
   if (!window.StarlingShippedLayouts) {
     document.write('<script src="whiteboard-layouts.js"><\/script>');
@@ -11,6 +11,7 @@
 (function () {
   var STORAGE_KEY = "starling-user-teams";
   var ACTIVE_KEY = "starling-active-team";
+  var TEAMS_ORDER_KEY = "starling-user-teams-order";
   var DISMISSED_DEMO_KEY = "starling-dismissed-demo-teams";
   var REMOVED_TEAMS_KEY = "starling-removed-team-ids";
   var NOTIFICATIONS_READ_KEY = "starling-notifications-read";
@@ -26,6 +27,7 @@
     neighborhood: "🏘️",
     learning: "📚",
     food: "🥕",
+    dao: "⬡",
     default: "🐦",
   };
 
@@ -37,6 +39,7 @@
     neighborhood: "Neighborhood",
     learning: "Learning",
     food: "Food",
+    dao: "DAO",
     public: "Public",
     default: "Team",
   };
@@ -243,12 +246,242 @@
     "groupName",
     "mission",
     "emoji",
+    "iconImage",
     "color",
     "category",
     "groupType",
     "isPublic",
     "rankLabels",
+    "joinRules",
   ];
+
+  var JOIN_APPLICATIONS_KEY = "starling-join-applications";
+  var JOIN_VOTE_FRACTIONS = ["1/3", "1/4", "1/5"];
+
+  function parseJoinVoteFraction(value) {
+    var key = String(value || "1/3");
+    if (key === "1/4" || key === "1/5") return key;
+    return "1/3";
+  }
+
+  function joinVoteFractionNumber(value) {
+    var key = parseJoinVoteFraction(value);
+    if (key === "1/4") return 1 / 4;
+    if (key === "1/5") return 1 / 5;
+    return 1 / 3;
+  }
+
+  function defaultJoinRules() {
+    return {
+      requireEmployment: false,
+      employmentArea: "",
+      requireQualifications: false,
+      qualificationsNote: "",
+      requireCriminalRecord: false,
+      acceptVoteFraction: "1/3",
+    };
+  }
+
+  function normalizeJoinRules(raw) {
+    var src = raw || {};
+    var rules = defaultJoinRules();
+    rules.requireEmployment = !!src.requireEmployment;
+    rules.employmentArea = String(src.employmentArea || "").trim();
+    rules.requireQualifications = !!src.requireQualifications;
+    rules.qualificationsNote = String(src.qualificationsNote || "").trim();
+    rules.requireCriminalRecord = !!src.requireCriminalRecord;
+    rules.acceptVoteFraction = parseJoinVoteFraction(src.acceptVoteFraction);
+    return rules;
+  }
+
+  function getJoinRules(team) {
+    return normalizeJoinRules(team && team.joinRules);
+  }
+
+  function joinIdentityKey(team) {
+    if (!team) return "";
+    if (team.teamKey) return String(team.teamKey);
+    var num =
+      team.teamNumber != null && team.teamNumber !== ""
+        ? String(team.teamNumber)
+        : "";
+    var name = slugify(team.name || team.groupName || team.teamName || "");
+    if (num && name) return num + ":" + name;
+    if (num) return num;
+    if (team.id) return String(team.id);
+    return name;
+  }
+
+  function joinApplicantPublicLabel(applicantId) {
+    var seed = hashString(String(applicantId || "applicant") + "::anon");
+    var code = (seed % 0xffff).toString(16).toUpperCase();
+    while (code.length < 4) code = "0" + code;
+    return "Applicant " + code;
+  }
+
+  function directoryJoinRules(team) {
+    var seed = hashString(
+      String((team && team.teamNumber) || "") +
+        "::" +
+        String((team && (team.name || team.groupName)) || "") +
+        "::join-rules"
+    );
+    var areas = [
+      "this team's operating region",
+      "licensed food handling or grocery work",
+      "K-12 education or youth programs",
+      "healthcare or caregiving",
+      "skilled trades for this project's work",
+      "community services or nonprofit work nearby",
+    ];
+    var quals = [
+      "a current professional license or certificate for this team's work",
+      "first-aid, safety, or volunteer orientation credentials",
+      "trade, teaching, or technical qualifications relevant to the mission",
+    ];
+    var rules = defaultJoinRules();
+    rules.requireEmployment = seed % 3 !== 1;
+    rules.employmentArea = rules.requireEmployment
+      ? areas[seed % areas.length]
+      : "";
+    rules.requireQualifications = seed % 2 === 0;
+    rules.qualificationsNote = rules.requireQualifications
+      ? quals[(seed >> 2) % quals.length]
+      : "";
+    rules.requireCriminalRecord = seed % 5 === 0 || seed % 3 === 0;
+    rules.acceptVoteFraction = JOIN_VOTE_FRACTIONS[seed % JOIN_VOTE_FRACTIONS.length];
+    return rules;
+  }
+
+  function joinAcceptVotesNeeded(team, rules) {
+    var count =
+      (team && team.members && team.members.length) ||
+      (team && team.memberCount) ||
+      (team && team.members) ||
+      1;
+    count = parseInt(count, 10) || 1;
+    var needed = Math.ceil(count * joinVoteFractionNumber(rules && rules.acceptVoteFraction));
+    return Math.max(1, needed);
+  }
+
+  function joinVoteFractionLabel(value) {
+    var key = parseJoinVoteFraction(value);
+    if (key === "1/4") return "one quarter";
+    if (key === "1/5") return "one fifth";
+    return "one third";
+  }
+
+  var TEAM_ICON_MAX_PX = 256;
+  var TEAM_ICON_MAX_BYTES = 6 * 1024 * 1024;
+
+  function escapeIconHtml(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getTeamIconImage(team) {
+    if (!team) return "";
+    var url = team.iconImage;
+    if (typeof url !== "string") return "";
+    url = url.trim();
+    if (
+      url.indexOf("data:image/") === 0 ||
+      url.indexOf("blob:") === 0 ||
+      /^https?:\/\//i.test(url) ||
+      url.charAt(0) === "/"
+    ) {
+      return url;
+    }
+    return "";
+  }
+
+  function getTeamEmoji(team) {
+    var emoji = team && typeof team.emoji === "string" ? team.emoji.trim() : "";
+    return emoji || "🐦";
+  }
+
+  function teamIconInnerHtml(team) {
+    var image = getTeamIconImage(team);
+    if (image) {
+      return (
+        '<img class="team-icon-img" src="' +
+        escapeIconHtml(image) +
+        '" alt="" />'
+      );
+    }
+    return escapeIconHtml(getTeamEmoji(team));
+  }
+
+  function teamIconClassNames(base, team) {
+    var cls = String(base || "").trim();
+    if (getTeamIconImage(team)) {
+      cls = cls ? cls + " has-icon-image" : "has-icon-image";
+    }
+    return cls;
+  }
+
+  function applyTeamIcon(el, team) {
+    if (!el) return;
+    if (getTeamIconImage(team)) el.classList.add("has-icon-image");
+    else el.classList.remove("has-icon-image");
+    el.innerHTML = teamIconInnerHtml(team);
+  }
+
+  function readTeamIconFile(file, onDone) {
+    if (typeof onDone !== "function") return;
+    if (!file) {
+      onDone(null, "Choose a photo.");
+      return;
+    }
+    if (!file.type || file.type.indexOf("image/") !== 0) {
+      onDone(null, "Please choose a PNG, JPEG, or WebP photo.");
+      return;
+    }
+    if (file.size > TEAM_ICON_MAX_BYTES) {
+      onDone(null, "Please choose a photo under 6 MB.");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function () {
+      onDone(null, "Could not read that photo.");
+    };
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || img.width || 1;
+        var h = img.naturalHeight || img.height || 1;
+        var scale = Math.min(1, TEAM_ICON_MAX_PX / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) {
+          onDone(String(reader.result || ""), null);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var outType = file.type === "image/png" ? "image/png" : "image/jpeg";
+        try {
+          onDone(
+            canvas.toDataURL(outType, outType === "image/jpeg" ? 0.86 : undefined),
+            null
+          );
+        } catch (err) {
+          onDone(String(reader.result || ""), null);
+        }
+      };
+      img.onerror = function () {
+        onDone(null, "Could not use that photo.");
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  }
 
   function getGroupTypeOptions() {
     return [
@@ -259,6 +492,7 @@
       { id: "neighborhood", label: CATEGORY_LABELS.neighborhood },
       { id: "learning", label: CATEGORY_LABELS.learning },
       { id: "food", label: CATEGORY_LABELS.food },
+      { id: "dao", label: CATEGORY_LABELS.dao },
     ];
   }
 
@@ -751,6 +985,183 @@
     }
   }
 
+  function joinRulesForTeamInfo(info) {
+    var existing = findTeamByDirectoryIdentity(info);
+    if (existing) return getJoinRules(existing);
+    return directoryJoinRules(info);
+  }
+
+  function findTeamByDirectoryIdentity(info) {
+    if (!info) return null;
+    var teams = typeof getTeams === "function" ? getTeams() : [];
+    var num =
+      info.teamNumber != null && info.teamNumber !== ""
+        ? Number(info.teamNumber)
+        : NaN;
+    var name = String(info.name || info.groupName || info.teamName || "")
+      .trim()
+      .toLowerCase();
+    var key = info.teamKey || joinIdentityKey(info);
+    for (var i = 0; i < teams.length; i++) {
+      var t = teams[i];
+      if (!t) continue;
+      if (info.teamId && t.id === info.teamId) return t;
+      if (info.id && t.id === info.id) return t;
+      if (key && joinIdentityKey(t) === key) return t;
+      if (!isNaN(num) && Number(t.teamNumber) === num) return t;
+      var tn = String(t.groupName || t.name || "").trim().toLowerCase();
+      if (name && tn === name) return t;
+    }
+    return null;
+  }
+
+  function readJoinApplications() {
+    var list = readJson(JOIN_APPLICATIONS_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function writeJoinApplications(list) {
+    writeJson(JOIN_APPLICATIONS_KEY, list || []);
+  }
+
+  function getPendingJoinApplications(team) {
+    var key = joinIdentityKey(team);
+    var id = team && team.id;
+    return readJoinApplications().filter(function (app) {
+      if (!app || app.status && app.status !== "pending") return false;
+      if (id && app.teamId === id) return true;
+      if (id && app.applicantTeamId === id) return true;
+      return key && app.teamKey === key;
+    });
+  }
+
+  function getMyJoinApplication(teamInfo, applicantId) {
+    var key = joinIdentityKey(teamInfo);
+    var uid = applicantId || CURRENT_USER_ID;
+    return (
+      readJoinApplications().find(function (app) {
+        if (!app || app.applicantId !== uid) return false;
+        if (app.status && app.status !== "pending") return false;
+        if (teamInfo && teamInfo.id && app.teamId === teamInfo.id) return true;
+        return key && app.teamKey === key;
+      }) || null
+    );
+  }
+
+  function submitJoinApplication(draft) {
+    var rules = normalizeJoinRules(draft.rules || draft.joinRules);
+    var applicantId = draft.applicantId || CURRENT_USER_ID;
+    var app = {
+      id: draft.id || "ja-" + Date.now().toString(36) + "-" + (hashString(applicantId) % 9999),
+      teamKey: joinIdentityKey(draft),
+      teamId: draft.teamId || null,
+      teamNumber: draft.teamNumber || null,
+      teamName: draft.teamName || draft.name || draft.groupName || "Team",
+      teamSnapshot: draft.teamSnapshot || null,
+      applicantId: applicantId,
+      publicLabel: joinApplicantPublicLabel(applicantId),
+      statement: String(draft.statement || "").trim(),
+      verifications: draft.verifications || {},
+      rules: rules,
+      votesYes: [],
+      status: "pending",
+      createdAt: new Date().toISOString(),
+    };
+    var list = readJoinApplications().filter(function (item) {
+      return !(
+        item &&
+        item.applicantId === app.applicantId &&
+        item.teamKey === app.teamKey &&
+        (!item.status || item.status === "pending")
+      );
+    });
+    list.unshift(app);
+    writeJoinApplications(list);
+
+    var team = findTeamByDirectoryIdentity(app);
+    if (team && typeof upsertTeam === "function") {
+      var attached = (team.joinApplications || []).filter(function (item) {
+        return item && item.id !== app.id;
+      });
+      attached.unshift(app);
+      upsertTeam(Object.assign({}, team, { joinApplications: attached }));
+    }
+    return app;
+  }
+
+  function acceptJoinApplication(app) {
+    if (!app) return null;
+    app.status = "accepted";
+    app.acceptedAt = new Date().toISOString();
+    var list = readJoinApplications().map(function (item) {
+      return item && item.id === app.id ? app : item;
+    });
+    writeJoinApplications(list);
+
+    var team = findTeamByDirectoryIdentity(app);
+    if (app.applicantId === CURRENT_USER_ID) {
+      if (team) {
+        return team;
+      }
+      if (app.teamSnapshot && typeof upsertTeam === "function") {
+        var created = Object.assign({}, app.teamSnapshot, {
+          role: "member",
+          source: app.teamSnapshot.source || "joined",
+          joinedAt: new Date().toISOString(),
+        });
+        upsertTeam(created);
+        return created;
+      }
+    } else if (team && typeof upsertTeam === "function") {
+      var members = (team.members || []).slice();
+      var exists = members.some(function (m) {
+        return m && m.id === app.applicantId;
+      });
+      if (!exists) {
+        members.push({
+          id: app.applicantId,
+          name: app.publicLabel,
+          emoji: "👤",
+          role: "member",
+          rank: "voter",
+          color: "#6b6b6b",
+          anonymous: true,
+        });
+      }
+      upsertTeam(
+        Object.assign({}, team, {
+          members: members,
+          memberCount: members.length,
+        })
+      );
+    }
+    return team;
+  }
+
+  function voteOnJoinApplication(team, appId, voterId) {
+    var uid = voterId || CURRENT_USER_ID;
+    var list = readJoinApplications();
+    var app = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === appId) {
+        app = list[i];
+        break;
+      }
+    }
+    if (!app || (app.status && app.status !== "pending")) return null;
+    if (app.applicantId === uid) return app;
+    app.votesYes = (app.votesYes || []).slice();
+    if (app.votesYes.indexOf(uid) === -1) app.votesYes.push(uid);
+    var rules = normalizeJoinRules(app.rules || (team && team.joinRules));
+    var needed = joinAcceptVotesNeeded(team || { memberCount: app.memberCount }, rules);
+    if (app.votesYes.length >= needed) {
+      acceptJoinApplication(app);
+    } else {
+      writeJoinApplications(list);
+    }
+    return app;
+  }
+
   var CANONICAL_TEAMS_BACKUP_KEY = "starling-user-teams-canonical";
   var CANONICAL_DONOVAN_TEAM_ID = "team-mpc6qag0";
   var DEMO_TEAM_IDS = [
@@ -1044,6 +1455,12 @@
       (winner.messages && winner.messages.length ? winner.messages : null) ||
       loser.messages ||
       [];
+    merged.ads = Array.isArray(secondary.ads)
+      ? secondary.ads
+      : Array.isArray(primary.ads)
+        ? primary.ads
+        : [];
+    merged.adPolicy = secondary.adPolicy || primary.adPolicy || merged.adPolicy;
     // Delegation maps must survive whiteboard-score merges; prefer secondary
     // (incoming upsert) keys so user choices are not wiped.
     if (primary.delegatesByContext || secondary.delegatesByContext) {
@@ -1115,6 +1532,64 @@
     }
   }
 
+  function clearTeamRemoved(id) {
+    if (!id) return false;
+    var current = readRemovedTeamIds();
+    var next = current.filter(function (entry) {
+      return entry !== id;
+    });
+    if (next.length === current.length) return false;
+    writeJson(REMOVED_TEAMS_KEY, next);
+    return true;
+  }
+
+  function restoreTeamFromShipped(id) {
+    var payload =
+      window.StarlingShippedLayouts ||
+      (window.StarlingWhiteboardLayoutMap &&
+        window.StarlingWhiteboardLayoutMap.shippedPayload &&
+        window.StarlingWhiteboardLayoutMap.shippedPayload());
+    var shippedTeams = payload && payload.teams;
+    if (!Array.isArray(shippedTeams)) return null;
+    for (var i = 0; i < shippedTeams.length; i++) {
+      if (shippedTeams[i] && shippedTeams[i].id === id) {
+        return JSON.parse(JSON.stringify(shippedTeams[i]));
+      }
+    }
+    return null;
+  }
+
+  function restoreTeam(id) {
+    if (!id || !canAccessTeamData()) return false;
+    clearTeamRemoved(id);
+
+    var teams = readAccountTeams().map(normalizeTeamMembers);
+    var index = teams.findIndex(function (team) {
+      return team && team.id === id;
+    });
+    if (index === -1) {
+      var restored =
+        restoreTeamFromShipped(id) ||
+        (id === CANONICAL_DONOVAN_TEAM_ID
+          ? donovanValuesTeamTemplate()
+          : null);
+      if (!restored) return false;
+      teams.unshift(normalizeTeamMembers(restored));
+      writeAccountTeams(teams);
+      if (isDonovanOwner()) writeCanonicalTeamsBackup(teams);
+    }
+
+    if (
+      window.StarlingWhiteboardLayoutMap &&
+      typeof window.StarlingWhiteboardLayoutMap.hydrateShippedLayouts === "function"
+    ) {
+      window.StarlingWhiteboardLayoutMap.hydrateShippedLayouts();
+    }
+
+    persistStore();
+    return true;
+  }
+
   function filterRemovedTeams(teams) {
     if (!teams || !teams.length) return [];
     var removed = {};
@@ -1126,9 +1601,14 @@
     });
   }
 
+  function persistStore() {
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
+    }
+  }
+
   function writeCanonicalTeamsBackup(teams) {
-    if (!teams || !teams.length) return;
-    writeJson(CANONICAL_TEAMS_BACKUP_KEY, filterRemovedTeams(teams));
+    writeJson(CANONICAL_TEAMS_BACKUP_KEY, filterRemovedTeams(teams || []));
   }
 
   function collectAllTeamLists() {
@@ -1214,6 +1694,11 @@
 
   function ensureDonovanCanonicalTeam(teams) {
     teams = teams || readJson(STORAGE_KEY, []);
+    if (isTeamRemoved(CANONICAL_DONOVAN_TEAM_ID)) {
+      return teams.filter(function (team) {
+        return team && team.id !== CANONICAL_DONOVAN_TEAM_ID;
+      });
+    }
     var index = teams.findIndex(function (team) {
       return team && team.id === CANONICAL_DONOVAN_TEAM_ID;
     });
@@ -1258,9 +1743,7 @@
     merged = applyStoredWhiteboards(merged);
 
     writeJson(STORAGE_KEY, merged);
-    if (merged.length) {
-      writeCanonicalTeamsBackup(merged);
-    }
+    writeCanonicalTeamsBackup(merged);
     removeDuplicateTeamStorageKeys(STORAGE_KEY);
 
     var active = readJson(ACTIVE_KEY, null);
@@ -1347,6 +1830,92 @@
     if (!isSignedIn()) return null;
     if (isDonovanOwner()) return ACTIVE_KEY;
     return ACTIVE_KEY + ":" + accountId();
+  }
+
+  function accountTeamsOrderKey() {
+    if (!isSignedIn()) return null;
+    if (isDonovanOwner()) return TEAMS_ORDER_KEY;
+    return TEAMS_ORDER_KEY + ":" + accountId();
+  }
+
+  function readTeamsOrderIds() {
+    var key = accountTeamsOrderKey();
+    if (!key) return [];
+    var ids = readJson(key, []);
+    if (!Array.isArray(ids)) return [];
+    return ids.filter(Boolean);
+  }
+
+  function writeTeamsOrderIds(ids) {
+    var key = accountTeamsOrderKey();
+    if (!key) return false;
+    var saved = writeJson(key, ids);
+    persistStore();
+    return saved;
+  }
+
+  function normalizeTeamsOrderIds(ids, items) {
+    var have = {};
+    var next = [];
+    (ids || []).forEach(function (id) {
+      if (!id || have[id]) return;
+      var found = (items || []).some(function (item) {
+        return item && item.id === id;
+      });
+      if (!found) return;
+      have[id] = true;
+      next.push(id);
+    });
+    (items || []).forEach(function (item) {
+      if (!item || !item.id || have[item.id]) return;
+      have[item.id] = true;
+      next.push(item.id);
+    });
+    return next;
+  }
+
+  function applyTeamsListOrder(items) {
+    var list = Array.isArray(items) ? items.slice() : [];
+    var index = {};
+    normalizeTeamsOrderIds(readTeamsOrderIds(), list).forEach(function (id, i) {
+      index[id] = i;
+    });
+    return list.sort(function (a, b) {
+      var ai = a && a.id != null && index[a.id] != null ? index[a.id] : 9999;
+      var bi = b && b.id != null && index[b.id] != null ? index[b.id] : 9999;
+      return ai - bi;
+    });
+  }
+
+  function dropTeamsOrderId(id) {
+    if (!id) return;
+    var current = readTeamsOrderIds();
+    var next = current.filter(function (entry) {
+      return entry !== id;
+    });
+    if (next.length !== current.length) writeTeamsOrderIds(next);
+  }
+
+  function moveTeam(id, delta) {
+    if (!id || !delta || !canAccessTeamData()) return false;
+    var items = getTeams();
+    var order = normalizeTeamsOrderIds(readTeamsOrderIds(), items);
+    var i = order.indexOf(id);
+    var j = i + delta;
+    if (i < 0 || j < 0 || j >= order.length) return false;
+    var swap = order[i];
+    order[i] = order[j];
+    order[j] = swap;
+    writeTeamsOrderIds(order);
+    var stored = readAccountTeams().map(normalizeTeamMembers);
+    stored.forEach(function (team) {
+      if (!team || !team.id) return;
+      var idx = order.indexOf(team.id);
+      team.displayOrder = idx === -1 ? 9999 : idx;
+    });
+    writeAccountTeams(stored);
+    persistStore();
+    return true;
   }
 
   function readAccountTeams() {
@@ -1495,6 +2064,40 @@
         isPublic: true,
         joinedAt: new Date().toISOString(),
       },
+      {
+        id: "team-kaspa-dao",
+        name: "Kaspa DAO",
+        mission:
+          "KDAO 2.0 living on Starling: community treasury, staking, and governance for the Kaspa ecosystem. Represents kdao2.net.",
+        groupName: "Kaspa DAO",
+        memberCount: 86,
+        maxMembers: 500,
+        emoji: "⬡",
+        color: "#70c7ba",
+        launchDate: defaultLaunchDate(),
+        role: "member",
+        source: "joined",
+        category: "dao",
+        homepage: "https://kdao2.net/",
+        myPoints: 0,
+        members: [
+          {
+            id: "u-self",
+            name: "You",
+            emoji: "⬡",
+            role: "member",
+            rank: "voter",
+            color: "#70c7ba",
+            points: 0,
+          },
+        ],
+        posts: [],
+        messages: [],
+        announcements: [],
+        pendingInvites: [],
+        isPublic: true,
+        joinedAt: new Date().toISOString(),
+      },
     ];
 
     var dismissed = readJson(DISMISSED_DEMO_KEY, []);
@@ -1505,7 +2108,7 @@
 
     var added = false;
     templates.forEach(function (tpl) {
-      if (!have[tpl.id] && !dismissedSet[tpl.id]) {
+      if (!have[tpl.id] && !dismissedSet[tpl.id] && !isTeamRemoved(tpl.id)) {
         var shipped = shippedTeamById(tpl.id);
         teams.push(shipped ? JSON.parse(JSON.stringify(shipped)) : tpl);
         have[tpl.id] = true;
@@ -1788,7 +2391,8 @@
   }
 
   function applyValuesTeamLocations(team) {
-    if (!isValuesSharingTeam(team) || !team.members) return false;
+    if (!isValuesSharingTeam(team) && !isHealthSharingTeam(team)) return false;
+    if (!team.members) return false;
     var changed = false;
     team.members = team.members.map(function (member) {
       if (!member || !member.id || member.location) return member;
@@ -1805,6 +2409,22 @@
     if (team.id === "team-mpc6qag0") return true;
     var label = String(team.name || team.groupName || "").toLowerCase();
     return label.indexOf("share our values") !== -1 || label.indexOf("better platform") !== -1;
+  }
+
+  function isHealthSharingTeam(team) {
+    if (!team) return false;
+    if (team.id === "team-mtumyyxm") return true;
+    if (team.prioritiesProfile === "health") return true;
+    var label = String(team.name || team.groupName || "").toLowerCase();
+    return label === "group health" || label.indexOf("crowdhealth") !== -1;
+  }
+
+  function isFamilySharingTeam(team) {
+    if (!team) return false;
+    if (team.id === "team-mtjnlhyr") return true;
+    if (team.prioritiesProfile === "family") return true;
+    var label = String(team.name || team.groupName || "").toLowerCase();
+    return label.indexOf("cool family") !== -1;
   }
 
   function buildValuesTeamMember(index, joinedAt) {
@@ -1960,8 +2580,12 @@
     "Closing the loop on an open question from earlier this week.",
   ];
 
+  var HEALTH_TEAM_SIZE = 112;
+  var HEALTH_FEED_VERSION = 1;
+
   function rosterTargetSize(team) {
     if (!team) return PRIMARY_TEAM_SIZE;
+    if (isHealthSharingTeam(team)) return HEALTH_TEAM_SIZE;
     if (isValuesSharingTeam(team)) {
       return PRIMARY_TEAM_SIZE + VALUES_TEAM_EXTRA;
     }
@@ -2018,6 +2642,520 @@
         Date.now() - (index + 1) * 45 * 60 * 1000
       ).toISOString(),
     };
+  }
+
+  function buildHealthMember(index, joinedAt) {
+    var first = ROSTER_FIRST[index % ROSTER_FIRST.length];
+    var last = ROSTER_LAST[(index * 11 + 5) % ROSTER_LAST.length];
+    var tiers = ["green", "blue", "purple", "yellow"];
+    return {
+      id: "u-health-" + pad(index + 1),
+      name: first + " " + last,
+      emoji: ROSTER_EMOJIS[(index + 9) % ROSTER_EMOJIS.length],
+      role: "member",
+      rank: "voter",
+      color: ROSTER_COLORS[(index + 3) % ROSTER_COLORS.length],
+      credibility: {
+        tier: tiers[index % tiers.length],
+        stars: (index % 7) + 1,
+      },
+      joinedAt: joinedAt,
+      location: americanLocationForMember("u-health-" + pad(index + 1)),
+    };
+  }
+
+  var HEALTH_FEED_THREADS = [
+    { author: 3, hoursAgo: 86, text: "Hospital billed $48,200 for a hysterectomy quote. Our advocate got a cash price of $9,190. That is the whole point of this group — negotiate first, then ask members to fund a fair number." },
+    { author: 8, hoursAgo: 85, text: "@{{3}} yes. If we fund chargemaster rates we will burn through the crowd in a month. Fair-market review has to happen before anyone is asked to send money." },
+    { author: 14, hoursAgo: 84, text: "Same story on imaging. Cash price was about 1/8 of the insured rate. Members: always ask for cash, even if you like your current doctor." },
+    { author: 1, hoursAgo: 72, text: "Quick reminder from the covenant draft: this is not insurance and not a promise to pay. We match members to a specific bill. If you live in CA, MA, NJ, RI, VT, or DC you still need qualifying coverage on your own." },
+    { author: 21, hoursAgo: 71, text: "@{{1}} thank you. I almost treated this like a replacement for a marketplace plan. We should put that on the onboarding card, not buried in a PDF." },
+    { author: 6, hoursAgo: 68, text: "I have type 2 diabetes diagnosed three years ago. Am I in, and when would related bills be shareable? I do not want to join if the crowd is covering me on day one — that is not fair to everyone else." },
+    { author: 1, hoursAgo: 67, text: "@{{6}} you can join. Bills tied to a known condition wait two years, then we cap them yearly. New injuries and new events are shareable after your member share. We need that waiting period or the math fails." },
+    { author: 27, hoursAgo: 66, text: "Waiting periods feel harsh until you run the numbers. One un-waited transplant would wipe a 100-person crowd. I vote we keep the two-year clock and publish it in plain language." },
+    { author: 12, hoursAgo: 60, text: "ER last weekend. $7,400 bill. I paid $500 member share and uploaded the rest before I paid the hospital. Advocate is negotiating. Do not swipe a card on a $2,500+ emergency bill until the negotiator has a shot." },
+    { author: 19, hoursAgo: 59, text: "@{{12}} that playbook should be a fridge magnet. Call advocate → request itemized bill → cash / prompt-pay discount → then crowdfund the remainder." },
+    { author: 4, hoursAgo: 54, text: "We should hire care advocates who stay with a family, not a rotating help desk. I do not want to retell my kid's history every visit. CrowdHealth-style pairing is the hire that makes this human." },
+    { author: 33, hoursAgo: 53, text: "@{{4}} plus bill negotiators who have actually coded hospital claims. Empathy is not enough when the chargemaster is fiction." },
+    { author: 9, hoursAgo: 50, text: "Direct primary care in Denver is $75/month. If annual wellness can cover a DPC membership without the $500 first-dollar share, I will stop using urgent care for strep." },
+    { author: 16, hoursAgo: 49, text: "@{{9}} yes. Virtual primary + DPC + talk therapy should be first-line. ER is for emergencies, not Friday night earaches." },
+    { author: 22, hoursAgo: 46, text: "Prescription question: my kid's inhaler is ongoing. Sharing acute meds for 12 months I get. Maintenance forever would sink us. Discount card at the pharmacy still saves about half. Is that the rule we are writing?" },
+    { author: 1, hoursAgo: 45, text: "@{{22}} that is the draft. Acute meds tied to a new event can be shared for a limited window. Long-term maintenance stays on the discount card, not the crowd." },
+    { author: 7, hoursAgo: 42, text: "Maternity: treat prenatal, delivery, and postpartum as one event with a higher member share — $3,000 in the CrowdHealth model. Baby's first months are a separate member once we add them. Do not split a birth into twelve mini-bills." },
+    { author: 18, hoursAgo: 41, text: "@{{7}} we are expecting in April. A single pregnancy event I can budget. Twelve invoices I cannot." },
+    { author: 11, hoursAgo: 38, text: "Green/red ratings on funding requests: if a member skipped negotiation or the bill is 120%+ of fair market, mark it red. Nobody should be punished for declining a red ask. Generosity still matters — people who never fund others should not jump the line." },
+    { author: 29, hoursAgo: 37, text: "@{{11}} publish the fair-market source. If we just say 'too expensive' people will smell politics. Use a real benchmark." },
+    { author: 15, hoursAgo: 34, text: "Monthly cap idea: ops/advocate fee separate from the share ask. Never ask more than the cap even if a huge bill lands. Spread a $150k negotiated surgery across the crowd over time rather than blowing up someone's rent." },
+    { author: 24, hoursAgo: 33, text: "@{{15}} $140-ish cap for under 55 was the number I saw on CrowdHealth. We can vote the exact cap, but a hard ceiling is how you recruit 100 people." },
+    { author: 2, hoursAgo: 30, text: "Eligibility debate: tobacco and BMI cutoffs keep costs down and also exclude people who need this most. If we use them, write a path back in after 12 months tobacco-free or a documented plan. Silent bans will blow up the feed." },
+    { author: 31, hoursAgo: 29, text: "@{{2}} I would rather a documented health plan than a lifetime ban. This group is supposed to help each other, not cosplay an underwriting department." },
+    { author: 10, hoursAgo: 26, text: "Need a cash-pay directory. I kept my internist; she will take cash if I ask. Imaging center on the south side quotes $275 for an MRI that hospitals list at $3,000. I will add both to the doctor list this week." },
+    { author: 36, hoursAgo: 25, text: "@{{10}} send the MRI place. I have a knee scoped next month and I want a number before we ask anyone to fund." },
+    { author: 13, hoursAgo: 22, text: "Payment rails: I do not want a silent pool. Match me to a named member and a named bill. If we use the team vault, every transfer still needs a public matching record." },
+    { author: 5, hoursAgo: 21, text: "@{{13}} agreed. Peer-to-peer or vault-with-a-ledger. No black box." },
+    { author: 20, hoursAgo: 18, text: "Wellness stipend without the first-dollar share — exam, labs, well-child, dental cleaning, vision, or DPC. Catch problems early so we are not crowdfunding late-stage bills." },
+    { author: 28, hoursAgo: 17, text: "Quarterly cash-pay specials like CAC scores and fasting insulin would be a culture win. Insurance ignores them. We should not." },
+    { author: 17, hoursAgo: 14, text: "Hiring board is up. We need: care advocates, bill negotiators (coding/hospital billing), a help desk for uploads, and a controller who can show what we asked vs what we funded vs what we negotiated off. Transparency is the product." },
+    { author: 25, hoursAgo: 13, text: "@{{17}} I can intro a negotiator who used to work denials at a hospital. She already thinks in DRGs." },
+    { author: 34, hoursAgo: 10, text: "HSA note: membership fees and crowd contributions are not HSA-eligible because this is not insurance. Existing HSA dollars can still cover your member share at the doctor. Do not mix those buckets." },
+    { author: 8, hoursAgo: 8, text: "First monthly report draft: 14 bills submitted, 11 marked green, $186k billed → $41k after cash negotiation, $38.2k funded by 96 members, average ask $92. I want this posted every month whether the news is good or not." },
+    { author: 1, hoursAgo: 7, text: "@{{8}} post it. If we hide a bad month, people will assume the worst." },
+    { author: 40, hoursAgo: 6, text: "Who is actually reviewing itemized bills? I uploaded CPT codes from my ER visit and two of them were duplicates. That is why we hire people who can read a UB-04, not just forward PDFs." },
+    { author: 23, hoursAgo: 5, text: "Virtual talk therapy through a contracted network should be shareable. Mental health skipped is how you get worse medical bills later." },
+    { author: 38, hoursAgo: 4, text: "I am in. Inviting two neighbors who are cash-pay already. We need enough members that one surgery is a round number, not a crisis." },
+    { author: 44, hoursAgo: 3, text: "Cosmetic, fertility, and experimental stuff stay off the crowd. Say it once in the covenant so we are not arguing case-by-case in this feed." },
+    { author: 26, hoursAgo: 2, text: "Planned knee replacement: advocate is shopping three surgery centers. Range so far $11,800–$22,400 cash. We fund after we pick, not before. That is the planned-care playbook." },
+    { author: 48, hoursAgo: 1.5, text: "@{{26}} pick quality, not only the floor. A cheap revision costs the crowd more." },
+    { author: 52, hoursAgo: 1, text: "New here. Paid my member share at urgent care today ($180 cash). Did not submit because it was under the $500. That is working as designed, right?" },
+    { author: 1, hoursAgo: 0.8, text: "@{{52}} right. Under the member share you just pay cash and move on. Upload only when the event crosses the line after a fair price." },
+    { author: 61, hoursAgo: 0.5, text: "We crossed 100 members. That is the minimum for spreading a negotiated six-figure emergency. Recruiting is not marketing fluff — it is the math." },
+  ];
+
+  var HEALTH_ANNOUNCEMENTS = [
+    {
+      id: "a-health-1",
+      title: "Group Health is a sharing circle, not insurance",
+      text: "This group helps members cover medical bills after cash-pay discounts. It is not a policy, not a guarantee, and not Minimum Essential Coverage. Read the covenant before you invite anyone.",
+      hoursAgo: 90,
+    },
+    {
+      id: "a-health-2",
+      title: "Call an advocate before you pay a large bill",
+      text: "For emergencies over about $2,500, message an advocate before you pay. For planned labs, imaging, or surgery, we shop cash prices first. Then the crowd funds a fair remainder after your member share.",
+      hoursAgo: 40,
+    },
+    {
+      id: "a-health-3",
+      title: "Hiring: care advocates and bill negotiators",
+      text: "We need people who will stay with a family, and people who have worked hospital billing or medical coding. Help-desk and a controller come next so every month we publish asked / funded / negotiated-off.",
+      hoursAgo: 16,
+    },
+    {
+      id: "a-health-4",
+      title: "First funding report is in the feed",
+      text: "Green requests only. Fair-market review before anyone is asked to send money. If you did not contribute this month, you can still stay — but chronic non-funding will affect how we prioritize your next ask.",
+      hoursAgo: 7,
+    },
+  ];
+
+  var FAMILY_FEED_VERSION = 1;
+  var FAMILY_FEED_THREADS = [
+    {
+      authorId: "u-self",
+      hoursAgo: 54,
+      text: "Family decision for 2027: where do we actually want to go on vacation? I am putting Japan, Portugal, and a US national-parks loop on the table. We pick one trip, not three half-plans.",
+    },
+    {
+      authorId: "u-family-alex",
+      hoursAgo: 53,
+      text: "Japan if we go in late March for cherry season. Two weeks, one city plus one countryside stay. I will price flights vs a national-parks van rental before we vote.",
+    },
+    {
+      authorId: "u-family-jordan",
+      hoursAgo: 52,
+      text: "Portugal is easier with the kids — time zone, food, trains. Lisbon + Porto + a week in the Algarve. I do not want a trip that is only airports and temples.",
+    },
+    {
+      authorId: "u-family-riley",
+      hoursAgo: 51,
+      text: "National parks if we want the dogs to come. Zion, Grand Canyon, then a cabin. Cheaper, but that is not a rest-vacation. Say which kind of trip this is.",
+    },
+    {
+      authorId: "u-family-sam",
+      hoursAgo: 50,
+      text: "School calendar: spring break 2027 is April 5–16. If Japan is cherry blossoms we may need to pull two extra days. I am fine with that if we book by November.",
+    },
+    {
+      authorId: "u-self",
+      hoursAgo: 42,
+      text: "Neighbor's new fence is over our survey pins by about a foot, and their downspout is dumping onto our walk. I want a property lawyer to send a letter before we talk over the hedge again. Anyone against hiring that?",
+    },
+    {
+      authorId: "u-family-alex",
+      hoursAgo: 41,
+      text: "Hire the lawyer. Last time we 'kept it friendly' we paid to recut the hedge twice. Get the survey out of the filing cabinet first so we are not guessing.",
+    },
+    {
+      authorId: "u-family-jordan",
+      hoursAgo: 36,
+      text: "Refrigerator is leaking again and the freezer door will not seal. Repair quote vs a new one — can someone get two appliance techs out this week? Milk is living on the porch.",
+    },
+    {
+      authorId: "u-family-sam",
+      hoursAgo: 35,
+      text: "I can be home Thursday 10–2 for the appliance tech. If the compressor is shot I vote we replace. We already repaired this once.",
+    },
+    {
+      authorId: "u-self",
+      hoursAgo: 30,
+      text: "Solar: three installers will quote this month. We need to decide battery vs panels-only, and whether we reroof first. Putting a leaking roof under new panels is how you pay twice.",
+    },
+    {
+      authorId: "u-family-riley",
+      hoursAgo: 29,
+      text: "Reroof first. The flashing around the chimney already failed once. Solar rebate is not worth a wet attic.",
+    },
+    {
+      authorId: "u-family-alex",
+      hoursAgo: 24,
+      text: "Can we hire an at-home barber for the first Sunday of each month? Five people, one hour, no Saturday shop trip. I found two people who will come to the house.",
+    },
+    {
+      authorId: "u-family-jordan",
+      hoursAgo: 23,
+      text: "Yes to the barber. Also put piano teacher and tutors on the same 'people who come here' list. We are losing evenings to driving.",
+    },
+    {
+      authorId: "u-family-sam",
+      hoursAgo: 20,
+      text: "Thanksgiving: we host if we hire a caterer for the main dishes and a cleaner the day before. I am not cooking for 18 and then scrubbing the house.",
+    },
+    {
+      authorId: "u-self",
+      hoursAgo: 18,
+      text: "Estate stuff: the will still names the old guardian. We need an estate lawyer before the reunion so this is not a hallway conversation. Guardianship, house, and the accounts — one appointment.",
+    },
+    {
+      authorId: "u-family-riley",
+      hoursAgo: 16,
+      text: "Please add visiting help for Dad to the list. A few hours a week for meds and rides. I can interview agencies if someone else handles the will appointment.",
+    },
+    {
+      authorId: "u-family-alex",
+      hoursAgo: 12,
+      text: "Minivan: check-engine light is back and inspection is due. Mechanic first, then we decide if this is the year we replace it. Do not keep stacking $800 surprises.",
+    },
+    {
+      authorId: "u-family-jordan",
+      hoursAgo: 10,
+      text: "Sunday dinners: rotate cooking or we hire a meal service for weeknights only. I am burned out on 6 p.m. panic. Vote: rotate, meal kit, or cook twice a week and leftovers.",
+    },
+    {
+      authorId: "u-family-sam",
+      hoursAgo: 8,
+      text: "Family portrait before the holidays — photographer in the backyard, digital files in the contract. Grandma asked again and I would rather schedule it than keep saying soon.",
+    },
+    {
+      authorId: "u-self",
+      hoursAgo: 6,
+      text: "Proposed vote for next week: (1) 2027 trip shortlist, (2) lawyer for the neighbor, (3) fridge repair vs replace, (4) solar after roof. Put objections in this thread so we are not deciding in the driveway.",
+    },
+    {
+      authorId: "u-family-riley",
+      hoursAgo: 4,
+      text: "I am in for that vote. Also locksmith to rekey after the lost keys — that is a one-hour hire, not a family meeting.",
+    },
+    {
+      authorId: "u-family-alex",
+      hoursAgo: 2,
+      text: "Tree over the driveway has to come down before ice season. Licensed arborist only. I will get two quotes if someone will be home to meet them.",
+    },
+    {
+      authorId: "u-family-jordan",
+      hoursAgo: 1,
+      text: "I can be here Saturday morning for the arborist. Vacation: if we cannot agree by November I vote Portugal as the default so we stop looping.",
+    },
+  ];
+
+  var FAMILY_ANNOUNCEMENTS = [
+    {
+      id: "a-family-1",
+      title: "2027 vacation is on the agenda",
+      text: "Japan, Portugal, or a national-parks loop. One trip. Put your real constraints (school, budget, dogs, grandparents) in the feed before we vote.",
+      hoursAgo: 54,
+    },
+    {
+      id: "a-family-2",
+      title: "House hires this season",
+      text: "Fridge, roof/solar, plumber, electrician, and the neighbor fence are the first wave. If you already have a name of someone you trust, post it.",
+      hoursAgo: 28,
+    },
+    {
+      id: "a-family-3",
+      title: "People who come to the house",
+      text: "Barber, cleaner, tutors, piano, and pet sitter should be standing household help — not a new search every month.",
+      hoursAgo: 11,
+    },
+  ];
+
+  var HEALTH_CONSTITUTION_VERSION = 1;
+  var HEALTH_CONSTITUTION = [
+    "# Constitution of Group Health",
+    "",
+    "Adopted 16 September 2026.",
+    "",
+    "We, the members of Group Health, form a voluntary circle to help one another pay for needed medical care after a cash price is found. We do this as neighbors, not as an insurer. No member is guaranteed payment. This document is our covenant with each other. It is not legal advice, an insurance policy, or a promise that any bill will be paid.",
+    "",
+    "## Article I — Name and purpose",
+    "",
+    "1. The name of this group is **Group Health**.",
+    "2. Our purpose is to:",
+    "   - help members obtain cash-pay and direct-primary-care prices;",
+    "   - review bills for legitimacy and a fair market rate;",
+    "   - invite members to send money to a specific person with a shareable need; and",
+    "   - hire advocates and negotiators so families are not left alone with hospital billing.",
+    "3. We exist to share medical expenses among willing members. We do not sell insurance, underwrite risk, or operate a silent claims pool.",
+    "",
+    "## Article II — This is not insurance",
+    "",
+    "1. Group Health is **voluntary peer-to-peer medical sharing**. Membership is not an insurance policy, a health plan, or a contract to pay claims.",
+    "2. No officer, advocate, or vote can guarantee that a bill will be funded. Members decide whether to send money. A green rating is a recommendation, not a promise.",
+    "3. This membership does **not** satisfy Minimum Essential Coverage or any state individual-coverage mandate. Members in mandate states — including California, Massachusetts, New Jersey, Rhode Island, Vermont, and the District of Columbia — must keep qualifying coverage on their own.",
+    "4. Members remain responsible for their own medical bills, taxes, and any coverage the law requires of them.",
+    "",
+    "## Article III — Membership",
+    "",
+    "1. Membership is by invitation or application, subject to this constitution and to votes of the group.",
+    "2. Applicants shall disclose known medical conditions, current treatment, and recent major care so waiting periods can be applied honestly. Concealing a known condition is grounds for denying a related share or ending membership.",
+    "3. Members shall:",
+    "   - pay the published operations fee while they remain in the group;",
+    "   - keep a receiving account ready so others can send them money;",
+    "   - notify their care advocate before paying a large emergency bill when they are able;",
+    "   - shop cash prices for planned care; and",
+    "   - contribute, when they can, to green-rated sharing requests.",
+    "4. Households may include a spouse or partner and dependent children on one membership. A newborn becomes a separate member event once added to the roster.",
+    "5. The group may close enrollment when the roster is large enough to spread large bills, or open it again by ordinary vote.",
+    "",
+    "## Article IV — Money we ask of one another",
+    "",
+    "1. Each month has two published figures, kept separate:",
+    "   - an **operations fee**, which pays advocates, negotiators, tools, and administration; and",
+    "   - a **sharing ask**, which is money members may send to a person with a bill, never above the published monthly cap.",
+    "2. The operations fee is not a premium and does not buy a right to payment.",
+    "3. The first dollars of each shareable event are the member's own **member share**: **$500** per event, or **$3,000** for a maternity event. Amounts above the member share may be presented to the group after fair-price review.",
+    "4. Changing the operations fee, monthly cap, or member share requires an amendment under Article XIII.",
+    "5. A member who skips the operations fee may be paused from receiving shares until they are current. Chronic refusal to fund green requests may be weighed when the group prioritizes that member's next ask. Inability to pay is not, by itself, a reason to expel someone.",
+    "",
+    "## Article V — Sharing requests",
+    "",
+    "1. A member (or their advocate) submits a sharing request with the bill, the cash or negotiated price, and a short account of the care.",
+    "2. Requests are reviewed for (a) membership and waiting-period eligibility, (b) a real medical need, and (c) a fair market cash rate rather than a chargemaster sticker price.",
+    "3. After review, a request is rated **green** (worthy of funding at the reviewed amount) or **red** (do not fund as presented). Red ratings shall state why.",
+    "4. Only green amounts are published as the monthly sharing ask. Members send money to the named member, not into an undifferentiated pool.",
+    "5. If negotiated savings arrive after funding has begun, the member shall report them. Surplus may be returned or applied to that member's next eligible need, as the monthly report records.",
+    "",
+    "## Article VI — Waiting periods and prior conditions",
+    "",
+    "1. Care for a condition that was already known, or under treatment, when the member joined is not shareable until **two years** of continuous membership have passed.",
+    "2. After that wait, sharing for a prior condition is subject to a published yearly cap, which the group shall set by ordinary vote and post with the monthly figures.",
+    "3. Accidents and new illnesses that begin after the join date are not prior conditions.",
+    "4. The group may offer a longer wait, a surcharge, or a decline if an applicant's history would overwhelm a small roster. Those terms shall be written before the person joins.",
+    "",
+    "## Article VII — What we share and what we do not",
+    "",
+    "1. We aim to share medically necessary care after a cash or negotiated price: doctor visits, imaging, surgery, hospital and emergency care, acute prescriptions tied to a health event, maternity as defined in Article XI, and the wellness amount in Article X.",
+    "2. We do **not** share:",
+    "   - cosmetic care;",
+    "   - fertility treatment or elective family-planning procedures;",
+    "   - experimental or unproven treatment;",
+    "   - injuries from illegal activity, or bills the member will not document;",
+    "   - long-term maintenance medications (those stay on a discount card); or",
+    "   - charges above a fair cash rate that the member declined to negotiate.",
+    "3. The group may add or narrow this list only by amending this constitution.",
+    "",
+    "## Article VIII — How money moves",
+    "",
+    "1. Sharing is **member to member**. Contributors are matched to a specific bill. We will not quietly pool funds and pay claims from a hidden reserve.",
+    "2. If the team vault is used, every transfer shall still name the receiving member and the bill on a public matching record.",
+    "3. Each member shall open or designate a receiving account when they join, so a share can be sent without delay.",
+    "4. Operations fees may be held by the group to pay staff and tools. Sharing money is not to be commingled with the operations account.",
+    "",
+    "## Article IX — Care advocates and bill negotiators",
+    "",
+    "1. Every member shall be paired with a **care advocate** who stays with that family: one person who knows their story, helps find cash-pay doctors, and walks bills through review.",
+    "2. **Bill negotiators** (people with hospital billing or coding experience, with legal backup when needed) work the invoice before the crowd is asked to fund. Their job is a cash price, not a network discount.",
+    "3. There is no insurance network. Members may keep their doctor if that doctor will quote and accept a cash price.",
+    "4. Hiring, firing, and pay for these roles follow Articles XII and XIII and the group's hire votes.",
+    "",
+    "## Article X — Pharmacy, virtual care, and wellness",
+    "",
+    "1. Members receive a prescription discount card. Acute medications tied to a shareable event may be shared for up to twelve months. Maintenance drugs are not a crowd expense.",
+    "2. Licensed virtual primary care, urgent care, and talk therapy shall be made available in member states and are shareable so everyday needs do not default to an emergency room.",
+    "3. Each membership year, the group shall share a modest **wellness amount** — an exam, labs, well-child visit, gynecology visit, dental cleaning, vision exam, or a direct-primary-care membership fee — **without** first applying the $500 member share, so people get ordinary care before a crisis.",
+    "",
+    "## Article XI — Emergencies, planned care, and maternity",
+    "",
+    "1. **Emergency.** If a bill will be large, the member or a family member should notify the advocate before paying when they reasonably can. The negotiator then works the bill. Funding follows green review; members should not wire money to a hospital on a first sticker price.",
+    "2. **Planned care.** Shop and pre-negotiate a cash price. The crowd is asked to fund a known amount before the procedure when time allows.",
+    "3. **Maternity.** Prenatal care, delivery, and postpartum care for one pregnancy are a **single event** with the $3,000 member share. Newborn wellness after the baby is added to the roster is a separate member event.",
+    "",
+    "## Article XII — Officers, staff, and hires",
+    "",
+    "1. Ranks on Starling (voter, representative, community representative, senior representative, president) describe how people delegate. They do not create an insurance company or a board with power to bind the crowd to pay a claim.",
+    "2. The founding president is the member who created this group. Succession, removal, and new officers are decided by the voting rules in Article XIII.",
+    "3. Paid roles the group intends to fill, in order of need: care advocates; bill negotiators; help desk; and a controller who publishes the monthly asked / funded / negotiated-off report.",
+    "4. No hire is made from sharing money. Staff are paid from the operations fee or a separate, voted appropriation.",
+    "",
+    "## Article XIII — Decision-making and amendments",
+    "",
+    "1. Ordinary decisions use **fist-to-five**. A vote stays open **three days** unless the group votes a different window for that decision.",
+    "2. Members may vote directly or delegate under Starling's ranks. Delegation never silences a member who chooses to vote themselves.",
+    "3. **Ordinary votes** cover hiring, the yearly prior-condition cap, playbooks, directories, and day-to-day sharing process, so long as they do not contradict this constitution.",
+    "4. **Amendments** to this constitution require a fist-to-five vote that remains open at least three days, plus a written summary of the change in the constitution history. The editor on Starling is the official text.",
+    "5. If a vote is tied or unclear, the president may call a second three-day vote. The president may not amend this constitution alone.",
+    "",
+    "## Article XIV — Records, reports, and privacy",
+    "",
+    "1. Each month the controller (or, until hired, the president) shall publish what was **asked**, what was **funded**, and what was **negotiated off**.",
+    "2. Medical detail beyond what is needed to rate a bill stays with the member and their advocate. Sharing posts should not include diagnoses a member wants kept quiet.",
+    "3. Members may inspect the matching record for money they sent or received.",
+    "",
+    "## Article XV — Disputes, leaving, and dissolution",
+    "",
+    "1. A member who disagrees with a rating or a wait may ask for a written review, then a three-day vote of the group. The vote decides the share; it still does not compel any individual to send money.",
+    "2. A member may leave at any time. Operations fees already paid are not refunded. Open green requests involving that member are closed or reassigned by vote.",
+    "3. The group may end a membership for fraud, concealment of a prior condition, or abuse of staff or members, after a three-day vote.",
+    "4. To dissolve Group Health, members shall vote, pay any contracted staff through the notice period from operations funds, finish or cancel open green requests in the open, and then close the operations account. Sharing money in transit belongs to the named receiving member, not to the treasury.",
+  ].join("\n");
+
+  function isStubConstitution(text) {
+    var t = String(text || "").trim();
+    if (!t) return true;
+    return t.indexOf("Describe the team's name and primary purpose") !== -1;
+  }
+
+  function seedHealthConstitution(team) {
+    if (!isHealthSharingTeam(team)) return false;
+    if (!isStubConstitution(team.constitution) && team.healthConstitutionVersion === HEALTH_CONSTITUTION_VERSION) {
+      return false;
+    }
+    if (!isStubConstitution(team.constitution) && !team.healthConstitutionVersion) {
+      return false;
+    }
+    team.constitution = HEALTH_CONSTITUTION;
+    team.constitutionUpdatedAt = team.constitutionUpdatedAt || "2026-09-16T12:00:00.000Z";
+    team.healthConstitutionVersion = HEALTH_CONSTITUTION_VERSION;
+    if (!Array.isArray(team.constitutionHistory)) team.constitutionHistory = [];
+    var alreadyLogged = team.constitutionHistory.some(function (entry) {
+      return entry && entry.id === "rev-health-founding";
+    });
+    if (!alreadyLogged) {
+      team.constitutionHistory.push({
+        id: "rev-health-founding",
+        text: "",
+        authorName: "Group Health",
+        timestamp: team.constitutionUpdatedAt,
+        summary: "Adopted founding constitution for medical sharing.",
+      });
+    }
+    return true;
+  }
+
+  function healthMemberByIndex(members, index) {
+    if (!members || !members.length) return null;
+    var i = index % members.length;
+    if (i < 0) i += members.length;
+    if (members[i] && members[i].id === CURRENT_USER_ID && members.length > 1) {
+      i = (i + 1) % members.length;
+    }
+    return members[i] || null;
+  }
+
+  function fillHealthNameTokens(text, members) {
+    return String(text || "").replace(/\{\{(\d+)\}\}/g, function (_, raw) {
+      var member = healthMemberByIndex(members, parseInt(raw, 10));
+      if (!member) return "a member";
+      return String(member.name || "a member").split(" ")[0];
+    });
+  }
+
+  function seedHealthCommunity(team, members) {
+    if (!isHealthSharingTeam(team) || !members || !members.length) return false;
+    var changed = false;
+    if (team.healthFeedVersion !== HEALTH_FEED_VERSION) {
+      var kept = (team.posts || []).filter(function (post) {
+        return post && post.id && String(post.id).indexOf("p-health-") !== 0;
+      });
+      var seeded = HEALTH_FEED_THREADS.map(function (row, index) {
+        var author = healthMemberByIndex(members, row.author);
+        return {
+          id: "p-health-" + (index + 1),
+          authorId: author && author.id ? author.id : CURRENT_USER_ID,
+          text: fillHealthNameTokens(row.text, members),
+          createdAt: new Date(Date.now() - row.hoursAgo * 60 * 60 * 1000).toISOString(),
+        };
+      }).sort(function (a, b) {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      team.posts = seeded.concat(kept);
+      team.messages = HEALTH_FEED_THREADS.slice(-18).map(function (row, index) {
+        var author = healthMemberByIndex(members, row.author);
+        return {
+          id: "m-health-" + (index + 1),
+          authorId: author && author.id ? author.id : CURRENT_USER_ID,
+          text: fillHealthNameTokens(row.text, members),
+          createdAt: new Date(Date.now() - row.hoursAgo * 60 * 60 * 1000).toISOString(),
+        };
+      });
+      team.announcements = HEALTH_ANNOUNCEMENTS.map(function (row) {
+        return {
+          id: row.id,
+          title: row.title,
+          text: row.text,
+          createdAt: new Date(Date.now() - row.hoursAgo * 60 * 60 * 1000).toISOString(),
+        };
+      });
+      team.healthFeedVersion = HEALTH_FEED_VERSION;
+      changed = true;
+    }
+    return changed;
+  }
+
+  function familyMemberById(members, authorId) {
+    var list = members || [];
+    var found = list.find(function (member) {
+      return member && member.id === authorId;
+    });
+    if (found) return found;
+    return list.find(function (member) {
+      return member && member.id === CURRENT_USER_ID;
+    }) || null;
+  }
+
+  function seedFamilyCommunity(team) {
+    if (!isFamilySharingTeam(team)) return false;
+    var changed = false;
+    if (team.prioritiesProfile !== "family") {
+      team.prioritiesProfile = "family";
+      changed = true;
+    }
+    if (
+      window.StarlingPriorities &&
+      typeof window.StarlingPriorities.ensurePriorities === "function"
+    ) {
+      var beforePriorityCount = (team.priorities || []).length;
+      window.StarlingPriorities.ensurePriorities(team);
+      if ((team.priorities || []).length !== beforePriorityCount) changed = true;
+    }
+    if (team.familyFeedVersion !== FAMILY_FEED_VERSION) {
+      var members = team.members || [];
+      var kept = (team.posts || []).filter(function (post) {
+        return post && post.id && String(post.id).indexOf("p-family-") !== 0;
+      });
+      var seeded = FAMILY_FEED_THREADS.map(function (row, index) {
+        var author = familyMemberById(members, row.authorId);
+        return {
+          id: "p-family-" + (index + 1),
+          authorId: author && author.id ? author.id : CURRENT_USER_ID,
+          text: row.text,
+          createdAt: new Date(Date.now() - row.hoursAgo * 60 * 60 * 1000).toISOString(),
+        };
+      }).sort(function (a, b) {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      team.posts = seeded.concat(kept);
+      team.announcements = FAMILY_ANNOUNCEMENTS.map(function (row) {
+        return {
+          id: row.id,
+          title: row.title,
+          text: row.text,
+          createdAt: new Date(Date.now() - row.hoursAgo * 60 * 60 * 1000).toISOString(),
+        };
+      });
+      team.familyFeedVersion = FAMILY_FEED_VERSION;
+      changed = true;
+    }
+    return changed;
   }
 
   function preserveSelfMember(team, joinedAt) {
@@ -2110,7 +3248,7 @@
    * Representatives delegate to community reps; community reps delegate to senior reps.
    */
   function seedTeamDelegationHierarchy(team) {
-    if (isUserCreatedTeam(team)) return false;
+    if (isUserCreatedTeam(team) && !isHealthSharingTeam(team)) return false;
     if (!team || !team.members || team.members.length < 8) return false;
     migrateDelegatesToByContext(team);
     var seededContextCount = Object.keys(
@@ -2411,6 +3549,8 @@
 
   function sanitizeUserCreatedTeam(team) {
     if (!isUserCreatedTeam(team)) return false;
+    if (isHealthSharingTeam(team)) return false;
+    if (isFamilySharingTeam(team)) return false;
 
     if (userCreatedTeamNeedsSanitize(team)) {
       var joinedAt = team.joinedAt || new Date().toISOString();
@@ -2443,24 +3583,31 @@
 
   function seedTeamRoster(team, teams) {
     if (!team || !team.id) return false;
-    if (isUserCreatedTeam(team)) return false;
+    if (isUserCreatedTeam(team) && !isHealthSharingTeam(team)) return false;
 
     var target = rosterTargetSize(team);
     var offset = teamRosterOffset(team.id, teams || []);
     var joinedAt = team.joinedAt || new Date().toISOString();
     var nextMembers = [preserveSelfMember(team, joinedAt)];
 
-    var genericCount = isValuesSharingTeam(team)
-      ? PRIMARY_TEAM_SIZE - 1
-      : target - 1;
-    for (var i = 0; i < genericCount; i++) {
-      nextMembers.push(buildRosterMember(offset + i, joinedAt));
-    }
+    if (isHealthSharingTeam(team)) {
+      var healthCount = Math.max(0, target - 1);
+      for (var hi = 0; hi < healthCount; hi++) {
+        nextMembers.push(buildHealthMember(hi, joinedAt));
+      }
+    } else {
+      var genericCount = isValuesSharingTeam(team)
+        ? PRIMARY_TEAM_SIZE - 1
+        : target - 1;
+      for (var i = 0; i < genericCount; i++) {
+        nextMembers.push(buildRosterMember(offset + i, joinedAt));
+      }
 
-    if (isValuesSharingTeam(team)) {
-      for (var vi = 0; vi < VALUES_TEAM_EXTRA; vi++) {
-        var valuesMember = buildValuesTeamMember(vi, joinedAt);
-        if (valuesMember) nextMembers.push(valuesMember);
+      if (isValuesSharingTeam(team)) {
+        for (var vi = 0; vi < VALUES_TEAM_EXTRA; vi++) {
+          var valuesMember = buildValuesTeamMember(vi, joinedAt);
+          if (valuesMember) nextMembers.push(valuesMember);
+        }
       }
     }
 
@@ -2475,10 +3622,7 @@
       team.memberCount = nextMembers.length;
       team.rosterSeeded = true;
       team.rosterVersion = ROSTER_VERSION;
-      team.maxMembers = Math.max(
-        team.maxMembers || 10,
-        isValuesSharingTeam(team) ? target : PRIMARY_TEAM_SIZE
-      );
+      team.maxMembers = Math.max(team.maxMembers || 10, target);
 
       var memberIdSet = {};
       nextMembers.forEach(function (m) {
@@ -2490,21 +3634,25 @@
     }
 
     if (!team.posts) team.posts = [];
-    var postsByAuthor = {};
-    team.posts.forEach(function (post) {
-      if (post && post.authorId) postsByAuthor[post.authorId] = true;
-    });
-
     var postsAdded = false;
-    nextMembers.forEach(function (member, index) {
-      if (!member || !member.id || postsByAuthor[member.id]) return;
-      team.posts.unshift(feedPostForMember(team, member, index));
-      postsByAuthor[member.id] = true;
-      postsAdded = true;
-    });
+    if (isHealthSharingTeam(team)) {
+      postsAdded = seedHealthCommunity(team, nextMembers);
+    } else {
+      var postsByAuthor = {};
+      team.posts.forEach(function (post) {
+        if (post && post.authorId) postsByAuthor[post.authorId] = true;
+      });
+      nextMembers.forEach(function (member, index) {
+        if (!member || !member.id || postsByAuthor[member.id]) return;
+        team.posts.unshift(feedPostForMember(team, member, index));
+        postsByAuthor[member.id] = true;
+        postsAdded = true;
+      });
+    }
 
+    var constitutionChanged = seedHealthConstitution(team);
     var delegationChanged = seedTeamDelegationHierarchy(team);
-    return membersChanged || postsAdded || delegationChanged;
+    return membersChanged || postsAdded || delegationChanged || constitutionChanged;
   }
 
   function applyAllTeamRosters(teams) {
@@ -2660,8 +3808,63 @@
     return teams;
   }
 
+  function patchHealthTeam(teams) {
+    var changed = false;
+    teams.forEach(function (t) {
+      if (!t) return;
+      var label = String(t.name || t.groupName || "").toLowerCase();
+      var isHealth =
+        t.id === "team-mtumyyxm" ||
+        t.prioritiesProfile === "health" ||
+        label === "group health" ||
+        label.indexOf("crowdhealth") !== -1;
+      if (!isHealth) return;
+      if (t.prioritiesProfile !== "health") {
+        t.prioritiesProfile = "health";
+        changed = true;
+      }
+      if ((t.maxMembers || 0) < HEALTH_TEAM_SIZE) {
+        t.maxMembers = HEALTH_TEAM_SIZE;
+        changed = true;
+      }
+      if (seedHealthConstitution(t)) changed = true;
+    });
+    if (changed) {
+      writeJson(STORAGE_KEY, teams);
+      writeCanonicalTeamsBackup(teams);
+    }
+    return teams;
+  }
+
+  function patchFamilyTeam(teams) {
+    var changed = false;
+    teams.forEach(function (t) {
+      if (!isFamilySharingTeam(t)) return;
+      if (seedFamilyCommunity(t)) changed = true;
+    });
+    if (changed) {
+      writeJson(STORAGE_KEY, teams);
+      writeCanonicalTeamsBackup(teams);
+    }
+    return teams;
+  }
+
   function sortTeamsForDisplay(teams) {
-    return (teams || []).slice().sort(function (a, b) {
+    var list = teams || [];
+    var hasDisplayOrder = list.some(function (team) {
+      return team && typeof team.displayOrder === "number";
+    });
+    if (hasDisplayOrder) {
+      return list.slice().sort(function (a, b) {
+        var ai = a && typeof a.displayOrder === "number" ? a.displayOrder : 9999;
+        var bi = b && typeof b.displayOrder === "number" ? b.displayOrder : 9999;
+        if (ai !== bi) return ai - bi;
+        var aTime = new Date((a && a.createdAt) || (a && a.joinedAt) || 0).getTime();
+        var bTime = new Date((b && b.createdAt) || (b && b.joinedAt) || 0).getTime();
+        return bTime - aTime;
+      });
+    }
+    return list.slice().sort(function (a, b) {
       var aCreated = isUserCreatedTeam(a) ? 1 : 0;
       var bCreated = isUserCreatedTeam(b) ? 1 : 0;
       if (aCreated !== bCreated) return bCreated - aCreated;
@@ -2700,6 +3903,10 @@
       teams = patchBakeryDemoTeams(teams);
       teams = patchUnionDemoTeams(teams);
       teams = patchPlatformTeam(teams);
+      teams = patchHealthTeam(teams);
+      teams = patchFamilyTeam(teams);
+    } else {
+      teams = patchFamilyTeam(teams);
     }
     var userCreatedChanged = false;
     teams = teams.map(function (team) {
@@ -2733,23 +3940,36 @@
         }
       }
     }
-    return applyStoredWhiteboards(
+    var list = applyStoredWhiteboards(
       sortTeamsForDisplay(filterRemovedTeams(teams)).map(normalizeTeamMembers)
     ).map(applyRemovedPriorities);
+    return applyTeamsListOrder(list);
   }
 
   function saveTeams(teams) {
     teams = filterRemovedTeams(teams);
     writeAccountTeams(teams);
     if (!isDonovanOwner()) return;
-    var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
+    var keepIds = {};
+    (teams || []).forEach(function (team) {
+      if (team && team.id) keepIds[team.id] = true;
+    });
+    var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, [])).filter(
+      function (team) {
+        return team && team.id && keepIds[team.id];
+      }
+    );
     var hasUserCreated = (teams || []).some(isUserCreatedTeam);
     if (
       !backup.length ||
       teamsListScore(teams) >= teamsListScore(backup) ||
       hasUserCreated
     ) {
-      writeCanonicalTeamsBackup(overlayTeamsList(mergeTeamsById([backup, teams]), teams));
+      writeCanonicalTeamsBackup(
+        overlayTeamsList(mergeTeamsById([backup, teams]), teams).filter(function (team) {
+          return team && team.id && keepIds[team.id];
+        })
+      );
     } else {
       writeCanonicalTeamsBackup(backup);
     }
@@ -2773,6 +3993,8 @@
     if (index === -1) {
       teams.unshift(team);
     } else {
+      var incomingAdPolicy = team.adPolicy;
+      var incomingAds = team.ads;
       var merged = mergeTeamRecords(teams[index], team);
       if (Array.isArray(team.priorities)) {
         var incomingPriorityIds = {};
@@ -2808,6 +4030,8 @@
       if (team.delegationVersion != null) {
         merged.delegationVersion = team.delegationVersion;
       }
+      if (incomingAdPolicy) merged.adPolicy = incomingAdPolicy;
+      if (Array.isArray(incomingAds)) merged.ads = incomingAds;
       teams[index] = merged;
       team = merged;
     }
@@ -2846,43 +4070,31 @@
   function removeTeam(id) {
     if (!id || !canAccessTeamData()) return false;
     markTeamRemoved(id);
+    dropTeamsOrderId(id);
 
-    var teams = filterRemovedTeams(readAccountTeams()).map(normalizeTeamMembers);
+    var teams = readAccountTeams().map(normalizeTeamMembers);
     var index = teams.findIndex(function (t) {
-      return t.id === id;
+      return t && t.id === id;
     });
-    if (index === -1) {
-      if (isDonovanOwner()) {
-        var backupOnly = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, []));
-        var hadInBackup = backupOnly.some(function (t) {
-          return t && t.id === id;
-        });
-        if (hadInBackup) {
-          writeCanonicalTeamsBackup(
-            backupOnly.filter(function (t) {
-              return t && t.id !== id;
-            })
-          );
-        }
-        clearActiveTeamIf(id);
-        return hadInBackup || isTeamRemoved(id);
-      }
-      clearActiveTeamIf(id);
-      return isTeamRemoved(id);
+    var removed = index === -1 ? null : teams[index];
+    if (index !== -1) {
+      teams.splice(index, 1);
     }
-
-    var removed = teams[index];
-    teams.splice(index, 1);
-    writeAccountTeams(teams);
+    writeAccountTeams(filterRemovedTeams(teams));
 
     if (isDonovanOwner()) {
-      var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, [])).filter(function (t) {
-        return t && t.id !== id;
-      });
+      var backup = filterRemovedTeams(readJson(CANONICAL_TEAMS_BACKUP_KEY, [])).filter(
+        function (t) {
+          return t && t.id !== id;
+        }
+      );
       writeCanonicalTeamsBackup(backup);
     }
 
-    if (removed.source === "demo-seed" || String(id).indexOf("team-demo-") === 0) {
+    if (
+      (removed && removed.source === "demo-seed") ||
+      String(id).indexOf("team-demo-") === 0
+    ) {
       dismissDemoTeam(id);
     }
 
@@ -2899,6 +4111,7 @@
       writeJson(ANNOUNCEMENTS_READ_KEY, annMap);
     }
 
+    persistStore();
     return true;
   }
 
@@ -3117,6 +4330,7 @@
 
   window.StarlingUserTeams = {
     getTeams: getTeams,
+    moveTeam: moveTeam,
     canAccessTeamData: canAccessTeamData,
     isDonovanOwner: isDonovanOwner,
     getDemoChatMembers: getDemoChatMembers,
@@ -3127,11 +4341,34 @@
     removePriorityWhiteboard: removePriorityWhiteboardStore,
     removeTeam: removeTeam,
     removeTeamByName: removeTeamByName,
+    restoreTeam: restoreTeam,
+    clearTeamRemoved: clearTeamRemoved,
     setActiveTeam: setActiveTeam,
     getActiveTeam: getActiveTeam,
     teamFromJoinRow: teamFromJoinRow,
     defaultLaunchDate: defaultLaunchDate,
     displayGroupName: displayGroupName,
+    getTeamIconImage: getTeamIconImage,
+    getTeamEmoji: getTeamEmoji,
+    teamIconInnerHtml: teamIconInnerHtml,
+    teamIconClassNames: teamIconClassNames,
+    applyTeamIcon: applyTeamIcon,
+    readTeamIconFile: readTeamIconFile,
+    getJoinRules: getJoinRules,
+    normalizeJoinRules: normalizeJoinRules,
+    directoryJoinRules: directoryJoinRules,
+    joinRulesForTeamInfo: joinRulesForTeamInfo,
+    joinIdentityKey: joinIdentityKey,
+    joinAcceptVotesNeeded: joinAcceptVotesNeeded,
+    joinVoteFractionLabel: joinVoteFractionLabel,
+    parseJoinVoteFraction: parseJoinVoteFraction,
+    JOIN_VOTE_FRACTIONS: JOIN_VOTE_FRACTIONS,
+    getPendingJoinApplications: getPendingJoinApplications,
+    getMyJoinApplication: getMyJoinApplication,
+    submitJoinApplication: submitJoinApplication,
+    voteOnJoinApplication: voteOnJoinApplication,
+    findTeamByDirectoryIdentity: findTeamByDirectoryIdentity,
+    joinApplicantPublicLabel: joinApplicantPublicLabel,
     getGroupTypeLabel: getGroupTypeLabel,
     getGroupTypeOptions: getGroupTypeOptions,
     normalizeGroupType: normalizeGroupType,
@@ -3167,6 +4404,8 @@
     DEFAULT_USER_CREDIBILITY: DEFAULT_USER_CREDIBILITY,
     DEMO_MEMBER_PRESETS: DEMO_MEMBER_PRESETS,
     isUserCreatedTeam: isUserCreatedTeam,
+    isHealthSharingTeam: isHealthSharingTeam,
+    isFamilySharingTeam: isFamilySharingTeam,
     seedTeamRoster: seedTeamRoster,
     seedTeamDelegationHierarchy: seedTeamDelegationHierarchy,
     rosterTargetSize: rosterTargetSize,

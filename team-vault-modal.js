@@ -299,8 +299,36 @@
   }
 
   function buildVaultLedgerTxs(team) {
+    var contractRef = vaultContractAddress(team);
+    var depositEntries = [];
+    if (window.StarlingTeamVaults && window.StarlingTeamVaults.getVault) {
+      var vault = window.StarlingTeamVaults.getVault(team);
+      (vault.deposits || []).forEach(function (entry, index) {
+        if (!entry) return;
+        var wallet = String(entry.wallet || "wallet");
+        var isAd = wallet.toLowerCase().indexOf("ad") !== -1;
+        var when = entry.at || new Date().toISOString();
+        var txSeed = hash((team.id || "team") + "::deposit::" + when + "::" + index);
+        var txHash = fakeKaspaHex(txSeed, "tx");
+        depositEntries.push({
+          direction: "in",
+          label: isAd
+            ? "Feed ad payment — " + wallet.replace(/^Ad:\s*/i, "")
+            : "Deposit — " + walletLabel(wallet),
+          from: wallet,
+          to: contractRef,
+          kas: Math.max(0, Math.round(Number(entry.amount) || 0)),
+          txHash: txHash,
+          txHashLabel: shortenKaspaHex(txHash),
+          blockHash: fakeKaspaHex(txSeed, "block"),
+          block: formatBlockNumber(txSeed),
+          date: when,
+        });
+      });
+    }
+
     if (isUserCreatedTeam(team)) {
-      return [];
+      return depositEntries;
     }
     var seed = hash((team.id || "team") + "::multisig-ledger");
     var contractRef = vaultContractAddress(team);
@@ -370,20 +398,22 @@
       },
     ];
 
-    return entries.map(function (entry, index) {
-      var txSeed = seed + index * 31;
-      var when = new Date(
-        Date.now() - entry.daysAgo * 86400000 - (entry.hoursAgo || 0) * 3600000
-      );
-      var txHash = fakeKaspaHex(txSeed, "tx");
-      return Object.assign({}, entry, {
-        txHash: txHash,
-        txHashLabel: shortenKaspaHex(txHash),
-        blockHash: fakeKaspaHex(txSeed, "block"),
-        block: formatBlockNumber(txSeed),
-        date: when.toISOString(),
-      });
-    });
+    return depositEntries.concat(
+      entries.map(function (entry, index) {
+        var txSeed = seed + index * 31;
+        var when = new Date(
+          Date.now() - entry.daysAgo * 86400000 - (entry.hoursAgo || 0) * 3600000
+        );
+        var txHash = fakeKaspaHex(txSeed, "tx");
+        return Object.assign({}, entry, {
+          txHash: txHash,
+          txHashLabel: shortenKaspaHex(txHash),
+          blockHash: fakeKaspaHex(txSeed, "block"),
+          block: formatBlockNumber(txSeed),
+          date: when.toISOString(),
+        });
+      })
+    );
   }
 
   function switchVaultHoldingsTab(tabId) {

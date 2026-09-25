@@ -10,6 +10,7 @@
     { id: "software", label: "Software and Coding" },
     { id: "labor", label: "Labor & workplace" },
     { id: "consumer", label: "Consumer & marketplace" },
+    { id: "transport", label: "Taxi & transport" },
     { id: "other", label: "Other" },
   ];
 
@@ -333,7 +334,10 @@
         categories.join(" ") +
         '" data-name="' +
         slugName(team.name) +
-        '">' +
+        '"' +
+        (typeof team.lat === "number" ? ' data-lat="' + team.lat + '"' : "") +
+        (typeof team.lng === "number" ? ' data-lng="' + team.lng + '"' : "") +
+        ">" +
         '<td class="join-team-cell">' +
         '<span class="join-team-name">' +
         team.name +

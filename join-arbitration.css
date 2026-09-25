@@ -132,6 +132,11 @@
   background: #e5e5e5;
 }
 
+.join-tag--transport {
+  color: #0f766e;
+  background: #ccfbf1;
+}
+
 .join-tag--other {
   color: #475569;
   background: #f1f5f9;

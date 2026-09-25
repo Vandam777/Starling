@@ -346,6 +346,188 @@
         },
       ],
     },
+    {
+      id: "safe-arrival-taxi-watch",
+      name: "Safe Arrival Taxi Watch",
+      desc: "Riders and neighborhood volunteers confirm passengers reach their destination, run driver checkups, and keep a shared reputation ledger for local taxi companies.",
+      categories: ["transport", "consumer"],
+      members: 6,
+      rating: 4.6,
+      rank: 17,
+      reviewCount: 54,
+      casesResolved: 187,
+      memberSince: "2021",
+      comments: [
+        {
+          client: "Kingston Night Shift Riders",
+          date: "2026-08",
+          text: "They called to confirm I made it home and documented the driver who took a long cut. Reputation record was updated the same night.",
+        },
+        {
+          client: "Cherry Gardens Taxi Co-op",
+          date: "2026-04",
+          text: "Fair checkup process. Drivers with clean drop-off logs stayed listed; a repeat no-show was stood down.",
+        },
+        {
+          client: "Hospital Shift Share",
+          date: "2025-12",
+          text: "Destination check-ins are simple and take the fear out of late rides. Would use this panel again.",
+        },
+      ],
+    },
+    {
+      id: "night-cab-safety-desk",
+      name: "Night Cab Safety Desk",
+      desc: "Late-night taxi check-ins: destination confirmation, driver ID verification, and rapid review when a fare goes off route or a rider does not arrive.",
+      categories: ["transport", "consumer", "other"],
+      members: 4,
+      rating: 4.5,
+      rank: 18,
+      reviewCount: 41,
+      casesResolved: 132,
+      memberSince: "2022",
+      comments: [
+        {
+          client: "Campus Night Ride Circle",
+          date: "2026-07",
+          text: "They stayed on the line until the driver pulled up at the dorm. Off-route complaint was ruled in two hours.",
+        },
+        {
+          client: "Airport Workers Taxi Pool",
+          date: "2026-01",
+          text: "Clear driver ID check before we got in. Reputation notes on the night fleet actually match what we see on the road.",
+        },
+      ],
+    },
+    {
+      id: "city-taxi-reputation",
+      name: "City Taxi Reputation Co-op",
+      desc: "Taxi companies and rider groups share driver standing, incident reports, and safe-drop records so a banned driver cannot hop to another cab office in the same area.",
+      categories: ["transport", "business", "consumer"],
+      members: 8,
+      rating: 4.4,
+      rank: 19,
+      reviewCount: 36,
+      casesResolved: 164,
+      memberSince: "2020",
+      comments: [
+        {
+          client: "Downtown Yellow Dispatch",
+          date: "2026-06",
+          text: "They kept our company honest without smearing drivers. Shared reputation file stopped a repeat fare-skip from joining a rival stand.",
+        },
+        {
+          client: "Riverside Passenger Watch",
+          date: "2025-11",
+          text: "Incident reports are written in plain language. Passengers and owners both understood the outcome.",
+        },
+      ],
+    },
+    {
+      id: "airport-queue-taxi-neutrals",
+      name: "Airport Queue Taxi Neutrals",
+      desc: "Airport taxi stands: queue order, overcharging, destination safety, and driver fitness checkups before long trips out of the terminal.",
+      categories: ["transport", "consumer"],
+      members: 3,
+      rating: 4.3,
+      rank: 20,
+      reviewCount: 22,
+      casesResolved: 78,
+      memberSince: "2023",
+      comments: [
+        {
+          client: "Terminal 2 Taxi Line",
+          date: "2026-05",
+          text: "Queue-cutting dispute was settled before the next flight wave. Driver still had to complete the destination check.",
+        },
+        {
+          client: "Long-Haul Fare Group",
+          date: "2025-09",
+          text: "Overcharge case referenced the posted airport rate card. We arrived, they confirmed, and the fare was adjusted.",
+        },
+      ],
+    },
+    {
+      id: "nyc-visitor-taxi-watch",
+      name: "NYC Visitor Taxi Watch",
+      desc: "New York travelers and hotel guests: Manhattan hotel-to-airport drops, destination confirmation, and a shared reputation ledger for yellow cabs and livery serving visitors.",
+      categories: ["transport", "consumer"],
+      members: 5,
+      rating: 4.7,
+      rank: 21,
+      reviewCount: 48,
+      casesResolved: 156,
+      memberSince: "2021",
+      city: "New York",
+      lat: 40.758,
+      lng: -73.9855,
+      comments: [
+        {
+          client: "Midtown Hotel Guest Circle",
+          date: "2026-08",
+          text: "They confirmed I reached JFK from a Times Square hotel and flagged a driver who refused the meter. The reputation file was updated before my return trip.",
+        },
+        {
+          client: "Broadway Week Visitors",
+          date: "2026-03",
+          text: "Late show let-out in Manhattan. Checkup was quick and the cab that showed had a clean New York standing.",
+        },
+      ],
+    },
+    {
+      id: "penn-station-traveler-cab",
+      name: "Penn Station Traveler Cab Desk",
+      desc: "Rail and bus arrivals at Penn Station and Port Authority: driver ID checkups before the ride, hotel safe-drop confirmation, and New York driver reputation tracking for out-of-town travelers.",
+      categories: ["transport", "consumer", "other"],
+      members: 4,
+      rating: 4.5,
+      rank: 22,
+      reviewCount: 33,
+      casesResolved: 119,
+      memberSince: "2022",
+      city: "New York",
+      lat: 40.7506,
+      lng: -73.9935,
+      comments: [
+        {
+          client: "Amtrak Weekend Group",
+          date: "2026-07",
+          text: "Got off at Penn with luggage. They verified the driver, then called when we reached the hotel on 34th. Off-route complaint was closed that night.",
+        },
+        {
+          client: "Port Authority Night Arrivals",
+          date: "2026-01",
+          text: "Bus got in after midnight. Driver ID matched the New York reputation list and they confirmed we made it to Harlem.",
+        },
+      ],
+    },
+    {
+      id: "nyc-outer-borough-travelers",
+      name: "NYC Outer-Borough Traveler Safety",
+      desc: "Visitors staying in Brooklyn, Queens, and the Bronx: destination check-ins after the tunnel or bridge, late airport pickups, and local taxi-company reputation so travelers get to their lodging safely.",
+      categories: ["transport", "consumer"],
+      members: 6,
+      rating: 4.4,
+      rank: 23,
+      reviewCount: 29,
+      casesResolved: 98,
+      memberSince: "2023",
+      city: "New York",
+      lat: 40.6928,
+      lng: -73.9903,
+      comments: [
+        {
+          client: "Williamsburg Guest House",
+          date: "2026-06",
+          text: "Airport pickup into Brooklyn. They stayed on until we were at the door and logged a driver who argued the tunnel toll.",
+        },
+        {
+          client: "Astoria Family Visit",
+          date: "2025-12",
+          text: "Queens drop after a long flight. Checkup was plain English and the cab office's standing in the area actually matched what we saw.",
+        },
+      ],
+    },
   ];
 
   var CATEGORY_LABELS = {
@@ -353,6 +535,7 @@
     software: "Software and Coding",
     labor: "Labor & workplace",
     consumer: "Consumer & marketplace",
+    transport: "Taxi & transport",
     other: "Other",
   };
 
@@ -365,6 +548,8 @@
       "Membership votes, role changes, and workplace agreements are weighed against team bylaws.",
     consumer:
       "Refund policies, marketplace rules, and buyer–seller records inform balanced outcomes.",
+    transport:
+      "Safe arrival, driver checkups, and shared reputation records come before fare arguments.",
     other:
       "Community context, shared goals, and prior team decisions shape neutral recommendations.",
   };
@@ -543,6 +728,8 @@
   }
 
   var JOINED_STORAGE_KEY = "starling-user-arbitration-teams";
+  var REMOVED_JOINED_KEY = "starling-removed-arbitration-team-ids";
+  var ORDER_KEY = "starling-user-arbitration-order";
 
   function readJson(key, fallback) {
     try {
@@ -555,9 +742,16 @@
     }
   }
 
+  function persistStore() {
+    if (window.StarlingStore && typeof window.StarlingStore.flush === "function") {
+      window.StarlingStore.flush();
+    }
+  }
+
   function writeJson(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      persistStore();
       return true;
     } catch (err) {
       return false;
@@ -611,6 +805,144 @@
     return JOINED_STORAGE_KEY + ":" + accountId();
   }
 
+  function orderStorageKey() {
+    if (!isSignedIn()) return null;
+    if (isDonovanOwner()) return ORDER_KEY;
+    return ORDER_KEY + ":" + accountId();
+  }
+
+  function readOrderIds() {
+    var key = orderStorageKey();
+    if (!key) return [];
+    var ids = readJson(key, []);
+    if (!Array.isArray(ids)) return [];
+    return ids.filter(Boolean);
+  }
+
+  function writeOrderIds(ids) {
+    var key = orderStorageKey();
+    if (!key) return false;
+    return writeJson(key, ids);
+  }
+
+  function normalizeOrderIds(ids, items) {
+    var have = {};
+    var next = [];
+    (ids || []).forEach(function (id) {
+      if (!id || have[id]) return;
+      var found = (items || []).some(function (item) {
+        return item && item.id === id;
+      });
+      if (!found) return;
+      have[id] = true;
+      next.push(id);
+    });
+    (items || []).forEach(function (item) {
+      if (!item || !item.id || have[item.id]) return;
+      have[item.id] = true;
+      next.push(item.id);
+    });
+    return next;
+  }
+
+  function applyOrder(items) {
+    var list = Array.isArray(items) ? items.slice() : [];
+    var index = {};
+    normalizeOrderIds(readOrderIds(), list).forEach(function (id, i) {
+      index[id] = i;
+    });
+    return list.sort(function (a, b) {
+      var ai = a && a.id != null && index[a.id] != null ? index[a.id] : 9999;
+      var bi = b && b.id != null && index[b.id] != null ? index[b.id] : 9999;
+      return ai - bi;
+    });
+  }
+
+  function dropOrderId(id) {
+    if (!id) return;
+    var current = readOrderIds();
+    var next = current.filter(function (entry) {
+      return entry !== id;
+    });
+    if (next.length !== current.length) writeOrderIds(next);
+  }
+
+  function writeJoinedInOrder(order) {
+    var key = joinedStorageKey();
+    if (!key) return false;
+    var stored = readJson(key, []);
+    if (!Array.isArray(stored)) stored = [];
+    var byId = {};
+    stored.forEach(function (entry) {
+      if (entry && entry.id) byId[entry.id] = entry;
+    });
+    var next = [];
+    var seen = {};
+    (order || []).forEach(function (id) {
+      if (!id || seen[id] || !byId[id]) return;
+      seen[id] = true;
+      next.push(byId[id]);
+    });
+    stored.forEach(function (entry) {
+      if (!entry || !entry.id || seen[entry.id]) return;
+      seen[entry.id] = true;
+      next.push(entry);
+    });
+    return writeJson(key, next);
+  }
+
+  function moveJoinedTeam(id, delta) {
+    if (!id || !delta) return false;
+    var items = getJoinedTeams();
+    var order = normalizeOrderIds(readOrderIds(), items);
+    var i = order.indexOf(id);
+    var j = i + delta;
+    if (i < 0 || j < 0 || j >= order.length) return false;
+    var swap = order[i];
+    order[i] = order[j];
+    order[j] = swap;
+    writeOrderIds(order);
+    return writeJoinedInOrder(order);
+  }
+
+  function readRemovedJoinedIds() {
+    var ids = readJson(REMOVED_JOINED_KEY, []);
+    return Array.isArray(ids) ? ids.filter(Boolean) : [];
+  }
+
+  function isJoinedRemoved(id) {
+    if (!id) return false;
+    return readRemovedJoinedIds().indexOf(id) !== -1;
+  }
+
+  function markJoinedRemoved(id) {
+    if (!id) return;
+    var removed = readRemovedJoinedIds();
+    if (removed.indexOf(id) === -1) {
+      removed.push(id);
+      writeJson(REMOVED_JOINED_KEY, removed);
+    }
+  }
+
+  function clearJoinedRemoved(id) {
+    if (!id) return;
+    var next = readRemovedJoinedIds().filter(function (entry) {
+      return entry !== id;
+    });
+    writeJson(REMOVED_JOINED_KEY, next);
+  }
+
+  function filterRemovedJoined(list) {
+    if (!Array.isArray(list)) return [];
+    var removed = {};
+    readRemovedJoinedIds().forEach(function (id) {
+      if (id) removed[id] = true;
+    });
+    return list.filter(function (entry) {
+      return entry && entry.id && !removed[entry.id];
+    });
+  }
+
   function mergeJoinedLists(lists) {
     var byId = {};
     lists.forEach(function (list) {
@@ -644,7 +976,7 @@
     } catch (err) {
       /* ignore */
     }
-    var merged = mergeJoinedLists(lists);
+    var merged = filterRemovedJoined(mergeJoinedLists(lists));
     writeJson(JOINED_STORAGE_KEY, merged);
     try {
       for (var j = localStorage.length - 1; j >= 0; j--) {
@@ -705,20 +1037,37 @@
     return base;
   }
 
+  function ensureSeedJoined() {
+    if (!isSignedIn()) return;
+    var key = joinedStorageKey();
+    if (!key) return;
+    var list = readJson(key, []);
+    if (!Array.isArray(list)) list = [];
+    var have = {};
+    list.forEach(function (entry) {
+      if (entry && entry.id) have[entry.id] = true;
+    });
+    var added = false;
+    TEAMS.forEach(function (team) {
+      if (!team || !team.id || !team.seedJoined || have[team.id]) return;
+      if (isJoinedRemoved(team.id)) return;
+      var snapshot = snapshotTeam(team, "2026-09-17T00:00:00.000Z");
+      if (!snapshot) return;
+      list.unshift(snapshot);
+      have[team.id] = true;
+      added = true;
+    });
+    if (added) writeJson(key, list);
+  }
+
   function getJoinedTeams() {
     if (isDonovanOwner()) consolidateDonovanJoinedTeams();
+    ensureSeedJoined();
     var key = joinedStorageKey();
     if (!key) return [];
-    var stored = readJson(key, []);
+    var stored = filterRemovedJoined(readJson(key, []));
     if (!Array.isArray(stored)) return [];
-    return stored
-      .map(enrichJoinedTeam)
-      .filter(Boolean)
-      .sort(function (a, b) {
-        var aTime = new Date(a.joinedAt || 0).getTime();
-        var bTime = new Date(b.joinedAt || 0).getTime();
-        return bTime - aTime;
-      });
+    return applyOrder(stored.map(enrichJoinedTeam).filter(Boolean));
   }
 
   function isJoined(id) {
@@ -734,6 +1083,7 @@
     var team =
       typeof teamOrId === "string" ? getById(teamOrId) : teamOrId;
     if (!team || !team.id) return false;
+    clearJoinedRemoved(team.id);
     var key = joinedStorageKey();
     if (!key) return false;
     var list = readJson(key, []);
@@ -768,7 +1118,12 @@
     var next = list.filter(function (entry) {
       return entry && entry.id !== id;
     });
-    if (next.length === list.length) return false;
+    markJoinedRemoved(id);
+    dropOrderId(id);
+    if (next.length === list.length) {
+      persistStore();
+      return true;
+    }
     var saved = writeJson(key, next);
     if (
       saved &&
@@ -802,5 +1157,6 @@
     isJoined: isJoined,
     joinTeam: joinTeam,
     leaveTeam: leaveTeam,
+    moveJoinedTeam: moveJoinedTeam,
   };
 })();

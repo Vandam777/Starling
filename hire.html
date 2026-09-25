@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="top-bar-home.css" />
   <link rel="stylesheet" href="hire.css" />
   <link rel="stylesheet" href="hire-notes.css" />
+  <link rel="stylesheet" href="hire-taxi.css" />
   <link rel="stylesheet" href="business-map.css" />
 </head>
 <body class="portal-page hire-page">
@@ -74,6 +75,13 @@
         </div>
         <p class="hire-product-search-lede" id="hireShopSearchHint">Search a business to see nearby locations, or press <strong>+</strong> to add goods to your list.</p>
       </div>
+      <nav class="hire-quick-search" id="hireQuickSearch" aria-label="Quick searches">
+        <button type="button" data-quick-search="taxi">Taxi</button>
+        <button type="button" data-quick-search="barber">Barber</button>
+        <button type="button" data-quick-search="flour">Flour</button>
+        <button type="button" data-quick-search="bookkeeper">Bookkeeper</button>
+        <button type="button" data-quick-search="plumber">Plumber</button>
+      </nav>
     </header>
 
     <div class="hire-mode-bar">
@@ -107,6 +115,197 @@
 
     <section class="hire-panel" id="hirePostPanel" role="tabpanel" aria-labelledby="hireModePost" hidden>
       <div class="hire-post-layout" id="hireBidServiceFlow" hidden>
+        <section class="hire-taxi" id="hireTaxiStep" hidden aria-labelledby="hireTaxiTitle">
+          <div class="hire-taxi-panel">
+            <p class="hire-bid-step-eyebrow">Step 2</p>
+            <h2 class="hire-taxi-title" id="hireTaxiTitle">Request a taxi</h2>
+            <p class="hire-taxi-city" id="hireTaxiCity">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+              <span id="hireTaxiCityLabel">Detecting your location…</span>
+            </p>
+
+            <div class="taxi-locs">
+              <div class="taxi-loc">
+                <span class="taxi-mark taxi-mark--dot" aria-hidden="true"></span>
+                <div class="taxi-field">
+                  <label class="visually-hidden" for="hireTaxiPickup">Pickup location</label>
+                  <input
+                    type="text"
+                    id="hireTaxiPickup"
+                    class="taxi-input"
+                    placeholder="Pickup location"
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="hireTaxiPickupResults"
+                  />
+                  <button type="button" class="taxi-locate" id="hireTaxiLocate" aria-label="Detect my location">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.1 11.15 20.4 3.15c.72-.34 1.46.4 1.12 1.12l-8 17.3c-.32.7-1.32.62-1.52-.12l-2.05-7.28-7.28-2.05c-.74-.2-.82-1.2-.12-1.52z"/></svg>
+                  </button>
+                  <ul class="taxi-results" id="hireTaxiPickupResults" role="listbox" hidden></ul>
+                </div>
+              </div>
+              <div class="taxi-loc">
+                <span class="taxi-mark taxi-mark--sq" aria-hidden="true"></span>
+                <div class="taxi-field">
+                  <label class="visually-hidden" for="hireTaxiDropoff">Dropoff location</label>
+                  <input
+                    type="text"
+                    id="hireTaxiDropoff"
+                    class="taxi-input"
+                    placeholder="Dropoff location"
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="hireTaxiDropoffResults"
+                  />
+                  <ul class="taxi-results" id="hireTaxiDropoffResults" role="listbox" hidden></ul>
+                </div>
+              </div>
+            </div>
+            <nav class="taxi-places" id="hireTaxiPlaces" aria-label="Dropoff shortcuts">
+              <button type="button" data-taxi-place="home">Home</button>
+              <button type="button" data-taxi-place="market">Supermarket</button>
+              <button type="button" data-taxi-place="university">University</button>
+              <button type="button" data-taxi-place="essex">Essex Market</button>
+              <button type="button" id="hireTaxiSaveHome">Save home</button>
+            </nav>
+            <p class="visually-hidden" id="hireTaxiStatus" role="status"></p>
+
+            <div class="taxi-when" role="group" aria-label="When do you need a ride?">
+              <label class="taxi-when-chip">
+                <span class="taxi-when-chip-label">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm.75-12.5h-1.5v5.25l4.5 2.7.75-1.23-3.75-2.22z"/></svg>
+                  Time
+                </span>
+                <select id="hireTaxiWhen" class="taxi-when-select" aria-label="Pickup time">
+                  <option value="now" selected>Now</option>
+                  <option value="later">Schedule for later</option>
+                </select>
+              </label>
+              <div class="taxi-when-schedule" id="hireTaxiSchedule" hidden>
+                <label class="taxi-when-chip taxi-when-chip--grow">
+                  <span class="visually-hidden">Date</span>
+                  <input type="date" id="hireTaxiDate" class="taxi-when-input" />
+                </label>
+                <label class="taxi-when-chip taxi-when-chip--grow">
+                  <span class="visually-hidden">Clock time</span>
+                  <input type="time" id="hireTaxiClock" class="taxi-when-input" />
+                </label>
+              </div>
+            </div>
+
+            <div class="taxi-rides" id="hireTaxiRides" hidden>
+              <h3 class="taxi-rides-title">Choose a ride</h3>
+              <p class="taxi-rides-lede" id="hireTaxiRidesLede">Select a comfort level to see drivers nearby.</p>
+              <div class="taxi-rides-list" id="hireTaxiRidesList" role="listbox" aria-label="Ride options"></div>
+            </div>
+
+            <div class="taxi-radius">
+              <div class="taxi-radius-head">
+                <p class="taxi-count" id="hireTaxiCount" aria-live="polite">Looking for taxis nearby…</p>
+                <p class="taxi-radius-label">Show taxis within <strong id="hireTaxiRadiusLabel">1 km</strong></p>
+              </div>
+              <label class="visually-hidden" for="hireTaxiRadius">Search radius in kilometers</label>
+              <input
+                type="range"
+                id="hireTaxiRadius"
+                min="0.5"
+                max="8"
+                step="0.1"
+                value="1"
+                aria-valuemin="0.5"
+                aria-valuemax="8"
+                aria-valuenow="1"
+              />
+            </div>
+          </div>
+          <div class="hire-taxi-map" id="hireTaxiMap" role="application" aria-label="Map of taxis near your pickup"></div>
+        </section>
+
+        <section class="hire-taxi-offers" id="hireTaxiOffers" hidden aria-labelledby="hireTaxiOffersTitle">
+          <div class="hire-taxi-offers-head">
+            <p class="hire-bid-step-eyebrow">Step 3</p>
+            <h2 class="hire-taxi-offers-title" id="hireTaxiOffersTitle">Driver offers</h2>
+            <p class="hire-taxi-offers-lede" id="hireTaxiOffersLede">Compare nearby drivers for your ride. Accept an offer or keep browsing.</p>
+            <button type="button" class="btn btn-ghost hire-taxi-offers-back" id="hireTaxiOffersBack">← Change ride</button>
+          </div>
+          <div class="hire-taxi-offers-summary" id="hireTaxiOffersSummary"></div>
+          <ul class="hire-taxi-offers-list" id="hireTaxiOffersList" aria-label="Taxi driver offers"></ul>
+          <p class="hire-taxi-offers-empty" id="hireTaxiOffersEmpty" hidden>No drivers available for this ride yet. Go back and try another option.</p>
+        </section>
+
+        <section class="hire-taxi-contract" id="hireTaxiContract" hidden aria-labelledby="hireTaxiContractStepTitle">
+          <div class="hire-taxi-contract-step">
+            <p class="hire-bid-step-eyebrow">Step 4</p>
+            <h2 class="hire-taxi-offers-title" id="hireTaxiContractStepTitle">Ride contract</h2>
+            <p class="hire-taxi-offers-lede">The driver you accepted is on the way. Review the agreement and sign when you are ready.</p>
+            <button type="button" class="btn btn-ghost hire-taxi-offers-back" id="hireTaxiContractBack">← Driver offers</button>
+          </div>
+
+          <article class="taxi-contract" aria-labelledby="hireTaxiContractDocTitle">
+            <div class="taxi-contract-map-wrap">
+              <div class="taxi-contract-map" id="hireTaxiContractMap" role="application" aria-label="Map of your driver on the way to your pickup"></div>
+              <p class="taxi-contract-eta" id="hireTaxiContractEta" role="status">Calculating the route…</p>
+            </div>
+
+            <header class="taxi-contract-header">
+              <div>
+                <p class="taxi-contract-eyebrow">Agreement</p>
+                <h3 class="taxi-contract-title" id="hireTaxiContractDocTitle">Ride contract</h3>
+                <p class="taxi-contract-summary" id="hireTaxiContractSummary"></p>
+              </div>
+              <div class="taxi-contract-stamps">
+                <p class="taxi-contract-stamp" id="hireTaxiContractAcceptedStamp"></p>
+                <p class="taxi-contract-stamp" id="hireTaxiContractSignedStamp" hidden></p>
+              </div>
+            </header>
+
+            <div class="taxi-contract-body">
+              <section class="taxi-contract-terms" aria-labelledby="hireTaxiContractTermsLabel">
+                <div class="taxi-contract-terms-head">
+                  <p class="taxi-contract-terms-label" id="hireTaxiContractTermsLabel">Agreement terms</p>
+                  <p class="taxi-contract-terms-total" id="hireTaxiContractTotal"></p>
+                </div>
+                <div class="taxi-contract-modules" id="hireTaxiContractModules"></div>
+                <div class="taxi-contract-add" id="hireTaxiContractAdd">
+                  <label class="taxi-contract-add-wait">
+                    <span class="visually-hidden">Add a wait</span>
+                    <select id="hireTaxiContractWait" aria-label="Add a wait">
+                      <option value="">Add wait</option>
+                    </select>
+                  </label>
+                  <button type="button" data-contract-add="leg">Second leg</button>
+                  <button type="button" data-contract-add="stop">Extra stop</button>
+                </div>
+                <p class="taxi-contract-terms-clause" id="hireTaxiContractTermsClause"></p>
+              </section>
+
+              <section class="taxi-contract-signatures" aria-label="Signatures">
+                <article class="taxi-contract-signature">
+                  <p class="taxi-contract-signature-label">Party A — signature</p>
+                  <p class="taxi-contract-signature-party" id="hireTaxiContractSigAName">You</p>
+                  <div class="taxi-contract-pad" id="hireTaxiContractPadA">
+                    <p class="taxi-contract-sign-script" id="hireTaxiContractSignA" hidden></p>
+                    <p class="taxi-contract-sign-placeholder" id="hireTaxiContractSignAPlaceholder">Awaiting signature</p>
+                  </div>
+                  <button type="button" class="btn btn-primary taxi-contract-sign-btn" id="hireTaxiContractSign">Sign now</button>
+                </article>
+                <article class="taxi-contract-signature">
+                  <p class="taxi-contract-signature-label">Party B — signature</p>
+                  <p class="taxi-contract-signature-party" id="hireTaxiContractSigBName">Driver</p>
+                  <div class="taxi-contract-pad is-signed">
+                    <p class="taxi-contract-sign-script" id="hireTaxiContractSignB"></p>
+                  </div>
+                  <p class="taxi-contract-signature-status">Signed with this offer</p>
+                </article>
+              </section>
+            </div>
+          </article>
+        </section>
+
         <form class="hire-job-form" id="hireJobForm">
           <div class="hire-bid-step-head" id="hireBidStep2Wrap" aria-labelledby="hireBidStep2Title">
             <p class="hire-bid-step-eyebrow">Step 2</p>
@@ -523,6 +722,7 @@
   <script src="hire-pro-files.js"></script>
   <script src="hire-favorites.js"></script>
   <script src="hire-rentals-data.js?v=rental-photos"></script>
+  <script src="hire-taxi.js"></script>
   <script src="hire.js"></script>
 </body>
 </html>

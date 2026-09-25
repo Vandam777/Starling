@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="top-bar-home.css" />
   <link rel="stylesheet" href="my-teams.css" />
-  <link rel="stylesheet" href="team-settings-hub.css" />
+  <link rel="stylesheet" href="team-settings-hub.css?v=list-order" />
 </head>
 <body class="my-teams-page team-settings-hub-page">
   <div class="top-bar my-teams-top-bar">
@@ -31,7 +31,8 @@
     <header class="my-teams-header">
       <a class="team-settings-hub-back" href="my-teams.html">&larr; Back to My Teams</a>
       <h1 class="team-settings-hub-title">Team settings</h1>
-      <p class="team-settings-hub-intro">Choose a team to edit its name, mission, ranks, and visibility.</p>
+      <p class="team-settings-hub-intro">Choose a team to edit its name, mission, ranks, and visibility. Use the arrows to set the order they appear on My Teams.</p>
+      <p class="team-settings-hub-flash" id="team-settings-hub-flash" role="status" hidden></p>
     </header>
 
     <section class="my-teams-panel" aria-labelledby="team-settings-hub-section-title">
@@ -40,6 +41,7 @@
         <div class="my-teams-list-columns team-settings-hub-list-columns" id="team-settings-hub-list-header" aria-hidden="true">
           <span class="my-teams-col-team">Team</span>
           <span class="my-teams-col-rank">Rank</span>
+          <span class="team-settings-hub-col-order">Order</span>
           <span class="team-settings-hub-col-settings">Settings</span>
         </div>
         <ul class="my-teams-list" id="team-settings-hub-list" role="list"></ul>
@@ -67,7 +69,7 @@
   <script src="top-bar-home.js"></script>
   <script src="credibility-stars.js"></script>
   <script src="session.js"></script>
-  <script src="user-teams.js"></script>
-  <script src="team-settings-hub.js"></script>
+  <script src="user-teams.js?v=icon-photo"></script>
+  <script src="team-settings-hub.js?v=icon-photo"></script>
 </body>
 </html>

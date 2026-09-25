@@ -79,11 +79,37 @@
   width: 100%;
 }
 
+.my-teams-heading-block {
+  min-width: 0;
+}
+
 .my-teams-heading {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--mt-text);
+}
+
+.my-teams-heading-lead {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--mt-muted);
+  line-height: 1.35;
+}
+
+.my-teams-grid--daos {
+  grid-template-columns:
+    minmax(0, 1.35fr)
+    6.5rem
+    5.5rem
+    7.5rem
+    minmax(8.5rem, 0.9fr);
+}
+
+.my-teams-avatar--dao {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111;
 }
 
 .my-teams-settings {
@@ -238,8 +264,8 @@
   max-width: 5.5rem;
 }
 
-.my-teams-row-type {
-  max-width: 6.75rem;
+.my-teams-grid--daos .my-teams-row-type {
+  max-width: 7.5rem;
 }
 
 .my-teams-rank-label,
@@ -278,6 +304,7 @@
   border-radius: 50%;
   font-size: 1rem;
   line-height: 1;
+  overflow: hidden;
 }
 
 .my-teams-avatar--arbitration {

@@ -302,15 +302,31 @@
     return next;
   }
 
+  function readRemovedTeamIds() {
+    try {
+      var raw = localStorage.getItem("starling-removed-team-ids");
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
   function hydrateShippedLayouts() {
     var payload = shippedPayload();
     if (!payload) return { applied: false, boards: 0, teams: 0 };
+
+    var removed = {};
+    readRemovedTeamIds().forEach(function (id) {
+      if (id) removed[id] = true;
+    });
 
     var appliedBoards = 0;
     Object.keys(payload.whiteboards || {}).forEach(function (key) {
       var parts = String(key).split(":");
       if (parts.length < 2) return;
       var teamId = parts[0];
+      if (removed[teamId]) return;
       var priorityId = parts.slice(1).join(":");
       var storeKey = whiteboardStoreKey(teamId, priorityId);
       var shipped = cloneJson(payload.whiteboards[key]);
@@ -354,18 +370,26 @@
     });
     var changedTeams = 0;
     shippedTeams.forEach(function (shippedTeam) {
-      if (!shippedTeam || !shippedTeam.id) return;
+      if (!shippedTeam || !shippedTeam.id || removed[shippedTeam.id]) return;
       var merged = mergeShippedTeam(byId[shippedTeam.id], shippedTeam);
       if (merged !== byId[shippedTeam.id]) changedTeams += 1;
       byId[shippedTeam.id] = merged;
     });
-    var nextTeams = Object.keys(byId).map(function (id) {
-      return byId[id];
-    });
+    var nextTeams = Object.keys(byId)
+      .map(function (id) {
+        return byId[id];
+      })
+      .filter(function (team) {
+        return team && team.id && !removed[team.id];
+      });
     writeJson("starling-user-teams", nextTeams);
-    var canonical = readJson("starling-user-teams-canonical", []);
+    var canonical = asArray(readJson("starling-user-teams-canonical", [])).filter(function (team) {
+      return team && team.id && !removed[team.id];
+    });
     if (!canonical.length || boardRichnessFromTeams(canonical) < boardRichnessFromTeams(nextTeams)) {
       writeJson("starling-user-teams-canonical", nextTeams);
+    } else {
+      writeJson("starling-user-teams-canonical", canonical);
     }
     return { applied: true, boards: appliedBoards, teams: changedTeams };
   }

@@ -79,6 +79,39 @@
   white-space: nowrap;
 }
 
+.hire-quick-search {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.55rem;
+  max-width: 640px;
+  margin: 0.85rem auto 0;
+}
+
+.hire-quick-search button {
+  margin: 0;
+  padding: 0.2rem 0.15rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.hire-quick-search button:hover,
+.hire-quick-search button:focus-visible {
+  color: #49eacb;
+  outline: none;
+}
+
+.hire-quick-search button.is-active {
+  color: #49eacb;
+}
+
 .hire-product-search {
   max-width: 520px;
   margin: 0 auto;

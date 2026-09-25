@@ -46,6 +46,7 @@
   background: var(--pastel-lilac);
   font-size: 1.75rem;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .account-header-text {
