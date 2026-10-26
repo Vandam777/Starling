@@ -1093,11 +1093,43 @@
     };
   }
 
+  function alignArbitrationPanelMembers(room, group) {
+    var panelSize =
+      typeof group.members === "number" && group.members > 0
+        ? Math.round(group.members)
+        : 0;
+    if (!panelSize || !room) return;
+    if (!Array.isArray(room.members)) room.members = [];
+    if (room.members.length < panelSize) {
+      var rebuilt = buildArbitrationRoomFromGroup(
+        Object.assign({}, group, {
+          members: panelSize,
+          joinedAt: room.joinedAt || group.joinedAt,
+        })
+      );
+      var have = {};
+      room.members.forEach(function (member) {
+        if (member && member.id) have[member.id] = true;
+      });
+      if (rebuilt && Array.isArray(rebuilt.members)) {
+        rebuilt.members.forEach(function (member) {
+          if (room.members.length >= panelSize) return;
+          if (!member || !member.id || have[member.id]) return;
+          room.members.push(member);
+          have[member.id] = true;
+        });
+      }
+    }
+    room.memberCount = room.members.length;
+    room.maxMembers = Math.max(room.maxMembers || 0, room.members.length);
+  }
+
   function syncRoomFieldsFromGroup(room, group) {
     if (!room || !group) return room;
     room.name = group.name || room.name;
     room.groupName = group.name || room.groupName;
     if (group.desc) room.mission = group.desc;
+    alignArbitrationPanelMembers(room, group);
     room.arbitrationMeta = {
       rating: group.rating,
       rank: group.rank,

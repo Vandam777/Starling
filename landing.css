@@ -127,11 +127,17 @@ a {
 
 .landing-nav a {
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.landing-nav a:not(.landing-nav-cta):hover {
+.landing-nav a:not(.landing-nav-cta):hover,
+.landing-nav a[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: 0.2rem;
+}
+
+.landing-nav a[aria-current="page"] {
+  font-weight: 700;
 }
 
 .landing-nav-cta {
@@ -641,4 +647,122 @@ a {
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+
+.flock-controls {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+.flock-controls-tab {
+  pointer-events: auto;
+  align-self: center;
+  margin: 0;
+  padding: 0.75rem 0.4rem;
+  border: 1px solid #000;
+  border-right: none;
+  background: #fff;
+  color: #000;
+  font: 600 0.68rem/1 var(--landing-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  cursor: pointer;
+}
+
+.flock-controls-tab:hover,
+.flock-controls.is-open .flock-controls-tab {
+  background: #49eacb;
+}
+
+.flock-controls-panel {
+  pointer-events: auto;
+  width: min(300px, calc(100vw - 2.75rem));
+  height: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: 1rem 1rem 1.5rem;
+  border-left: 1px solid #000;
+  background: #fff;
+  color: #000;
+  box-shadow: -12px 0 28px rgba(0, 0, 0, 0.08);
+}
+
+.flock-controls-panel[hidden] {
+  display: none;
+}
+
+.flock-controls-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.flock-controls-head h2 {
+  margin: 0;
+  font-family: var(--landing-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.flock-controls-reset {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font: 600 0.72rem/1 var(--landing-sans);
+  cursor: pointer;
+}
+
+.flock-controls-reset:hover {
+  background: #49eacb;
+}
+
+.flock-controls-note {
+  margin: 0 0 0.9rem;
+  color: var(--landing-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.flock-controls-group {
+  margin: 0.85rem 0 0.45rem;
+  color: var(--landing-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.flock-controls-group:first-child {
+  margin-top: 0;
+}
+
+.flock-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.6rem;
+  margin: 0 0 0.7rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.flock-field output {
+  font-variant-numeric: tabular-nums;
+}
+
+.flock-field input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: #000;
 }

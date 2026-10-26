@@ -1066,11 +1066,192 @@ body.taxi-dragging-pin .taxi-you::before {
   margin: 0;
 }
 
+.taxi-contract-routes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-top: 0.4rem;
+}
+
+.taxi-contract-route {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.05rem 0.45rem;
+  margin: 0;
+  padding: 0.32rem 0.4rem;
+  border: 1px solid #e4e4e7;
+  cursor: pointer;
+}
+
+.taxi-contract-route.is-selected {
+  border-color: #111;
+}
+
+.taxi-contract-route input {
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin: 0.15rem 0 0;
+  accent-color: #000;
+}
+
+.taxi-contract-route-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111;
+}
+
+.taxi-contract-route-streets {
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  color: #52525b;
+}
+
 .taxi-contract-terms-clause {
   margin: 0.35rem 0 0;
   font-size: 0.6875rem;
   line-height: 1.3;
   color: #a1a1aa;
+}
+
+.taxi-contract-arbitration {
+  padding: 0.4rem 0.5rem 0.42rem;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+}
+
+.taxi-contract-arbitration-title {
+  margin: 0;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+
+.taxi-contract-arbitration-lede {
+  margin: 0.08rem 0 0.28rem;
+  font-size: 0.625rem;
+  line-height: 1.25;
+  color: #71717a;
+}
+
+.taxi-contract-arb-mode {
+  padding: 0.28rem 0.4rem 0.3rem;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+}
+
+.taxi-contract-arb-mode-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  max-width: 8.75rem;
+  margin: 0 auto 0.08rem;
+}
+
+.taxi-contract-arb-mode-label {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #404040;
+}
+
+.taxi-contract-arb-mode-label.is-active {
+  color: #6b21a8;
+}
+
+.taxi-contract-arb-slider {
+  display: block;
+  width: 8.75rem;
+  max-width: 100%;
+  height: 0.15rem;
+  margin: 0 auto 0.16rem;
+  accent-color: #000;
+  cursor: pointer;
+}
+
+.taxi-contract-arb-hint {
+  margin: 0;
+  font-size: 0.625rem;
+  line-height: 1.25;
+  color: #6b6280;
+}
+
+.taxi-contract-arb-expertise {
+  margin: 0.1rem 0 0;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #000;
+}
+
+.taxi-contract-arb-expertise[hidden],
+.taxi-contract-arb-parties[hidden] {
+  display: none;
+}
+
+.taxi-contract-arb-parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.taxi-contract-arb-col-label {
+  margin: 0 0 0.2rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #000;
+}
+
+.taxi-contract-arb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  max-height: 7.25rem;
+  padding: 0.28rem;
+  border: 1px solid #f0f0f0;
+  background: #fcfbff;
+  overflow-y: auto;
+}
+
+.taxi-contract-arb-option {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.12rem 0.18rem;
+  font-size: 0.6875rem;
+  color: #374151;
+  cursor: pointer;
+}
+
+.taxi-contract-arb-option:hover {
+  background: #fafafa;
+}
+
+.taxi-contract-arb-checkbox {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: #000;
+}
+
+.taxi-contract-arb-option-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.taxi-contract-arb-option-rating {
+  flex-shrink: 0;
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: #b45309;
 }
 
 .taxi-contract-terms-grid {

@@ -193,7 +193,7 @@
       "</h2>" +
       (compact
         ? ""
-        : '<p class="hire-pro-folder-lede">Store documents, PDFs, videos, and other media for this worker.</p>') +
+        : '<p class="hire-pro-folder-lede">Store documents, PDFs, videos, and other media for this profile.</p>') +
       "</div>" +
       '<button type="button" class="btn btn-primary hire-pro-folder-add" id="hireProFolderAdd">Add files</button>' +
       '<input type="file" id="hireProFolderInput" class="visually-hidden" multiple accept="' +

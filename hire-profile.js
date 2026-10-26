@@ -23,11 +23,13 @@
       dev: "Development & tech",
       writing: "Writing & content",
       business: "Business & finance",
+      banking: "Banking & loans",
       legal: "Legal & compliance",
       home: "Home & local services",
       food: "Food & hospitality",
       farm: "Farm & equipment",
       education: "Training & coaching",
+      other: "Other",
     };
     return categories[id] || id;
   }
@@ -114,23 +116,44 @@
       '<p class="hire-profile-bio">' +
       escapeHtml(pro.bio) +
       "</p>" +
-      '<p class="hire-profile-stats"><strong>$' +
-      pro.rate +
-      "/hr</strong> · " +
-      pro.rating.toFixed(1) +
-      " ★ (" +
-      pro.reviews +
-      " reviews) · " +
-      escapeHtml(categoryLabel(pro.category)) +
-      "</p>" +
-      '<ul class="hire-pro-skills">' +
-      skills +
-      "</ul>" +
-      '<div class="hire-profile-actions">' +
-      '<a class="btn btn-primary" href="' +
-      escapeHtml(messageUrl()) +
-      '">Send message</a>' +
-      "</div>" +
+      (pro.kind === "organization"
+        ? '<p class="hire-profile-stats">Company · ' +
+          escapeHtml(pro.network || "Kaspa") +
+          " · " +
+          escapeHtml(categoryLabel(pro.category)) +
+          "</p>" +
+          '<ul class="hire-org-services">' +
+          (pro.services || [])
+            .map(function (service) {
+              return (
+                "<li><a href=\"" +
+                escapeHtml(service.href) +
+                "\" target=\"_blank\" rel=\"noopener noreferrer\">" +
+                escapeHtml(service.name) +
+                "</a><p>" +
+                escapeHtml(service.detail) +
+                "</p></li>"
+              );
+            })
+            .join("") +
+          "</ul>"
+        : '<p class="hire-profile-stats"><strong>$' +
+          pro.rate +
+          "/hr</strong> · " +
+          pro.rating.toFixed(1) +
+          " ★ (" +
+          pro.reviews +
+          " reviews) · " +
+          escapeHtml(categoryLabel(pro.category)) +
+          "</p>" +
+          '<ul class="hire-pro-skills">' +
+          skills +
+          "</ul>" +
+          '<div class="hire-profile-actions">' +
+          '<a class="btn btn-primary" href="' +
+          escapeHtml(messageUrl()) +
+          '">Send message</a>' +
+          "</div>") +
       "</div>";
 
     document.title = pro.name + " — Starling Hire";

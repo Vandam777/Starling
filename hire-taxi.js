@@ -77,9 +77,12 @@
   var contractYouMarker = null;
   var contractRouteLine = null;
   var contractRouteCasing = null;
+  var contractAgreedLine = null;
+  var contractAgreedCasing = null;
   var contractTimer = 0;
   var contractTrip = null;
   var contractFetchToken = 0;
+  var routeFetchToken = 0;
   var contractAcceptedAt = {};
   var contractSignedAt = {};
   var contractAddons = {};
@@ -1263,7 +1266,7 @@
 
   function addonState(offerId) {
     if (!contractAddons[offerId]) {
-      contractAddons[offerId] = { wait: 0, stops: [], leg: null };
+      contractAddons[offerId] = { wait: 0, stops: [], leg: null, route: null };
     }
     return contractAddons[offerId];
   }
@@ -1310,6 +1313,218 @@
         .join("") +
       "</dl>"
     );
+  }
+
+  function tripEndpoints() {
+    return {
+      from: (contractContext && contractContext.pickup) || pickup,
+      to: (contractContext && contractContext.dropoff) || dropoff,
+    };
+  }
+
+  function streetSummary(route) {
+    var names = [];
+    var seen = {};
+    (route.legs || []).forEach(function (leg) {
+      (leg.steps || []).forEach(function (step) {
+        var name = String(step.name || "").trim();
+        if (!name || seen[name]) return;
+        seen[name] = true;
+        names.push(name);
+      });
+    });
+    return names.slice(0, 4).join(", ");
+  }
+
+  function clearAgreedRoute() {
+    if (!contractMap) return;
+    if (contractAgreedLine) {
+      contractMap.removeLayer(contractAgreedLine);
+      contractAgreedLine = null;
+    }
+    if (contractAgreedCasing) {
+      contractMap.removeLayer(contractAgreedCasing);
+      contractAgreedCasing = null;
+    }
+  }
+
+  function drawAgreedRoute(coords) {
+    if (!contractMap || !coords || coords.length < 2) {
+      clearAgreedRoute();
+      return;
+    }
+    clearAgreedRoute();
+    contractAgreedCasing = L.polyline(coords, {
+      color: "#fff",
+      weight: 8,
+      opacity: 0.95,
+      interactive: false,
+    }).addTo(contractMap);
+    contractAgreedLine = L.polyline(coords, {
+      color: "#111",
+      weight: 4,
+      opacity: 0.95,
+      dashArray: "7 6",
+      interactive: false,
+    }).addTo(contractMap);
+    var bounds = L.latLngBounds(coords);
+    if (pickup) bounds.extend([pickup.lat, pickup.lng]);
+    if (contractTrip && contractTrip.coords) {
+      contractTrip.coords.forEach(function (pair) {
+        bounds.extend(pair);
+      });
+    }
+    contractMap.fitBounds(bounds.pad(0.16), { animate: false, maxZoom: 15, padding: [18, 18] });
+  }
+
+  function selectedRouteOption(route) {
+    if (!route || !route.selected || !route.options) return null;
+    for (var i = 0; i < route.options.length; i++) {
+      if (route.options[i].id === route.selected) return route.options[i];
+    }
+    return null;
+  }
+
+  function syncAgreedRoute(route) {
+    var chosen = selectedRouteOption(route);
+    if (!chosen) {
+      clearAgreedRoute();
+      return;
+    }
+    drawAgreedRoute(chosen.coords);
+  }
+
+  function routeModuleHtml(route, dropoffLabel) {
+    var body = "";
+    if (!route.ready) {
+      body =
+        '<p class="taxi-contract-module-note">' +
+        escapeHtml(route.note || "Finding routes from pickup to dropoff…") +
+        "</p>";
+    } else if (!route.options.length) {
+      body =
+        '<p class="taxi-contract-module-note">No street route was found. Set a pickup and dropoff, then try again.</p>';
+    } else {
+      body =
+        '<div class="taxi-contract-routes" role="radiogroup" aria-label="Agreed route">' +
+        route.options
+          .map(function (option) {
+            var selected = option.id === route.selected;
+            return (
+              '<label class="taxi-contract-route' +
+              (selected ? " is-selected" : "") +
+              '">' +
+              '<input type="radio" name="taxi-agreed-route" data-route-choice value="' +
+              escapeHtml(option.id) +
+              '"' +
+              (selected ? " checked" : "") +
+              " />" +
+              '<span class="taxi-contract-route-title">' +
+              escapeHtml(option.title) +
+              " · " +
+              escapeHtml(option.minutes + " min · " + formatKm(option.km)) +
+              "</span>" +
+              (option.streets
+                ? '<span class="taxi-contract-route-streets">' +
+                  escapeHtml(option.streets) +
+                  "</span>"
+                : "") +
+              "</label>"
+            );
+          })
+          .join("") +
+        "</div>" +
+        '<p class="taxi-contract-module-note">The driver agrees to stay on the route you select' +
+        (dropoffLabel && dropoffLabel !== "Not set"
+          ? ", through to " + escapeHtml(dropoffLabel)
+          : "") +
+        ". It stays on the map until you arrive.</p>";
+    }
+    return (
+      '<article class="taxi-contract-module">' +
+      '<header class="taxi-contract-module-head">' +
+      "<h4>Agreed route</h4>" +
+      "<p>Included</p></header>" +
+      body +
+      '<button type="button" class="taxi-contract-module-remove" data-contract-remove="route">Remove</button>' +
+      "</article>"
+    );
+  }
+
+  function applyRouteOptions(offerId, options, note) {
+    var add = addonState(offerId);
+    if (!add.route) return;
+    add.route.ready = true;
+    add.route.note = note || "";
+    add.route.options = options;
+    if (!add.route.selected && options.length) add.route.selected = options[0].id;
+    if (contractOffer && contractOffer.id === offerId) {
+      renderContractTerms(contractOffer, contractContext);
+      syncAgreedRoute(add.route);
+    }
+  }
+
+  function openRouteChoices(offer) {
+    var add = addonState(offer.id);
+    if (add.route) return;
+    var ends = tripEndpoints();
+    if (!ends.from || !ends.to) {
+      add.route = {
+        ready: true,
+        note: "Set a pickup and a dropoff before choosing the route.",
+        options: [],
+        selected: null,
+      };
+      renderContractTerms(offer, contractContext);
+      return;
+    }
+    add.route = { ready: false, note: "", options: [], selected: null };
+    renderContractTerms(offer, contractContext);
+    var token = ++routeFetchToken;
+    var url =
+      OSRM +
+      ends.from.lng +
+      "," +
+      ends.from.lat +
+      ";" +
+      ends.to.lng +
+      "," +
+      ends.to.lat +
+      "?overview=full&geometries=geojson&alternatives=2&steps=true";
+    fetch(url, { headers: { Accept: "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("route");
+        return res.json();
+      })
+      .then(function (data) {
+        if (token !== routeFetchToken) return;
+        var titles = ["Fastest", "Main alternate", "Other streets"];
+        var options = ((data && data.routes) || [])
+          .map(function (route, index) {
+            var line = route.geometry;
+            if (!line || !line.coordinates || line.coordinates.length < 2) return null;
+            return {
+              id: "route-" + index,
+              title: titles[index] || "Route " + (index + 1),
+              minutes: Math.max(1, Math.round((route.duration || 0) / 60)),
+              km: (route.distance || 0) / 1000,
+              streets: streetSummary(route),
+              coords: line.coordinates.map(function (pair) {
+                return [pair[1], pair[0]];
+              }),
+            };
+          })
+          .filter(Boolean);
+        applyRouteOptions(offer.id, options, "");
+      })
+      .catch(function () {
+        if (token !== routeFetchToken) return;
+        applyRouteOptions(
+          offer.id,
+          [],
+          "The street route could not be loaded. Try again in a moment."
+        );
+      });
   }
 
   function renderContractTerms(offer, context) {
@@ -1403,10 +1618,14 @@
         '<button type="button" class="taxi-contract-module-remove" data-contract-remove="leg">Remove</button>' +
         "</article>";
     }
+    if (add.route) {
+      html += routeModuleHtml(add.route, dropoffLabel);
+    }
     if (modules) modules.innerHTML = html;
     if (clause) {
-      clause.textContent =
-        "The driver will travel to the pickup shown on the map. Added waits, stops, and legs are part of this fare. Either party may cancel before the driver arrives at the pickup.";
+      clause.textContent = add.route && add.route.selected
+        ? "The driver agrees to follow the route you choose, from pickup to dropoff. That path stays on the map for the whole trip. Added waits, stops, and legs are part of this fare. Either party may cancel before the driver arrives at the pickup."
+        : "The driver will travel to the pickup shown on the map. Added waits, stops, and legs are part of this fare. Either party may cancel before the driver arrives at the pickup.";
     }
     if (totalEl) totalEl.textContent = "Total " + formatMoney(contractTotal(offer));
     if (waitSelect) {
@@ -1438,6 +1657,73 @@
         " · " +
         when;
     }
+    syncAgreedRoute(add);
+  }
+
+  function syncTaxiArbitrationMode() {
+    var slider = $("hireTaxiContractArbSlider");
+    if (!slider) return;
+    var level = Math.max(0, Math.min(100, parseInt(slider.value, 10) || 0));
+    var auto = level > 0;
+    slider.setAttribute("aria-valuenow", String(level));
+    var manualLabel = $("hireTaxiContractArbManualLabel");
+    var autoLabel = $("hireTaxiContractArbAutoLabel");
+    if (manualLabel) manualLabel.classList.toggle("is-active", !auto);
+    if (autoLabel) autoLabel.classList.toggle("is-active", auto);
+    var hint = $("hireTaxiContractArbHint");
+    if (hint) {
+      hint.textContent = auto
+        ? "An arbitrator matching this agreement’s expertise will be assigned privately."
+        : "Select trusted arbitration teams below.";
+    }
+    var expertise = $("hireTaxiContractArbExpertise");
+    if (expertise) expertise.hidden = !auto;
+    var parties = $("hireTaxiContractArbParties");
+    if (parties) parties.hidden = auto;
+  }
+
+  function taxiArbitrationGroups() {
+    var data = window.StarlingArbitrationTeams;
+    if (!data || !data.teams) return [];
+    return data.teams.filter(function (team) {
+      if (data.teamHasCategory) return data.teamHasCategory(team, "transport");
+      return (team.categories || []).indexOf("transport") !== -1;
+    });
+  }
+
+  function renderTaxiArbitrationGroups() {
+    var groups = taxiArbitrationGroups();
+    [
+      ["hireTaxiContractArbPartyA", "a"],
+      ["hireTaxiContractArbPartyB", "b"],
+    ].forEach(function (pair) {
+      var container = $(pair[0]);
+      if (!container || container.dataset.ready === "1") return;
+      container.innerHTML = groups
+        .map(function (team) {
+          var rating =
+            typeof team.rating === "number" ? team.rating.toFixed(1) + " ★" : "";
+          return (
+            '<label class="taxi-contract-arb-option">' +
+            '<input type="checkbox" class="taxi-contract-arb-checkbox" data-party="' +
+            pair[1] +
+            '" value="' +
+            escapeHtml(team.id) +
+            '" />' +
+            '<span class="taxi-contract-arb-option-name">' +
+            escapeHtml(team.name) +
+            "</span>" +
+            (rating
+              ? '<span class="taxi-contract-arb-option-rating">' +
+                escapeHtml(rating) +
+                "</span>"
+              : "") +
+            "</label>"
+          );
+        })
+        .join("");
+      container.dataset.ready = "1";
+    });
   }
 
   function fillContract(offer, context) {
@@ -1736,6 +2022,7 @@
       if (pickup) bounds.extend([pickup.lat, pickup.lng]);
       contractMap.fitBounds(bounds.pad(0.18), { animate: false, maxZoom: 16, padding: [18, 18] });
     }
+    if (contractOffer) syncAgreedRoute(addonState(contractOffer.id).route);
     var started = window.performance.now();
     contractTimer = window.setInterval(function () {
       if (!contractActive || !contractTrip) return;
@@ -2001,6 +2288,12 @@
     }
     var sign = $("hireTaxiContractSign");
     if (sign) sign.addEventListener("click", signContract);
+    var arbSlider = $("hireTaxiContractArbSlider");
+    if (arbSlider) {
+      arbSlider.addEventListener("input", syncTaxiArbitrationMode);
+      renderTaxiArbitrationGroups();
+      syncTaxiArbitrationMode();
+    }
     var waitSelect = $("hireTaxiContractWait");
     if (waitSelect) {
       waitSelect.addEventListener("change", function () {
@@ -2015,8 +2308,11 @@
         var btn = e.target.closest("[data-contract-add]");
         if (!btn || !contractOffer) return;
         var add = addonState(contractOffer.id);
-        if (btn.getAttribute("data-contract-add") === "leg") {
+        var kind = btn.getAttribute("data-contract-add");
+        if (kind === "leg") {
           if (!add.leg) add.leg = { to: "" };
+        } else if (kind === "route") {
+          openRouteChoices(contractOffer);
         } else {
           add.stops.push({ id: "stop-" + Date.now(), place: "" });
         }
@@ -2032,12 +2328,24 @@
         var kind = btn.getAttribute("data-contract-remove");
         if (kind === "wait") add.wait = 0;
         else if (kind === "leg") add.leg = null;
-        else {
+        else if (kind === "route") {
+          routeFetchToken += 1;
+          add.route = null;
+          clearAgreedRoute();
+        } else {
           var stopId = btn.getAttribute("data-stop-id");
           add.stops = add.stops.filter(function (stop) {
             return stop.id !== stopId;
           });
         }
+        renderContractTerms(contractOffer, contractContext);
+      });
+      modules.addEventListener("change", function (e) {
+        var choice = e.target.closest("[data-route-choice]");
+        if (!choice || !contractOffer) return;
+        var add = addonState(contractOffer.id);
+        if (!add.route) return;
+        add.route.selected = choice.value;
         renderContractTerms(contractOffer, contractContext);
       });
       modules.addEventListener("input", function (e) {

@@ -452,7 +452,7 @@
       name: "NYC Visitor Taxi Watch",
       desc: "New York travelers and hotel guests: Manhattan hotel-to-airport drops, destination confirmation, and a shared reputation ledger for yellow cabs and livery serving visitors.",
       categories: ["transport", "consumer"],
-      members: 5,
+      members: 35,
       rating: 4.7,
       rank: 21,
       reviewCount: 48,

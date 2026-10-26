@@ -81,6 +81,7 @@
         <button type="button" data-quick-search="flour">Flour</button>
         <button type="button" data-quick-search="bookkeeper">Bookkeeper</button>
         <button type="button" data-quick-search="plumber">Plumber</button>
+        <button type="button" data-quick-search="loans">Loans</button>
       </nav>
     </header>
 
@@ -279,8 +280,45 @@
                   </label>
                   <button type="button" data-contract-add="leg">Second leg</button>
                   <button type="button" data-contract-add="stop">Extra stop</button>
+                  <button type="button" data-contract-add="route">Choose route</button>
                 </div>
                 <p class="taxi-contract-terms-clause" id="hireTaxiContractTermsClause"></p>
+              </section>
+
+              <section class="taxi-contract-arbitration" aria-labelledby="hireTaxiContractArbTitle">
+                <p class="taxi-contract-arbitration-title" id="hireTaxiContractArbTitle">Dispute resolution</p>
+                <p class="taxi-contract-arbitration-lede">Choose trusted panels, or auto-assign by expertise.</p>
+                <div class="taxi-contract-arb-mode">
+                  <div class="taxi-contract-arb-mode-labels">
+                    <span class="taxi-contract-arb-mode-label taxi-contract-arb-mode-label--manual" id="hireTaxiContractArbManualLabel">Manual</span>
+                    <span class="taxi-contract-arb-mode-label taxi-contract-arb-mode-label--auto is-active" id="hireTaxiContractArbAutoLabel">Auto by expertise</span>
+                  </div>
+                  <input
+                    type="range"
+                    class="taxi-contract-arb-slider"
+                    id="hireTaxiContractArbSlider"
+                    min="0"
+                    max="100"
+                    value="100"
+                    step="1"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="100"
+                    aria-label="Dispute resolution mode"
+                  />
+                  <p class="taxi-contract-arb-hint" id="hireTaxiContractArbHint">An arbitrator matching this agreement’s expertise will be assigned privately.</p>
+                  <p class="taxi-contract-arb-expertise" id="hireTaxiContractArbExpertise">Matching expertise: Taxi &amp; transport</p>
+                </div>
+                <div class="taxi-contract-arb-parties" id="hireTaxiContractArbParties" hidden>
+                  <div class="taxi-contract-arb-col">
+                    <p class="taxi-contract-arb-col-label">Party A panels</p>
+                    <div class="taxi-contract-arb-list" id="hireTaxiContractArbPartyA" role="group" aria-label="Party A trusted taxi arbitration groups"></div>
+                  </div>
+                  <div class="taxi-contract-arb-col">
+                    <p class="taxi-contract-arb-col-label">Party B panels</p>
+                    <div class="taxi-contract-arb-list" id="hireTaxiContractArbPartyB" role="group" aria-label="Party B trusted taxi arbitration groups"></div>
+                  </div>
+                </div>
               </section>
 
               <section class="taxi-contract-signatures" aria-label="Signatures">
@@ -721,7 +759,8 @@
   <script src="hire-notes.js"></script>
   <script src="hire-pro-files.js"></script>
   <script src="hire-favorites.js"></script>
-  <script src="hire-rentals-data.js?v=rental-photos"></script>
+  <script src="hire-rentals-data.js?v=rental-photos-2"></script>
+  <script src="arbitration-teams-data.js"></script>
   <script src="hire-taxi.js"></script>
   <script src="hire.js"></script>
 </body>

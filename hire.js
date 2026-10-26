@@ -9,6 +9,7 @@
     { id: "dev", label: "Development & tech" },
     { id: "writing", label: "Writing & content" },
     { id: "business", label: "Business & finance" },
+    { id: "banking", label: "Banking & loans" },
     { id: "legal", label: "Legal & compliance" },
     { id: "home", label: "Home & local services" },
     { id: "food", label: "Food & hospitality" },
@@ -586,6 +587,173 @@
       distanceKm: 9.4,
       avatar: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=120&h=120&fit=crop&q=80",
       bio: "Repair, install, and haul-away in one call. Team-friendly invoicing for co-op kitchens and rental properties.",
+    },
+    {
+      id: "org-kaspacom",
+      kind: "organization",
+      name: "KaspaCom",
+      mark: "KC",
+      network: "Kaspa",
+      title: "Company on Kaspa — loans, swaps, wallet, and token tools",
+      category: "banking",
+      skills: ["Loans", "Banking", "Lending", "Borrowing", "Token swaps", "Kaspa"],
+      services: [
+        {
+          name: "Loans",
+          detail:
+            "Supply assets or borrow against collateral. KaspaCom describes this as a non-custodial lending market on Kaspa layer 2.",
+          href: "https://defi.kaspa.com/lending/dashboard",
+        },
+        {
+          name: "Token swaps",
+          detail: "Trade tokens through liquidity pools on KaspaCom DeFi.",
+          href: "https://defi.kaspa.com/",
+        },
+        {
+          name: "Wallet, launchpad, NFTs, and names",
+          detail:
+            "KaspaCom also publishes a web wallet, the LFG.KASPA launchpad, an NFT marketplace, and KNS domain names.",
+          href: "https://kaspa.com/",
+        },
+      ],
+      bio: "Community platform for the Kaspa network. Starling only links to KaspaCom’s public apps. Loans and trades settle on their protocol.",
+    },
+    {
+      id: "org-kaskad",
+      kind: "organization",
+      name: "Kaskad",
+      mark: "KK",
+      network: "Kaspa",
+      title: "Company on Kaspa — collateralized loans and liquidity",
+      category: "banking",
+      skills: ["Loans", "Banking", "Lending", "Borrowing", "Liquidity", "Kaspa"],
+      services: [
+        {
+          name: "Loans",
+          detail:
+            "Supply assets, borrow against collateral, and join on-chain liquidity markets. Kaskad runs on Igra, an EVM layer anchored to Kaspa, and is operated by POW Incentives S.A.",
+          href: "https://docs.kaskad.app/docs",
+        },
+      ],
+      bio: "Lending protocol for Kaspa. Interest, collateral, and liquidations are enforced by Kaskad’s contracts, not by Starling.",
+    },
+    {
+      id: "org-zealous",
+      kind: "organization",
+      name: "Zealous Swap",
+      mark: "ZS",
+      network: "Kaspa",
+      title: "Company on Kaspa — token swaps and on-chain auctions",
+      category: "banking",
+      skills: ["Token swaps", "Trading", "Liquidity", "Kaspa"],
+      services: [
+        {
+          name: "Token swaps",
+          detail:
+            "Trade on a Kaspa exchange with liquidity pools, flash swaps, and an insurance fund.",
+          href: "https://www.zealousswap.com/",
+        },
+        {
+          name: "Auctions",
+          detail:
+            "Zealous Auction Protocol collects bids on-chain and settles them at one clearing price.",
+          href: "https://www.zealousswap.com/",
+        },
+      ],
+      bio: "Kaspa exchange built by Louis Saad, Ramy Lahoud, and their contractors. Swaps happen in Zealous Swap pools.",
+    },
+    {
+      id: "org-kaspium",
+      kind: "organization",
+      name: "Kaspium",
+      mark: "KP",
+      network: "Kaspa",
+      title: "Company on Kaspa — self-custodial wallet",
+      category: "banking",
+      skills: ["Wallet", "Payments", "Send and receive", "Kaspa"],
+      services: [
+        {
+          name: "Wallet",
+          detail:
+            "Create or import a wallet, send and receive KAS, and check balances. Published by Andromeda Software SRL. Keys stay on the device.",
+          href: "https://play.google.com/store/apps/details?id=io.kaspium.kaspiumwallet",
+        },
+      ],
+      bio: "Mobile wallet for the Kaspa network. Starling does not hold the keys or the balance.",
+    },
+    {
+      id: "org-igra",
+      kind: "organization",
+      name: "Igra Labs",
+      mark: "IG",
+      network: "Kaspa",
+      title: "Company on Kaspa — smart contracts and KAS bridging",
+      category: "banking",
+      skills: ["Smart contracts", "Bridge", "Kaspa", "Banking"],
+      services: [
+        {
+          name: "Igra network",
+          detail:
+            "EVM network anchored to Kaspa. Ethereum-style smart contracts run here, and Kaspa’s proof-of-work orders the transactions.",
+          href: "https://igralabs.com/",
+        },
+        {
+          name: "Bridge",
+          detail:
+            "Wrap KAS from Kaspa into iKAS on Igra, and withdraw iKAS back to Kaspa. Igra’s network docs point to this bridge.",
+          href: "https://ikas.katbridge.com/",
+        },
+        {
+          name: "Smart contracts",
+          detail:
+            "Deploy a Solidity or Vyper contract with Hardhat or Foundry. Confirmations are typically under a second.",
+          href: "https://igra-labs.gitbook.io/igralabs-docs/quickstart/deploy-your-first-contract",
+        },
+        {
+          name: "Explorer",
+          detail: "Look up Igra transactions, addresses, and contracts.",
+          href: "https://explorer.igralabs.com",
+        },
+      ],
+      bio: "Igra Labs runs the contract layer on Kaspa. Kaskad, Zealous Swap, and KaspaCom DeFi settle there. Starling only links to Igra’s public sites.",
+    },
+    {
+      id: "org-kasia",
+      kind: "organization",
+      name: "Kasia",
+      mark: "KA",
+      network: "Kaspa",
+      title: "Company on Kaspa — encrypted wallet-to-wallet messages",
+      category: "other",
+      skills: ["Messaging", "Payments", "Kaspa"],
+      services: [
+        {
+          name: "Private messages",
+          detail:
+            "Encrypted messages between Kaspa wallets, with no phone number or email account. Built by K-Kluster.",
+          href: "https://kasia.fyi/",
+        },
+      ],
+      bio: "Messaging app carried on Kaspa. Kasia says it does not store private keys or read message contents.",
+    },
+    {
+      id: "org-kachat",
+      kind: "organization",
+      name: "KaChat",
+      mark: "CH",
+      network: "Kaspa",
+      title: "Company on Kaspa — private chat and KAS payments",
+      category: "other",
+      skills: ["Messaging", "Payments", "Kaspa", "Send and receive"],
+      services: [
+        {
+          name: "Private messages and payments",
+          detail:
+            "End-to-end encrypted chat, plus KAS transfers that can include an encrypted payment note. Payloads ride in Kaspa transactions.",
+          href: "https://kachat.app/",
+        },
+      ],
+      bio: "Chat and payments on Kaspa. Message text is encrypted before it leaves the device. Transfer amounts stay visible on-chain.",
     },
   ];
 
@@ -3368,6 +3536,19 @@
   function proAvatarImgHtml(pro, extraClass, size) {
     var px = size || 52;
     var className = "hire-pro-avatar" + (extraClass ? " " + extraClass : "");
+    if (isOrganization(pro)) {
+      return (
+        '<span class="' +
+        className +
+        ' hire-pro-avatar--org" style="width:' +
+        px +
+        "px;height:" +
+        px +
+        'px" aria-hidden="true">' +
+        escapeHtml(pro.mark || pro.name.charAt(0)) +
+        "</span>"
+      );
+    }
     var fallback = proAvatarFallback(pro.id);
     return (
       '<img class="' +
@@ -3387,12 +3568,23 @@
 
   function matchesQuery(pro, q) {
     if (!q) return true;
+    var serviceText = (pro.services || [])
+      .map(function (service) {
+        return service.name + " " + service.detail;
+      })
+      .join(" ");
     var hay = (
       pro.name +
       " " +
       pro.title +
       " " +
+      (pro.bio || "") +
+      " " +
       pro.skills.join(" ") +
+      " " +
+      serviceText +
+      " " +
+      (pro.network || "") +
       " " +
       categoryLabel(pro.category)
     ).toLowerCase();
@@ -3418,28 +3610,28 @@
         sorted.sort(function (a, b) {
           var fav = favoriteCmp(a, b);
           if (fav) return fav;
-          return b.rating - a.rating || b.reviews - a.reviews;
+          return (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0);
         });
         break;
       case "rate-low":
         sorted.sort(function (a, b) {
           var fav = favoriteCmp(a, b);
           if (fav) return fav;
-          return a.rate - b.rate;
+          return (a.rate || 0) - (b.rate || 0);
         });
         break;
       case "rate-high":
         sorted.sort(function (a, b) {
           var fav = favoriteCmp(a, b);
           if (fav) return fav;
-          return b.rate - a.rate;
+          return (b.rate || 0) - (a.rate || 0);
         });
         break;
       default:
         sorted.sort(function (a, b) {
           var fav = favoriteCmp(a, b);
           if (fav) return fav;
-          return b.rating * b.reviews - a.rating * a.reviews;
+          return (b.rating || 0) * (b.reviews || 0) - (a.rating || 0) * (a.reviews || 0);
         });
     }
     return sorted;
@@ -3557,6 +3749,42 @@
     return "";
   }
 
+  function isOrganization(pro) {
+    return !!(pro && pro.kind === "organization");
+  }
+
+  function availabilityLabel(list) {
+    var companies = 0;
+    list.forEach(function (pro) {
+      if (isOrganization(pro)) companies += 1;
+    });
+    var people = list.length - companies;
+    var parts = [];
+    if (companies) {
+      parts.push(companies + (companies === 1 ? " company" : " companies"));
+    }
+    if (people) {
+      parts.push(people + (people === 1 ? " professional" : " professionals"));
+    }
+    return parts.join(" · ") + " available";
+  }
+
+  function orgServicesHtml(pro) {
+    return (pro.services || [])
+      .map(function (service) {
+        return (
+          "<li><a href=\"" +
+          escapeHtml(service.href) +
+          "\" target=\"_blank\" rel=\"noopener noreferrer\">" +
+          escapeHtml(service.name) +
+          "</a><p>" +
+          escapeHtml(service.detail) +
+          "</p></li>"
+        );
+      })
+      .join("");
+  }
+
   function proCardHtml(pro) {
     var skills = pro.skills
       .map(function (s) {
@@ -3591,30 +3819,36 @@
       '<p class="hire-pro-title">' +
       escapeHtml(pro.title) +
       "</p>" +
-      '<div class="hire-pro-rating" aria-label="Rating ' +
-      pro.rating +
-      ' out of 5">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>' +
-      pro.rating.toFixed(1) +
-      " (" +
-      pro.reviews +
-      ")" +
-      "</div>" +
+      (isOrganization(pro)
+        ? '<p class="hire-pro-org">Company · ' + escapeHtml(pro.network || "Kaspa") + "</p>"
+        : '<div class="hire-pro-rating" aria-label="Rating ' +
+          pro.rating +
+          ' out of 5">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>' +
+          pro.rating.toFixed(1) +
+          " (" +
+          pro.reviews +
+          ")" +
+          "</div>") +
       "</div></div>" +
       '<ul class="hire-pro-skills">' +
       skills +
       "</ul>" +
       '<div class="hire-pro-foot">' +
-      '<div class="hire-pro-rate"><strong>$' +
-      pro.rate +
-      "/hr</strong> starting at</div>" +
+      (isOrganization(pro)
+        ? '<div class="hire-pro-rate"><strong>Open on their site</strong></div>'
+        : '<div class="hire-pro-rate"><strong>$' + pro.rate + "/hr</strong> starting at</div>") +
       '<div class="hire-pro-actions">' +
       '<button type="button" class="btn btn-ghost hire-view-btn" data-pro-id="' +
       escapeHtml(pro.id) +
       '">Profile</button>' +
-      '<button type="button" class="btn btn-primary hire-contact-btn" data-pro-id="' +
-      escapeHtml(pro.id) +
-      '">Contact</button>' +
+      (isOrganization(pro) && pro.services && pro.services[0]
+        ? '<a class="btn btn-primary" href="' +
+          escapeHtml(pro.services[0].href) +
+          '" target="_blank" rel="noopener noreferrer">Open service</a>'
+        : '<button type="button" class="btn btn-primary hire-contact-btn" data-pro-id="' +
+          escapeHtml(pro.id) +
+          '">Contact</button>') +
       "</div></div></li>"
     );
   }
@@ -3724,8 +3958,7 @@
         (workerCount === 1 ? "" : "s") +
         " shown";
     } else {
-      els.summary.textContent =
-        workerCount + " professional" + (workerCount === 1 ? "" : "s") + " available";
+      els.summary.textContent = availabilityLabel(split.rest);
     }
 
     if (visibleCount === 0) {
@@ -3789,14 +4022,23 @@
       "<p>" +
       escapeHtml(pro.bio) +
       "</p>" +
-      '<p><strong>$' +
-      pro.rate +
-      "/hr</strong> · " +
-      pro.rating.toFixed(1) +
-      " â˜… · " +
-      escapeHtml(categoryLabel(pro.category)) +
-      "</p>" +
-      '<button type="button" class="btn btn-primary" id="dialogContactBtn">Send message</button>' +
+      (isOrganization(pro)
+        ? '<p class="hire-pro-org">Company · ' +
+          escapeHtml(pro.network || "Kaspa") +
+          " · " +
+          escapeHtml(categoryLabel(pro.category)) +
+          "</p>" +
+          '<ul class="hire-org-services">' +
+          orgServicesHtml(pro) +
+          "</ul>"
+        : '<p><strong>$' +
+          pro.rate +
+          "/hr</strong> · " +
+          pro.rating.toFixed(1) +
+          " ★ · " +
+          escapeHtml(categoryLabel(pro.category)) +
+          "</p>" +
+          '<button type="button" class="btn btn-primary" id="dialogContactBtn">Send message</button>') +
       "</div>";
 
     els.dialog.showModal();
@@ -4658,12 +4900,7 @@
     return "Small";
   }
 
-  function rentalImageFallbackUrl(listing) {
-    return "https://picsum.photos/seed/" + encodeURIComponent(listing.id) + "/480/300";
-  }
-
   function rentalListingCardHtml(listing) {
-    var fallback = rentalImageFallbackUrl(listing);
     return (
       '<li class="hire-rental-card" data-rental-id="' +
       escapeHtml(listing.id) +
@@ -4673,9 +4910,7 @@
       escapeHtml(listing.image) +
       '" alt="' +
       escapeHtml(listing.title) +
-      '" width="320" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' +
-      escapeHtml(fallback) +
-      '\';" />' +
+      '" width="320" height="200" loading="lazy" decoding="async" />' +
       '<span class="hire-rental-size hire-rental-size--' +
       escapeHtml(listing.size) +
       '">' +
@@ -5312,13 +5547,20 @@
   }
 
   function proMapDetailHtml(pro) {
+    var lead = isOrganization(pro)
+      ? "Company · " + (pro.network || "Kaspa")
+      : "$" + pro.rate + "/hr · " + pro.rating.toFixed(1) + " ★";
+    var access =
+      isOrganization(pro) && pro.services && pro.services[0]
+        ? '<br><a href="' +
+          escapeHtml(pro.services[0].href) +
+          '" target="_blank" rel="noopener noreferrer">Open service</a>'
+        : "";
     return (
-      "$" +
-      pro.rate +
-      "/hr · " +
-      pro.rating.toFixed(1) +
-      " â˜… · " +
+      escapeHtml(lead) +
+      " · " +
       escapeHtml(categoryLabel(pro.category)) +
+      access +
       '<br><a href="' +
       escapeHtml(proProfileUrl(pro.id)) +
       '">View profile</a>'
@@ -6701,27 +6943,33 @@
       '<p class="hire-pro-title">' +
       escapeHtml(pro.title) +
       "</p>" +
-      '<div class="hire-pro-rating" aria-label="Rating ' +
-      pro.rating +
-      ' out of 5">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>' +
-      pro.rating.toFixed(1) +
-      " (" +
-      pro.reviews +
-      ")" +
-      "</div>" +
+      (isOrganization(pro)
+        ? '<p class="hire-pro-org">Company · ' + escapeHtml(pro.network || "Kaspa") + "</p>"
+        : '<div class="hire-pro-rating" aria-label="Rating ' +
+          pro.rating +
+          ' out of 5">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>' +
+          pro.rating.toFixed(1) +
+          " (" +
+          pro.reviews +
+          ")" +
+          "</div>") +
       "</div></div>" +
       '<div class="hire-pro-foot">' +
-      '<div class="hire-pro-rate"><strong>$' +
-      pro.rate +
-      "/hr</strong></div>" +
+      (isOrganization(pro)
+        ? '<div class="hire-pro-rate"><strong>Open on their site</strong></div>'
+        : '<div class="hire-pro-rate"><strong>$' + pro.rate + "/hr</strong></div>") +
       '<div class="hire-pro-actions">' +
       '<a class="btn btn-ghost" href="' +
       escapeHtml(proProfileUrl(pro.id)) +
       '">Profile</a>' +
-      '<a class="btn btn-primary" href="' +
-      escapeHtml(proMessageUrl(pro.id)) +
-      '">Contact</a>' +
+      (isOrganization(pro) && pro.services && pro.services[0]
+        ? '<a class="btn btn-primary" href="' +
+          escapeHtml(pro.services[0].href) +
+          '" target="_blank" rel="noopener noreferrer">Open service</a>'
+        : '<a class="btn btn-primary" href="' +
+          escapeHtml(proMessageUrl(pro.id)) +
+          '">Contact</a>') +
       "</div></div></li>"
     );
   }

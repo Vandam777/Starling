@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="starling-store.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Become a seller on Starling. Offer a skill, sell as a company, or rent tools, vehicles, and equipment to teams and neighbors."
+  />
+  <title>Become a seller — Starling</title>
+  <link rel="icon" href="assets/starling-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&family=UnifrakturMaguntia&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="landing.css" />
+  <link rel="stylesheet" href="become-seller.css" />
+</head>
+<body class="landing-page seller-page">
+  <header class="landing-header">
+    <div class="landing-header-inner">
+      <a class="landing-brand" href="./landing.html" aria-label="Starling home">
+        <img src="assets/starling-profile-128.png" alt="" width="44" height="44" />
+        <span class="landing-brand-name">Starling</span>
+      </a>
+
+      <nav class="landing-nav" aria-label="Main navigation">
+        <a href="./index.html">The Commons</a>
+        <a href="./teams.html">Find a team</a>
+        <a href="./become-a-seller.html" aria-current="page">Become a seller</a>
+        <a class="landing-nav-cta top-bar-link top-bar-link--sign-in" href="./auth.html#signin">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="seller-hero" aria-labelledby="seller-title">
+      <div class="seller-wrap">
+        <p class="landing-eyebrow">Become a seller</p>
+        <h1 id="seller-title">Turn what you know how to do into work people can find.</h1>
+        <p class="seller-lede">
+          Starling Hire is where teams and neighbors look for help. Offer a skill under your own name, sell as a company, or rent out something you already own.
+        </p>
+        <div class="landing-actions">
+          <a class="landing-button landing-button--primary" href="./hire.html#offer">
+            Create your profile
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="landing-button landing-button--quiet" href="./hire.html">Browse open work</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="seller-section" aria-labelledby="paths-title">
+      <div class="seller-wrap">
+        <h2 id="paths-title">Three ways to sell</h2>
+        <p class="seller-section-lede">
+          The same marketplace covers a person, a business, and a rental yard. Pick the shape that matches the work.
+        </p>
+        <div class="seller-paths">
+          <article class="seller-path">
+            <p class="seller-kicker">Your skill</p>
+            <h3>Offer a service</h3>
+            <p>
+              A designer, developer, baker, electrician, bookkeeper, or coach lists a profile with a rate, skills, and a short description of the work. Teams browse that profile, send a message, or nominate you onto a hiring board.
+            </p>
+            <p>
+              You can take direct hires, place bids on posted jobs, or do both. A bid names your price and your timeline.
+            </p>
+          </article>
+          <article class="seller-path">
+            <p class="seller-kicker">Your business</p>
+            <h3>Sell as a company</h3>
+            <p>
+              A shop, crew, or firm uses the business name. The profile lists every service the company performs, and reviews stay on the company. A team hiring a shared kitchen hires the appliance shop, and the shop sends the tech.
+            </p>
+            <p>
+              Companies also sell goods in Shopping and list machines in Rentals. One business can repair, sell parts, and rent the equipment.
+            </p>
+          </article>
+          <article class="seller-path">
+            <p class="seller-kicker">Your gear</p>
+            <h3>Rent what you own</h3>
+            <p>
+              Tools, trailers, trucks, machinery, and event gear are listed by the day or by the trip. A neighbor can list a drill for the weekend. A yard can list an excavator with a pickup address.
+            </p>
+            <p>
+              Renters search the map, compare day rates, and see who owns the item. You keep the property. They pay for the time.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="seller-section seller-section--roles" aria-labelledby="roles-title">
+      <div class="seller-wrap">
+        <h2 id="roles-title">Examples of the work</h2>
+        <p class="seller-section-lede">
+          These are the kinds of roles already on Starling Hire. Rates are the ranges sellers use on their profiles and listings.
+        </p>
+
+        <div class="seller-roles" data-seller-roles>
+          <div class="seller-tabs" role="tablist" aria-label="Example roles">
+            <button type="button" class="seller-tab" role="tab" id="tab-design" aria-selected="true" aria-controls="panel-design" tabindex="0">Design &amp; creative</button>
+            <button type="button" class="seller-tab" role="tab" id="tab-trades" aria-selected="false" aria-controls="panel-trades" tabindex="-1">Trades &amp; home</button>
+            <button type="button" class="seller-tab" role="tab" id="tab-food" aria-selected="false" aria-controls="panel-food" tabindex="-1">Food &amp; hospitality</button>
+            <button type="button" class="seller-tab" role="tab" id="tab-business" aria-selected="false" aria-controls="panel-business" tabindex="-1">Business &amp; finance</button>
+            <button type="button" class="seller-tab" role="tab" id="tab-farm" aria-selected="false" aria-controls="panel-farm" tabindex="-1">Farm &amp; equipment</button>
+            <button type="button" class="seller-tab" role="tab" id="tab-company" aria-selected="false" aria-controls="panel-company" tabindex="-1">Companies</button>
+            <button type="button" class="seller-tab" role="tab" id="tab-rentals" aria-selected="false" aria-controls="panel-rentals" tabindex="-1">Rentals</button>
+          </div>
+
+          <div class="seller-panel" role="tabpanel" id="panel-design" aria-labelledby="tab-design">
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Hourly</span></p>
+              <h3>Brand &amp; logo designer for co-ops and small teams</h3>
+              <p class="seller-role-rate">$65/hr</p>
+              <p>Logo, brand guide, and social kits for a group that needs a shared look and is ready to hire one designer.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Project</span></p>
+              <h3>Video editor for campaigns &amp; fundraisers</h3>
+              <p class="seller-role-rate">Project fee</p>
+              <p>Cuts a finished film from footage a team already shot. Useful when the campaign has a date and no staff editor.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Hourly</span></p>
+              <h3>Full-stack developer — web apps &amp; integrations</h3>
+              <p class="seller-role-rate">$85/hr</p>
+              <p>Builds the app a team will actually use: membership, payments, and the connections to tools they already run.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Project</span></p>
+              <h3>WordPress &amp; Shopify developer</h3>
+              <p class="seller-role-rate">Project fee</p>
+              <p>Stands up a shop or a simple site for a market, a co-op, or a company that sells goods on Starling.</p>
+            </article>
+          </div>
+
+          <div class="seller-panel" role="tabpanel" id="panel-trades" aria-labelledby="tab-trades" hidden>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Hourly</span></p>
+              <h3>Licensed electrician — residential &amp; barn wiring</h3>
+              <p class="seller-role-rate">Trade rate</p>
+              <p>New circuits, barn hookups, and seasonal power for a home or a building a team shares.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Shop rate</span></p>
+              <h3>Refrigerator &amp; freezer repair for homes and cafés</h3>
+              <p class="seller-role-rate">$74/hr + trip charge</p>
+              <p>A family shop with a stocked van. The company profile covers households and neighborhood cafés, with maintenance plans for shared kitchens.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Shop rate</span></p>
+              <h3>Full-service appliance repair, install &amp; haul-away</h3>
+              <p class="seller-role-rate">$80/hr</p>
+              <p>Repair, installation, water-line hookups, and haul-away on one company invoice. Built for co-op kitchens and rental properties.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Visit</span></p>
+              <h3>Plumber for homes and shared buildings</h3>
+              <p class="seller-role-rate">Visit rate</p>
+              <p>Leaks, fixtures, and the small jobs a team building postpones until someone is on site.</p>
+            </article>
+          </div>
+
+          <div class="seller-panel" role="tabpanel" id="panel-food" aria-labelledby="tab-food" hidden>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Project or shift</span></p>
+              <h3>Pastry chef — cakes, bread, and plated desserts</h3>
+              <p class="seller-role-rate">Shift rate</p>
+              <p>Custom cakes, bread, and celebration desserts for a counter, a wedding, or a team dinner.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Event</span></p>
+              <h3>Executive chef for catering, pop-ups, and counter service</h3>
+              <p class="seller-role-rate">Event fee</p>
+              <p>Runs the kitchen when a team is feeding a crowd and needs a menu, a crew plan, and service on the day.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Day rate</span></p>
+              <h3>Counter staff trainer &amp; front-of-house lead</h3>
+              <p class="seller-role-rate">Day rate</p>
+              <p>Trains the people at the counter before a shop opens: tickets, greeting, and the rush.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Ongoing</span></p>
+              <h3>Head baker — production scheduling &amp; recipe scaling</h3>
+              <p class="seller-role-rate">$52/hr</p>
+              <p>Builds the daily bake sheet and trains a two-person bench. The role is the schedule, the recipes, and the crew.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Shift</span></p>
+              <h3>Baker assistant — dough prep, scaling &amp; oven loading</h3>
+              <p class="seller-role-rate">Shift rate</p>
+              <p>The hands on the bench: scaling, mixing, and loading. A bakery hires this role beside a head baker.</p>
+            </article>
+          </div>
+
+          <div class="seller-panel" role="tabpanel" id="panel-business" aria-labelledby="tab-business" hidden>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Monthly</span></p>
+              <h3>Bookkeeper for small businesses &amp; buying clubs</h3>
+              <p class="seller-role-rate">Monthly</p>
+              <p>Closes the books for a shop or a buying club. One person, a clear rate, and a profile teams can nominate.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Retainer</span></p>
+              <h3>Bookkeeping firm for teams with shared accounts</h3>
+              <p class="seller-role-rate">Retainer</p>
+              <p>Payroll, vendor bills, and books that more than one treasurer touches. The firm is the seller. Staff stay behind the company name.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Matter</span></p>
+              <h3>Employment &amp; small-business attorney</h3>
+              <p class="seller-role-rate">Matter fee</p>
+              <p>Contracts and hiring questions for a team bringing on its first workers or writing a vendor agreement.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Project</span></p>
+              <h3>Grant writer &amp; nonprofit copywriter</h3>
+              <p class="seller-role-rate">Project fee</p>
+              <p>Applications and the public language around them, for a team raising money for a shared project.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Protocol</span></p>
+              <h3>Kaspa companies — loans, swaps, and wallets</h3>
+              <p class="seller-role-rate">On their network</p>
+              <p>Companies such as KaspaCom, Kaskad, and Zealous Swap list lending, token swaps, and wallet tools. Starling links to their public apps. The protocol settles the transaction.</p>
+            </article>
+          </div>
+
+          <div class="seller-panel" role="tabpanel" id="panel-farm" aria-labelledby="tab-farm" hidden>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Seasonal</span></p>
+              <h3>Farm equipment mechanic &amp; seasonal maintenance</h3>
+              <p class="seller-role-rate">Seasonal rate</p>
+              <p>Gets machines ready when the season starts. The hire is the skill, for as many days as the equipment needs.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>$240/day</span></p>
+              <h3>Farm tractor — 45 HP, from an ag rental yard</h3>
+              <p class="seller-role-rate">$240/day</p>
+              <p>The company owns the tractor. A team rents the day, picks it up, and sends it back. A mechanic can be arranged with the same yard.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Sale or rent</span></p>
+              <h3>Equipment dealer — implements, attachments, used machines</h3>
+              <p class="seller-role-rate">Quote</p>
+              <p>An implement dealer lists machines for sale in Shopping and the same fleet for rent. Buyers see a business, a location, and a seller type of Business.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Session</span></p>
+              <h3>Facilitation &amp; team leadership coach</h3>
+              <p class="seller-role-rate">Session rate</p>
+              <p>Helps a new team run a meeting, choose a decision, and leave with owners for the work.</p>
+            </article>
+          </div>
+
+          <div class="seller-panel" role="tabpanel" id="panel-company" aria-labelledby="tab-company" hidden>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Services</span></p>
+              <h3>Appliance shop with a van fleet</h3>
+              <p class="seller-role-rate">Shop rate</p>
+              <p>The listing name is the shop. Services are separate lines: repair, install, water line, haul-away. Teams with a shared kitchen hire the company once.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Goods</span></p>
+              <h3>Store, market, or wholesaler</h3>
+              <p class="seller-role-rate">Product prices</p>
+              <p>Shopping is for businesses and for individuals. A supermarket, farmer’s market, or equipment dealer shows up as a Business seller, with a location inside the search radius.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Rentals</span></p>
+              <h3>Rental yard that also sends a crew</h3>
+              <p class="seller-role-rate">Day rate</p>
+              <p>EarthWorks-style yards list the excavator. Celebration Tents lists the tent and the setup. The company can rent the thing and sell the labor around it.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Retainer</span></p>
+              <h3>Firm on a monthly account</h3>
+              <p class="seller-role-rate">Retainer</p>
+              <p>Bookkeeping, legal, and maintenance companies take ongoing work. The profile says the company wants direct hires, bids, or both.</p>
+            </article>
+          </div>
+
+          <div class="seller-panel" role="tabpanel" id="panel-rentals" aria-labelledby="tab-rentals" hidden>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Tools</span></p>
+              <h3>Cordless drill &amp; bit kit</h3>
+              <p class="seller-role-rate">$15/day</p>
+              <p>A neighbor lists a tool for a weekend. Small rentals live beside the heavy equipment, with an owner name and a pickup area.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Individual</span><span>Tools</span></p>
+              <h3>Pressure washer — 3000 PSI</h3>
+              <p class="seller-role-rate">$32/day</p>
+              <p>A one-day job for siding, equipment, or a shared building. Returned the same evening.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Vehicles</span></p>
+              <h3>Pickup truck</h3>
+              <p class="seller-role-rate">$95/day</p>
+              <p>A truck rental company lists the pickup when a team is moving materials and does not own one.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Equipment</span></p>
+              <h3>Mini excavator — 1.7 ton</h3>
+              <p class="seller-role-rate">$275/day</p>
+              <p>A yard lists the machine, the class, and where to pick it up. Distance on the map is part of the listing.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Events</span></p>
+              <h3>Party tent — 20×40 ft</h3>
+              <p class="seller-role-rate">$225/day</p>
+              <p>An event company lists the tent. Delivery and setup can be a second line on the same company profile.</p>
+            </article>
+            <article class="seller-role">
+              <p class="seller-role-meta"><span>Company</span><span>Events</span></p>
+              <h3>PA speaker system — 500W</h3>
+              <p class="seller-role-rate">$55/day</p>
+              <p>Sound for a meeting, a market, or a fundraiser. A stage company can also list the concert rig at a higher day rate.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seller-section" id="companies" aria-labelledby="company-title">
+      <div class="seller-wrap seller-split">
+        <div>
+          <p class="landing-eyebrow">Selling as a company</p>
+          <h2 id="company-title">The business is the seller.</h2>
+          <p class="seller-section-lede">
+            Use the company name on the profile. Describe the services the crew actually performs, and say whether the company wants direct hires, bids, or both.
+          </p>
+          <ol class="seller-steps">
+            <li>
+              <strong>Name the business.</strong>
+              The profile reads as the shop or the firm. People on the crew can still keep their own profiles for work they take personally.
+            </li>
+            <li>
+              <strong>Split the services.</strong>
+              Repair, install, and haul-away are separate lines, so a team can see the scope before they nominate the company.
+            </li>
+            <li>
+              <strong>Add goods when you sell them.</strong>
+              Shopping lists stores, markets, wholesalers, and dealers. Mark the seller as a business so the shop sits with other companies.
+            </li>
+            <li>
+              <strong>Add rentals when you have a yard.</strong>
+              The same company can fix a machine, sell the part, and rent a replacement for the day.
+            </li>
+            <li>
+              <strong>Keep one record.</strong>
+              Teams nominate the company onto a hiring board or accept its bid. The invoice and the review stay on that profile.
+            </li>
+          </ol>
+        </div>
+        <aside class="seller-aside" aria-labelledby="company-examples-title">
+          <h3 id="company-examples-title">Company examples</h3>
+          <ul class="seller-examples">
+            <li>
+              <span>Appliance shop</span>
+              Vans, a shop rate, and a trip charge. Homes, cafés, and co-op kitchens hire the company.
+            </li>
+            <li>
+              <span>Bookkeeping firm</span>
+              A retainer for payroll and shared books when a team needs a firm.
+            </li>
+            <li>
+              <span>Ag rental yard</span>
+              Tractors and implements by the day, with a mechanic the yard can send along.
+            </li>
+            <li>
+              <span>Event company</span>
+              Tents, sound, and a setup crew. The rental and the labor belong to one seller.
+            </li>
+            <li>
+              <span>Kaspa company</span>
+              Loans, swaps, and wallets listed as organizations. Starling points to the public app.
+            </li>
+          </ul>
+          <a class="landing-button landing-button--quiet" href="./hire.html#products">See company sellers</a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="seller-section" id="rentals" aria-labelledby="rental-title">
+      <div class="seller-wrap">
+        <p class="landing-eyebrow">Renting</p>
+        <h2 id="rental-title">List the thing. Keep the thing.</h2>
+        <p class="seller-section-lede">
+          A rental is time on something you still own. The listing carries a title, a day rate or a trip rate, the owner, and a pickup area. Renters filter by what they need and sort by distance.
+        </p>
+        <div class="seller-rental-grid">
+          <article>
+            <h3>Tools &amp; hardware</h3>
+            <p>Drills, ladders, mowers, pressure washers. Often an individual, often under $40 a day. Riverside Hardware and a neighbor with a drill sit in the same list.</p>
+          </article>
+          <article>
+            <h3>Equipment &amp; machinery</h3>
+            <p>Mini excavators, skid steers, tractors, lifts, forklifts. Yards such as EarthWorks Rental and Valley Ag Rentals price these by the day, from a few hundred dollars up to heavy iron.</p>
+          </article>
+          <article>
+            <h3>Trailers &amp; vehicles</h3>
+            <p>Pickup trucks, cargo vans, box trailers, moving trucks, boats. A company like Harbor Truck Rentals lists the vehicle and the address where it is picked up.</p>
+          </article>
+          <article>
+            <h3>Events &amp; party</h3>
+            <p>Tents, speakers, bounce houses, stage rigs. Celebration Tents and Sound &amp; Stage list the gear. Setup can be sold as a company service beside the rental.</p>
+          </article>
+        </div>
+        <div class="seller-rate-table-wrap">
+          <table class="seller-rate-table">
+            <caption>Sample rental listings</caption>
+            <thead>
+              <tr>
+                <th scope="col">Listing</th>
+                <th scope="col">Who lists it</th>
+                <th scope="col">Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cordless drill &amp; bit kit</td>
+                <td>Neighbor or hardware shop</td>
+                <td>$15/day</td>
+              </tr>
+              <tr>
+                <td>Pressure washer — 3000 PSI</td>
+                <td>Individual</td>
+                <td>$32/day</td>
+              </tr>
+              <tr>
+                <td>Pickup truck</td>
+                <td>Truck rental company</td>
+                <td>$95/day</td>
+              </tr>
+              <tr>
+                <td>Mini excavator — 1.7 ton</td>
+                <td>Equipment yard</td>
+                <td>$275/day</td>
+              </tr>
+              <tr>
+                <td>Farm tractor — 45 HP</td>
+                <td>Ag rental company</td>
+                <td>$240/day</td>
+              </tr>
+              <tr>
+                <td>Party tent — 20×40 ft</td>
+                <td>Event company</td>
+                <td>$225/day</td>
+              </tr>
+              <tr>
+                <td>Charter bus — 55 passenger</td>
+                <td>Coach company</td>
+                <td>$650/day</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="seller-note">
+          Write the terms on the listing: fuel, delivery, damage, and whether a driver or operator comes with the machine. Renters compare those details next to the day rate.
+        </p>
+        <a class="landing-button landing-button--quiet" href="./hire.html#rental">See rental listings</a>
+      </div>
+    </section>
+
+    <section class="seller-section" aria-labelledby="work-title">
+      <div class="seller-wrap">
+        <h2 id="work-title">How the work reaches you</h2>
+        <ol class="seller-flow">
+          <li>
+            <span>1</span>
+            <div>
+              <h3>Create a profile</h3>
+              <p>Your name or the business name, a category, and what you offer. Choose direct hires, bids, or both.</p>
+            </div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>
+              <h3>Show up in the right place</h3>
+              <p>Services are browsed by skill. Companies and goods show up in Shopping. Gear shows up in Rentals, on the map.</p>
+            </div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>
+              <h3>Get chosen or bid</h3>
+              <p>A team can nominate you onto its hiring board. You can also answer an open job with a price and a timeline.</p>
+            </div>
+          </li>
+          <li>
+            <span>4</span>
+            <div>
+              <h3>Keep the record</h3>
+              <p>The review stays on the person or the company that did the work, so the next team can see it.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="seller-close" aria-labelledby="close-title">
+      <div class="seller-wrap">
+        <h2 id="close-title">Show the people around you what you can do.</h2>
+        <p>Start with a profile. Use your own name for a trade, or the company name if the business is the seller.</p>
+        <div class="landing-actions">
+          <a class="landing-button landing-button--primary" href="./hire.html#offer">
+            Create your profile
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="landing-button landing-button--quiet" href="./hire.html#rental">Look at rentals</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-footer-inner">
+      <p>© Starling. Stronger Together.</p>
+    </div>
+  </footer>
+
+  <script src="credibility-stars.js"></script>
+  <script src="session.js"></script>
+  <script src="become-seller.js"></script>
+</body>
+</html>

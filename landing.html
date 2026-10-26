@@ -25,6 +25,35 @@
     aria-hidden="true"
   ></canvas>
 
+  <aside class="flock-controls" id="flock-controls">
+    <button
+      type="button"
+      class="flock-controls-tab"
+      id="flock-controls-tab"
+      aria-expanded="false"
+      aria-controls="flock-controls-panel"
+    >
+      Flock
+    </button>
+    <form
+      class="flock-controls-panel"
+      id="flock-controls-panel"
+      hidden
+      aria-label="Flock movement"
+    >
+      <div class="flock-controls-head">
+        <h2>Flock</h2>
+        <button type="button" class="flock-controls-reset" id="flock-controls-reset">
+          Reset
+        </button>
+      </div>
+      <p class="flock-controls-note">
+        Adjust how the birds move. Changes apply immediately.
+      </p>
+      <div id="flock-controls-fields"></div>
+    </form>
+  </aside>
+
   <header class="landing-header">
     <div class="landing-header-inner">
       <a class="landing-brand" href="./landing.html" aria-label="Starling home">
@@ -35,6 +64,7 @@
       <nav class="landing-nav" aria-label="Main navigation">
         <a href="./index.html">The Commons</a>
         <a href="./teams.html">Find a team</a>
+        <a href="./become-a-seller.html">Become a seller</a>
         <a class="landing-nav-cta top-bar-link top-bar-link--sign-in" href="./auth.html#signin">Sign in</a>
       </nav>
     </div>
