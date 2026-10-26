@@ -129,14 +129,14 @@
   ];
 
   var DRIVER_POOL = [
-    { id: "drv-maya", name: "Maya Chen", rating: 4.96, trips: 1280, car: "Toyota Prius · Green" },
-    { id: "drv-omar", name: "Omar Hassan", rating: 4.91, trips: 940, car: "Honda Accord · Black" },
-    { id: "drv-lena", name: "Lena Vargas", rating: 4.98, trips: 2110, car: "Tesla Model 3 · White" },
-    { id: "drv-james", name: "James Okoro", rating: 4.88, trips: 760, car: "Hyundai Sonata · Silver" },
-    { id: "drv-priya", name: "Priya Nair", rating: 4.94, trips: 1530, car: "Kia Carnival · Gray" },
-    { id: "drv-noah", name: "Noah Blake", rating: 4.9, trips: 620, car: "BMW 5 Series · Black" },
-    { id: "drv-sofia", name: "Sofia Mendes", rating: 4.97, trips: 1880, car: "Toyota Camry · Blue" },
-    { id: "drv-eli", name: "Eli Park", rating: 4.85, trips: 410, car: "Ford Explorer · White" },
+    { id: "drv-maya", name: "Maya Chen", rating: 4.96, trips: 1280, car: "Toyota Prius · Green", photo: "assets/taxi-drivers/maya-chen.jpg" },
+    { id: "drv-omar", name: "Omar Hassan", rating: 4.91, trips: 940, car: "Honda Accord · Black", photo: "assets/taxi-drivers/omar-hassan.jpg" },
+    { id: "drv-lena", name: "Lena Vargas", rating: 4.98, trips: 2110, car: "Tesla Model 3 · White", photo: "assets/taxi-drivers/lena-vargas.jpg" },
+    { id: "drv-james", name: "James Okoro", rating: 4.88, trips: 760, car: "Hyundai Sonata · Silver", photo: "assets/taxi-drivers/james-okoro.jpg" },
+    { id: "drv-priya", name: "Priya Nair", rating: 4.94, trips: 1530, car: "Kia Carnival · Gray", photo: "assets/taxi-drivers/priya-nair.jpg" },
+    { id: "drv-noah", name: "Noah Blake", rating: 4.9, trips: 620, car: "BMW 5 Series · Black", photo: "assets/taxi-drivers/noah-blake.jpg" },
+    { id: "drv-sofia", name: "Sofia Mendes", rating: 4.97, trips: 1880, car: "Toyota Camry · Blue", photo: "assets/taxi-drivers/sofia-mendes.jpg" },
+    { id: "drv-eli", name: "Eli Park", rating: 4.85, trips: 410, car: "Ford Explorer · White", photo: "assets/taxi-drivers/eli-park.jpg" },
   ];
 
   function $(id) {
@@ -1139,6 +1139,22 @@
     });
   }
 
+  function driverAvatarHtml(driver) {
+    var name = driver && driver.name ? driver.name : "Driver";
+    if (driver && driver.photo) {
+      return (
+        '<img class="hire-taxi-offer-avatar" src="' +
+        escapeHtml(driver.photo) +
+        '" alt="" width="52" height="52" />'
+      );
+    }
+    return (
+      '<div class="hire-taxi-offer-avatar hire-taxi-offer-avatar--fallback" aria-hidden="true">' +
+      escapeHtml(name.charAt(0).toUpperCase()) +
+      "</div>"
+    );
+  }
+
   function renderOffers(context) {
     offerContext = context || offerContext;
     var list = $("hireTaxiOffersList");
@@ -1174,12 +1190,9 @@
       var li = document.createElement("li");
       li.className =
         "hire-taxi-offer-card" + (acceptedOfferId === offer.id ? " is-accepted" : "");
-      var initial = offer.driver.name.charAt(0).toUpperCase();
       li.innerHTML =
         '<div class="hire-taxi-offer-pro">' +
-        '<div class="hire-taxi-offer-avatar hire-taxi-offer-avatar--fallback" aria-hidden="true">' +
-        escapeHtml(initial) +
-        "</div>" +
+        driverAvatarHtml(offer.driver) +
         '<div class="hire-taxi-offer-meta">' +
         '<div class="hire-taxi-offer-name-row">' +
         '<p class="hire-taxi-offer-name">' +
@@ -1747,6 +1760,16 @@
       "Signed",
       contractSignedAt[offer.id] || null
     );
+    var driverPhoto = $("hireTaxiContractDriverPhoto");
+    if (driverPhoto) {
+      if (offer.driver && offer.driver.photo) {
+        driverPhoto.src = offer.driver.photo;
+        driverPhoto.hidden = false;
+      } else {
+        driverPhoto.removeAttribute("src");
+        driverPhoto.hidden = true;
+      }
+    }
     if (title) title.textContent = "Ride with " + offer.driver.name;
     if (summary) {
       summary.textContent =
