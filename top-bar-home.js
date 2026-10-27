@@ -106,7 +106,7 @@
     home.title = "Starling home";
 
     var img = document.createElement("img");
-    img.src = prefixHref(base, "assets/starling-profile-128.png");
+    img.src = prefixHref(base, "assets/starling-logo.svg");
     img.alt = "";
     img.width = 28;
     img.height = 28;

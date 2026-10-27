@@ -1,19 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Starling flock mark">
-  <g fill="none" stroke="#3730a3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M60 18c-2 4-1 8 2 11 3-4 7-6 11-5-1 5 1 9 5 12-4-1-8 0-11 3-3-1-6-4-7-8z"/>
-    <path d="M88 28c-3 3-4 7-2 11-4-2-8-1-11 2-2 4-2 8 1 11-3 2-7 2-11-1z"/>
-    <path d="M102 52c-4 1-7 4-8 8 4 2 8 2 11-1 1 4 0 8-3 11 3-3 5-7 4-11-2z"/>
-    <path d="M98 78c-3 4-7 6-11 5 1 4 4 7 8 8-2 4-6 6-10 5 2-5 0-10-4-13 4 1 8-1 10-4 3 2 5 5 7 9z"/>
-    <path d="M78 98c-4 2-9 1-12-2 2 4 6 7 11 7-1 4-4 7-8 9 4-2 7-6 7-10-1-3-3-5-6-6 2-3 5-4 8-2z"/>
-    <path d="M52 106c-4 0-8-2-10-6 3 3 7 5 11 4-1 4-4 8-8 10 3-3 6-7 6-11 0-2-1-4-3-5 2-2 4-2 6-1z"/>
-    <path d="M28 94c-3-3-4-7-2-11 4 2 8 1 11-2 2-4 2-8-1-11 3-2 7-2 11 1z"/>
-    <path d="M14 68c4-1 7-4 8-8-4-2-8-2-11 1-1-4 0-8 3-11-3 3-5 7-4 11 2z"/>
-    <path d="M18 42c3-4 7-6 11-5-1-4-4-7-8-8 2-4 6-6 10-5-2 5 0 10 4 13-4-1-8 1-10 4-3-2-5-5-7-9z"/>
-    <path d="M38 22c4-2 9-1 12 2-2-4-6-7-11-7 1-4 4-7 8-9-4 2-7 6-7 10 1 3 3 5 6 6-2 3-5 4-8 2z"/>
-  </g>
-  <g fill="#3730a3">
-    <path d="M68 92c3 2 6 2 9 0 1 3-1 6-4 8-2 2-5 3-8 2 2-3 4-6 3-9-1z"/>
-    <path d="M54 98c2 2 5 3 8 2-1 2-3 4-6 4 2-2 3-4 3-6 0-1-2-2-3-4 1 1 3 2 5 4z"/>
-    <path d="M86 84c2 1 4 1 6 0-1 2-2 4-4 5-1 1-3 2-5 1 1-2 2-3 4-3 0-1-1-2-2-3z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 24 106 112" role="img" aria-label="Starling">
+  <image href="data:image/png;base64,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" x="0" y="0" width="160" height="160" />
 </svg>
