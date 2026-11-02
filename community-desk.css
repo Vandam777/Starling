@@ -431,6 +431,11 @@
   box-shadow: none;
 }
 
+.community-desk-page .cd-news .story-card[hidden],
+.community-desk-page .community-team-news-grid .story-card[hidden] {
+  display: none;
+}
+
 .community-desk-page .cd-news .story-card--lead {
   grid-template-columns: minmax(0, 0.85fr) minmax(240px, 1.25fr);
   padding-top: 0.25rem;

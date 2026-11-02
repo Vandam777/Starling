@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="top-bar-home.css" />
-  <link rel="stylesheet" href="community-desk.css" />
+  <link rel="stylesheet" href="community-desk.css?v=story-filter" />
 </head>
 <body class="community-desk-page">
   <a class="visually-hidden" href="#stories">Skip to main content</a>
@@ -53,6 +53,7 @@
         <a href="#cat-accountability" data-tip="Plan campaigns when companies mistreat local customers or communities.">Accountability</a>
         <a href="#cat-housing" data-tip="Form housing co-ops, land trusts, and shared ownership for homes.">Housing</a>
         <a href="#cat-care" data-tip="Coordinate childcare, elder care, and mutual-aid support networks.">Mutual aid</a>
+        <a href="#cat-health" data-tip="Share medical bills peer to peer, with advocates, cash-pay doctors, and a public funding record. Not insurance.">Group health</a>
         <a href="#cat-charity" data-tip="Mobilize volunteers, drives, and fundraising for shared causes.">Charity</a>
         <a href="#cat-work" data-tip="Unite coworkers around shared workplace goals and decisions.">Workplace</a>
         <a href="#cat-advocacy" data-tip="Organize civic campaigns, petitions, and policy pressure.">Advocacy</a>
@@ -65,10 +66,6 @@
     <main class="cd-main" id="top">
       <section class="stories" id="stories" aria-label="Community stories">
         <div class="cd-category-anchors" aria-hidden="true">
-          <span id="cat-business-coop"></span>
-          <span id="cat-accountability"></span>
-          <span id="cat-housing"></span>
-          <span id="cat-care"></span>
           <span id="cat-advocacy"></span>
         </div>
         <header class="cd-feed-head">
@@ -97,7 +94,112 @@
         </section>
 
         <div class="news-grid cd-news">
-          <article class="story-card story-card--lead" id="story-farm" data-category="farm" data-published="2025-03-01" data-views="18420" data-likes="912" data-comments="38">
+          <article class="story-card story-card--lead" id="story-business" data-category="business-coop" data-published="2026-06-08" data-views="14220" data-likes="836" data-comments="41">
+            <div class="story-body">
+              <p class="story-team">Cherry Street Bakery Co-op</p>
+              <h3><a href="#story-business">Neighbors opened a bakery on a shared lease and a voted menu</a></h3>
+              <p>
+                Twelve members ranked the startup on one board: business plan, food-handler permits, oven layout, and a side-street lease with a build-out allowance.
+                Working capital sat in the team account. Equipment purchases waited on a supermajority.
+                They hired two bakers and an inspection consultant from the same job board, kept standardized recipes in the team files,
+                and served the block at a soft opening before the sign went up. Weekly bread trays for nearby offices were the first repeat order.
+              </p>
+              <div class="story-actions" role="group" aria-label="Story actions">
+                <button type="button" class="story-action story-like" aria-pressed="false" aria-label="Show support">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path d="M12 21s-6.2-4.35-9.05-8.12C1.2 10.7 1.7 7.4 4.2 5.9c2-1.2 4.45-.55 5.8 1.2 1.35-1.75 3.8-2.4 5.8-1.2 2.5 1.5 3 4.8 1.25 7-2.85 3.77-9.05 8.1-9.05 8.1z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="story-like-count">836</span>
+                </button>
+                <button type="button" class="story-action story-comment" aria-label="41 comments">
+                  <span class="story-comment-icon-wrap">
+                    <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16.5h-5.2L9 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="story-comment-count">41</span>
+                  </span>
+                </button>
+                <button type="button" class="story-action story-share" aria-label="Share this story">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <circle cx="18" cy="5" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="6" cy="12" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="18" cy="19" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <path d="M8.1 11.1 15.9 6.9M8.1 12.9l7.8 4.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="story-meta story-meta--footer">
+                <button type="button" class="story-tag story-tag--cat" data-category="business-coop" id="cat-business-coop">Group business</button>
+                <time class="story-tag story-tag--date" datetime="2026-06">Summer 2026</time>
+              </div>
+            </div>
+            <a class="story-media" href="#story-business">
+              <img
+                src="https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1200&h=675&fit=crop&q=80"
+                alt="Fresh loaves cooling on racks inside a neighborhood bakery"
+                width="1200"
+                height="675"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+          </article>
+
+          <article class="story-card" id="story-health" data-category="health" data-published="2026-09-14" data-views="16780" data-likes="1102" data-comments="54">
+            <div class="story-body">
+              <p class="story-team">Lakeshore Medical Share</p>
+              <h3><a href="#story-health">Forty households shared a surgery bill without buying insurance</a></h3>
+              <p>
+                The circle&rsquo;s covenant says the group is voluntary medical sharing: not an insurer, and not a promise that every bill gets paid.
+                Members keep their own cash-pay doctors. When a hip replacement arrived at a chargemaster rate, a hired negotiator got a cash price first.
+                Contributions were matched to that one bill, person to person, with a public record of what was asked, what was negotiated off, and what was funded.
+                A small separate fee pays the advocate who stays with the family. Wellness visits are shared without the amount members cover themselves on a large event.
+                Onboarding is blunt about states that require minimum essential coverage: this membership does not satisfy it.
+              </p>
+              <div class="story-actions" role="group" aria-label="Story actions">
+                <button type="button" class="story-action story-like" aria-pressed="false" aria-label="Show support">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path d="M12 21s-6.2-4.35-9.05-8.12C1.2 10.7 1.7 7.4 4.2 5.9c2-1.2 4.45-.55 5.8 1.2 1.35-1.75 3.8-2.4 5.8-1.2 2.5 1.5 3 4.8 1.25 7-2.85 3.77-9.05 8.1-9.05 8.1z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="story-like-count">1102</span>
+                </button>
+                <button type="button" class="story-action story-comment" aria-label="54 comments">
+                  <span class="story-comment-icon-wrap">
+                    <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16.5h-5.2L9 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="story-comment-count">54</span>
+                  </span>
+                </button>
+                <button type="button" class="story-action story-share" aria-label="Share this story">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <circle cx="18" cy="5" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="6" cy="12" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="18" cy="19" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <path d="M8.1 11.1 15.9 6.9M8.1 12.9l7.8 4.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="story-meta story-meta--footer">
+                <button type="button" class="story-tag story-tag--cat" data-category="health" id="cat-health">Group health</button>
+                <time class="story-tag story-tag--date" datetime="2026-09">Fall 2026</time>
+              </div>
+            </div>
+            <a class="story-media" href="#story-health">
+              <img
+                src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&h=500&fit=crop&q=80"
+                alt="Clinicians reviewing a chart together in a bright exam room"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+          </article>
+
+          <article class="story-card" id="story-farm" data-category="farm" data-published="2025-03-01" data-views="18420" data-likes="912" data-comments="38">
             <div class="story-body">
               <p class="story-team">Mercer County Machinery Circle</p>
               <h3><a href="#story-farm">Seven families split a combine lease</a></h3>
@@ -144,7 +246,7 @@
                 alt="Combine harvester working across golden wheat fields"
                 width="1200"
                 height="675"
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 referrerpolicy="no-referrer"
               />
@@ -455,6 +557,162 @@
               />
             </a>
           </article>
+
+          <article class="story-card" id="story-accountability" data-category="accountability" data-published="2026-04-21" data-views="19340" data-likes="1240" data-comments="88">
+            <div class="story-body">
+              <p class="story-team">Riverport Shift Committee</p>
+              <h3><a href="#story-accountability">Warehouse workers mapped a campaign before they went public</a></h3>
+              <p>
+                The committee stayed off company email, chat, and badges. They charted shifts and who talks to whom, then wrote the issue list from private conversations:
+                last-minute schedule changes, heat on the dock, and write-ups that showed up after people spoke up.
+                Support was tallied quietly. They waited until a clear majority was ready, wrote down what was said in a captive-audience meeting,
+                and only then published a short list of demands the whole committee had voted to stand behind.
+              </p>
+              <div class="story-actions" role="group" aria-label="Story actions">
+                <button type="button" class="story-action story-like" aria-pressed="false" aria-label="Show support">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path d="M12 21s-6.2-4.35-9.05-8.12C1.2 10.7 1.7 7.4 4.2 5.9c2-1.2 4.45-.55 5.8 1.2 1.35-1.75 3.8-2.4 5.8-1.2 2.5 1.5 3 4.8 1.25 7-2.85 3.77-9.05 8.1-9.05 8.1z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="story-like-count">1240</span>
+                </button>
+                <button type="button" class="story-action story-comment" aria-label="88 comments">
+                  <span class="story-comment-icon-wrap">
+                    <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16.5h-5.2L9 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="story-comment-count">88</span>
+                  </span>
+                </button>
+                <button type="button" class="story-action story-share" aria-label="Share this story">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <circle cx="18" cy="5" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="6" cy="12" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="18" cy="19" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <path d="M8.1 11.1 15.9 6.9M8.1 12.9l7.8 4.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="story-meta story-meta--footer">
+                <button type="button" class="story-tag story-tag--cat" data-category="accountability" id="cat-accountability">Accountability</button>
+                <time class="story-tag story-tag--date" datetime="2026-04">Spring 2026</time>
+              </div>
+            </div>
+            <a class="story-media" href="#story-accountability">
+              <img
+                src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&h=500&fit=crop&q=80"
+                alt="Coworkers in a warehouse aisle talking between shifts"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+          </article>
+
+          <article class="story-card" id="story-housing" data-category="housing" data-published="2025-11-03" data-views="11890" data-likes="690" data-comments="33">
+            <div class="story-body">
+              <p class="story-team">Oak Court Land Trust</p>
+              <h3><a href="#story-housing">Eight families bought one building and wrote the rules first</a></h3>
+              <p>
+                Earnest money sat in a shared account that needed more than one signer. The inspector&rsquo;s report lived in the team files,
+                and the renovation sequence was voted only after everyone had read the moisture notes.
+                The constitution sets a limited-equity resale formula so a departing member cannot cash out the neighborhood&rsquo;s gain.
+                Board nights are picked on a shared availability grid. The lease and the insurance binder stay in one place the city can be shown.
+              </p>
+              <div class="story-actions" role="group" aria-label="Story actions">
+                <button type="button" class="story-action story-like" aria-pressed="false" aria-label="Show support">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path d="M12 21s-6.2-4.35-9.05-8.12C1.2 10.7 1.7 7.4 4.2 5.9c2-1.2 4.45-.55 5.8 1.2 1.35-1.75 3.8-2.4 5.8-1.2 2.5 1.5 3 4.8 1.25 7-2.85 3.77-9.05 8.1-9.05 8.1z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="story-like-count">690</span>
+                </button>
+                <button type="button" class="story-action story-comment" aria-label="33 comments">
+                  <span class="story-comment-icon-wrap">
+                    <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16.5h-5.2L9 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="story-comment-count">33</span>
+                  </span>
+                </button>
+                <button type="button" class="story-action story-share" aria-label="Share this story">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <circle cx="18" cy="5" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="6" cy="12" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="18" cy="19" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <path d="M8.1 11.1 15.9 6.9M8.1 12.9l7.8 4.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="story-meta story-meta--footer">
+                <button type="button" class="story-tag story-tag--cat" data-category="housing" id="cat-housing">Housing</button>
+                <time class="story-tag story-tag--date" datetime="2025-11">Fall 2025</time>
+              </div>
+            </div>
+            <a class="story-media" href="#story-housing">
+              <img
+                src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=500&fit=crop&q=80"
+                alt="A two-story house with a front porch and a small lawn"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+          </article>
+
+          <article class="story-card" id="story-care" data-category="care" data-published="2025-07-19" data-views="13110" data-likes="974" data-comments="46">
+            <div class="story-body">
+              <p class="story-team">Hilltop Care Circle</p>
+              <h3><a href="#story-care">A care circle covered nights so one family could sleep</a></h3>
+              <p>
+                When a neighbor came home from the hospital, the circle split overnight watches the way a food-rescue pod splits routes.
+                Open shifts reached only people within a short drive. A visiting nurse covered the two nights nobody local could take,
+                paid from a small shared fund with the receipt attached. After-school childcare swaps sat on the same calendar,
+                so a parent at the hospital knew who had their kids.
+              </p>
+              <div class="story-actions" role="group" aria-label="Story actions">
+                <button type="button" class="story-action story-like" aria-pressed="false" aria-label="Show support">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path d="M12 21s-6.2-4.35-9.05-8.12C1.2 10.7 1.7 7.4 4.2 5.9c2-1.2 4.45-.55 5.8 1.2 1.35-1.75 3.8-2.4 5.8-1.2 2.5 1.5 3 4.8 1.25 7-2.85 3.77-9.05 8.1-9.05 8.1z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="story-like-count">974</span>
+                </button>
+                <button type="button" class="story-action story-comment" aria-label="46 comments">
+                  <span class="story-comment-icon-wrap">
+                    <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16.5h-5.2L9 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="story-comment-count">46</span>
+                  </span>
+                </button>
+                <button type="button" class="story-action story-share" aria-label="Share this story">
+                  <svg class="story-action-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <circle cx="18" cy="5" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="6" cy="12" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <circle cx="18" cy="19" r="2.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <path d="M8.1 11.1 15.9 6.9M8.1 12.9l7.8 4.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="story-meta story-meta--footer">
+                <button type="button" class="story-tag story-tag--cat" data-category="care" id="cat-care">Mutual aid</button>
+                <time class="story-tag story-tag--date" datetime="2025-07">Summer 2025</time>
+              </div>
+            </div>
+            <a class="story-media" href="#story-care">
+              <img
+                src="https://images.unsplash.com/photo-1576765607924-3f7b8410a787?w=800&h=500&fit=crop&q=80"
+                alt="A caregiver sitting with an older adult at a kitchen table"
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+          </article>
         </div>
       </section>
 
@@ -483,20 +741,24 @@
         <h2 class="cd-rail-title">More stories <span aria-hidden="true">›</span></h2>
         <ul class="cd-rail-stories">
           <li>
-            <p class="cd-rail-kicker">Neighborhood</p>
-            <a href="#story-neighborhood">A block association funded and built a pocket park</a>
+            <p class="cd-rail-kicker">Group health</p>
+            <a href="#story-health">Forty households shared a surgery bill without buying insurance</a>
           </li>
           <li>
-            <p class="cd-rail-kicker">Learning</p>
-            <a href="#story-learning">Night students shared a certification cohort</a>
+            <p class="cd-rail-kicker">Group business</p>
+            <a href="#story-business">Neighbors opened a bakery on a shared lease and a voted menu</a>
           </li>
           <li>
-            <p class="cd-rail-kicker">Workplace</p>
-            <a href="#story-work">Remote teammates ran a joint offsite</a>
+            <p class="cd-rail-kicker">Accountability</p>
+            <a href="#story-accountability">Warehouse workers mapped a campaign before they went public</a>
           </li>
           <li>
-            <p class="cd-rail-kicker">Creative</p>
-            <a href="#story-creative">Indie musicians crowdfunded a vinyl pressing</a>
+            <p class="cd-rail-kicker">Housing</p>
+            <a href="#story-housing">Eight families bought one building and wrote the rules first</a>
+          </li>
+          <li>
+            <p class="cd-rail-kicker">Mutual aid</p>
+            <a href="#story-care">A care circle covered nights so one family could sleep</a>
           </li>
           <li>
             <p class="cd-rail-kicker">Arbitration</p>
