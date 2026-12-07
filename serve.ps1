@@ -1,4 +1,4 @@
-$root = "C:\Users\donov\.cursor\projects\empty-window"
+$root = $PSScriptRoot
 . (Join-Path $root "starling-db.ps1")
 
 Add-Type -AssemblyName System.Web.Extensions

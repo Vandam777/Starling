@@ -3,12 +3,12 @@
 # Transparent background.
 $ErrorActionPreference = "Stop"
 
-$root = "C:\Users\donov\.cursor\projects\empty-window\assets"
+$root = $PSScriptRoot
 $sourcePath = Join-Path $root "eagle-head-silhouette.png"
 $formedPath = Join-Path $root "starling-profile-128.png"
 $outGif = Join-Path $root "starling-logo.gif"
 $frameDir = Join-Path $root "starling-gif-frames"
-$ffmpeg = "C:\Users\donov\.cursor\projects\empty-window\.tools\ffmpeg-7.1.1-essentials_build\bin\ffmpeg.exe"
+$ffmpeg = Join-Path (Split-Path -Parent $PSScriptRoot) ".tools\ffmpeg-7.1.1-essentials_build\bin\ffmpeg.exe"
 
 $size = 160
 $particleCount = 14000
