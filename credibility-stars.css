@@ -104,3 +104,38 @@
 .top-bar-user-credibility .credibility-badge-tier {
   font-size: 0.65rem;
 }
+
+/* Tier shapes (circle / triangle / square) replace the old star glyphs. */
+.credibility-shape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  font-weight: 400;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+}
+
+.credibility-badge-shape {
+  display: inline-flex;
+  line-height: 0;
+  text-shadow: none;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9));
+}
+
+.credibility-badge-stars {
+  align-items: center;
+  gap: 0.18rem;
+}
+
+.profile-tier-shape,
+.profile-stat-shape {
+  display: inline-flex;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.profile-stat-shape {
+  margin-right: 0.15rem;
+}

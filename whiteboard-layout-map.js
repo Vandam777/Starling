@@ -371,10 +371,15 @@
     var changedTeams = 0;
     shippedTeams.forEach(function (shippedTeam) {
       if (!shippedTeam || !shippedTeam.id || removed[shippedTeam.id]) return;
+      // Membership is handled by ensureSeedJoinedTeams; do not auto-join here.
+      if (!byId[shippedTeam.id]) return;
       var merged = mergeShippedTeam(byId[shippedTeam.id], shippedTeam);
       if (merged !== byId[shippedTeam.id]) changedTeams += 1;
       byId[shippedTeam.id] = merged;
     });
+    if (!localTeams.length) {
+      return { applied: appliedBoards > 0, boards: appliedBoards, teams: 0 };
+    }
     var nextTeams = Object.keys(byId)
       .map(function (id) {
         return byId[id];

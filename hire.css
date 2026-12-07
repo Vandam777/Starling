@@ -1317,6 +1317,12 @@
   gap: 1rem;
 }
 
+.hire-pro-card[hidden],
+.hire-business-card[hidden],
+.hire-rental-card[hidden] {
+  display: none !important;
+}
+
 .hire-pro-card {
   display: flex;
   flex-direction: column;

@@ -3798,6 +3798,8 @@
       (onBoard ? " is-on-hiring-board" : "") +
       '" data-pro-id="' +
       escapeHtml(pro.id) +
+      '" data-category="' +
+      escapeHtml(pro.category || "") +
       '">' +
       (onBoard ? '<span class="hire-pro-board-badge">On hiring board</span>' : "") +
       '<div class="hire-pro-head">' +
@@ -3898,8 +3900,14 @@
       })
       .join("");
     if (context === "browse") {
-      select.value = "all";
-      state.category = "all";
+      var keep = list.some(function (c) {
+        return c.id === state.category;
+      });
+      if (keep) select.value = state.category;
+      else {
+        select.value = "all";
+        state.category = "all";
+      }
       renderServiceCategories();
       return;
     }
@@ -3916,14 +3924,18 @@
     }
   }
 
+  var categorySelectContext = "";
+
   function updateCategorySelectForMode() {
-    if (state.mode === "post" && state.bidType === "good") {
-      populateCategorySelect("good");
-    } else if (state.mode === "post" && state.bidType) {
-      populateCategorySelect("post-service");
-    } else {
-      populateCategorySelect("browse");
+    var context = "browse";
+    if (state.mode === "post" && state.bidType === "good") context = "good";
+    else if (state.mode === "post" && state.bidType) context = "post-service";
+    if (context === categorySelectContext) {
+      if (els.categoryLabel && context === "browse") els.categoryLabel.textContent = "Category";
+      return;
     }
+    categorySelectContext = context;
+    populateCategorySelect(context);
     if (els.categoryLabel) {
       var isGood = state.mode === "post" && state.bidType === "good";
       els.categoryLabel.textContent = isGood ? "Product category" : "Category";
@@ -3939,8 +3951,50 @@
     return value === "all" ? "" : value;
   }
 
+  function searchAreaKey() {
+    var api = window.StarlingBusinessMap;
+    if (!api || !api.getSearchArea) return "default";
+    var area = api.getSearchArea() || {};
+    var home = area.home || (api.getHome ? api.getHome() : null);
+    return [
+      area.mode || "",
+      area.radiusKm != null ? area.radiusKm : "",
+      area.country || "",
+      area.countries ? area.countries.join(",") : "",
+      home && home.lat != null ? Number(home.lat).toFixed(3) : "",
+      home && home.lng != null ? Number(home.lng).toFixed(3) : "",
+    ].join("|");
+  }
+
+  function tryFilterProCards() {
+    if (state.hireBoardId || state.query.trim()) return false;
+    if (!els.grid || els.grid.getAttribute("data-catalog") !== "pros") return false;
+    if (els.grid.getAttribute("data-catalog-sort") !== state.sort) return false;
+    var cards = els.grid.querySelectorAll(".hire-pro-card");
+    if (!cards.length) return false;
+    var visible = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var show = state.category === "all" || card.getAttribute("data-category") === state.category;
+      if (card.hidden !== !show) card.hidden = !show;
+      if (show) visible += 1;
+    }
+    if (!visible) {
+      els.summary.textContent = "";
+      els.empty.hidden = false;
+      els.empty.textContent = "No professionals match your search. Try another keyword or category.";
+    } else {
+      els.empty.hidden = true;
+      els.summary.textContent = availabilityLabel(filteredPros());
+    }
+    if (els.allSection) els.allSection.hidden = !visible;
+    if (state.mode === "browse") syncMap();
+    return true;
+  }
+
   function renderPros() {
     if (state.hireBoardId) refreshNominatedState();
+    if (tryFilterProCards()) return;
     var list = filteredPros();
     var split = splitProsByNomination(list);
     var onBoardCount = split.nominated.length;
@@ -3967,6 +4021,7 @@
       if (els.allSection) els.allSection.hidden = true;
       if (els.allHeading) els.allHeading.hidden = true;
       els.grid.innerHTML = "";
+      els.grid.removeAttribute("data-catalog");
       els.empty.hidden = false;
       if (state.query.trim()) {
         els.empty.textContent =
@@ -3999,6 +4054,12 @@
     }
 
     els.grid.innerHTML = split.rest.map(proCardHtml).join("");
+    if (!state.hireBoardId && !state.query.trim() && state.category === "all") {
+      els.grid.setAttribute("data-catalog", "pros");
+      els.grid.setAttribute("data-catalog-sort", state.sort);
+    } else {
+      els.grid.removeAttribute("data-catalog");
+    }
 
     if (state.mode === "browse") syncMap();
   }
@@ -4904,6 +4965,8 @@
     return (
       '<li class="hire-rental-card" data-rental-id="' +
       escapeHtml(listing.id) +
+      '" data-rental-category="' +
+      escapeHtml(listing.rentalCategory || "") +
       '">' +
       '<div class="hire-rental-media">' +
       '<img class="hire-rental-image" src="' +
@@ -5177,6 +5240,10 @@
     return (
       '<li class="hire-business-card hire-shop-card" data-business-id="' +
       escapeHtml(biz.id) +
+      '" data-shop-category="' +
+      escapeHtml(biz.shopCategory || "") +
+      '" data-seller-kind="' +
+      escapeHtml(biz.sellerKind || "") +
       '">' +
       '<div class="hire-business-head">' +
       '<img class="hire-business-avatar" src="' +
@@ -5282,8 +5349,23 @@
       .join("");
   }
 
+  function syncActiveChips(container, attr, activeId) {
+    if (!container) return false;
+    var buttons = container.querySelectorAll("[" + attr + "]");
+    if (!buttons.length) return false;
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      var on = btn.getAttribute(attr) === activeId;
+      btn.classList.toggle("is-active", on);
+      if (on) btn.setAttribute("aria-pressed", "true");
+      else btn.removeAttribute("aria-pressed");
+    }
+    return true;
+  }
+
   function renderShopCategories() {
     if (!els.shopCategories) return;
+    if (syncActiveChips(els.shopCategories, "data-shop-category", state.shopCategory)) return;
     els.shopCategories.innerHTML = SHOP_CATEGORIES.map(function (cat) {
       var active = cat.id === state.shopCategory ? " is-active" : "";
       return (
@@ -5300,6 +5382,7 @@
 
   function renderServiceCategories() {
     if (!els.serviceCategories) return;
+    if (syncActiveChips(els.serviceCategories, "data-service-category", state.category)) return;
     els.serviceCategories.innerHTML = CATEGORIES.map(function (cat) {
       var active = cat.id === state.category ? " is-active" : "";
       return (
@@ -5316,6 +5399,7 @@
 
   function renderShopSellerTypes() {
     if (!els.shopSellerTypes) return;
+    if (syncActiveChips(els.shopSellerTypes, "data-shop-seller", state.shopSellerType)) return;
     els.shopSellerTypes.innerHTML = SHOP_SELLER_TYPES.map(function (type) {
       var active = type.id === state.shopSellerType ? " is-active" : "";
       return (
@@ -5332,6 +5416,7 @@
 
   function renderRentalCategories() {
     if (!els.rentalCategories) return;
+    if (syncActiveChips(els.rentalCategories, "data-rental-category", state.rentalCategory)) return;
     els.rentalCategories.innerHTML = RENTAL_CATEGORIES.map(function (cat) {
       var active = cat.id === state.rentalCategory ? " is-active" : "";
       return (
@@ -5346,8 +5431,58 @@
     }).join("");
   }
 
+  function rentalCatalogKey() {
+    return state.rentalSort + "~" + searchAreaKey();
+  }
+
+  function tryFilterRentalCards() {
+    if (!els.rentalGrid || !els.rentalSummary || !els.rentalEmpty || state.rentalQuery.trim()) return false;
+    if (els.rentalGrid.getAttribute("data-catalog-key") !== rentalCatalogKey()) return false;
+    var cards = els.rentalGrid.querySelectorAll(".hire-rental-card");
+    if (!cards.length) return false;
+    var visible = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var show =
+        state.rentalCategory === "all" ||
+        card.getAttribute("data-rental-category") === state.rentalCategory;
+      if (card.hidden !== !show) card.hidden = !show;
+      if (show) visible += 1;
+    }
+    if (!visible && state.rentalCategory !== "all") return false;
+    if (!visible) {
+      els.rentalSummary.textContent = "";
+      els.rentalEmpty.hidden = false;
+      els.rentalEmpty.textContent =
+        "No rentals match your filters in this area. Try a different category or expand your search radius.";
+    } else {
+      els.rentalEmpty.hidden = true;
+      var results = filteredRentalListings().results;
+      var smallCount = 0;
+      var largeCount = 0;
+      var veryLargeCount = 0;
+      results.forEach(function (item) {
+        if (item.size === "small") smallCount += 1;
+        else if (item.size === "large") largeCount += 1;
+        else if (item.size === "very-large") veryLargeCount += 1;
+      });
+      els.rentalSummary.textContent =
+        results.length +
+        " rentals near you · " +
+        smallCount +
+        " small · " +
+        largeCount +
+        " large · " +
+        veryLargeCount +
+        " very large";
+    }
+    if (state.mode === "rental") syncMap();
+    return true;
+  }
+
   function renderRentals() {
     if (!els.rentalGrid || !els.rentalSummary || !els.rentalEmpty) return;
+    if (tryFilterRentalCards()) return;
     var data = filteredRentalListings();
     var results = data.results;
 
@@ -5364,6 +5499,7 @@
         els.rentalEmpty.textContent =
           "No rentals match your filters in this area. Try a different category or expand your search radius.";
       }
+      els.rentalGrid.removeAttribute("data-catalog-key");
       if (state.mode === "rental") syncMap();
       return;
     }
@@ -5388,11 +5524,71 @@
       veryLargeCount +
       " very large";
     els.rentalGrid.innerHTML = results.map(rentalListingCardHtml).join("");
+    if (!state.rentalQuery.trim() && state.rentalCategory === "all") {
+      els.rentalGrid.setAttribute("data-catalog-key", rentalCatalogKey());
+    } else {
+      els.rentalGrid.removeAttribute("data-catalog-key");
+    }
     if (state.mode === "rental") syncMap();
+  }
+
+  function shopCatalogKey() {
+    return state.shopSort + "~" + searchAreaKey();
+  }
+
+  function tryFilterShopCards() {
+    if (!els.businessGrid) return false;
+    if (
+      state.shopQuery.trim() ||
+      state.shopSearchKind ||
+      activeProductSearchTerms().length
+    ) {
+      return false;
+    }
+    if (els.businessGrid.getAttribute("data-catalog-key") !== shopCatalogKey()) return false;
+    var cards = els.businessGrid.querySelectorAll(".hire-shop-card");
+    if (!cards.length) return false;
+    var visible = 0;
+    var individuals = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var catOk =
+        state.shopCategory === "all" ||
+        card.getAttribute("data-shop-category") === state.shopCategory;
+      var seller = card.getAttribute("data-seller-kind") || "";
+      var sellerOk = state.shopSellerType === "all" || seller === state.shopSellerType;
+      var show = catOk && sellerOk;
+      if (card.hidden !== !show) card.hidden = !show;
+      if (!show) continue;
+      visible += 1;
+      if (seller === "individual") individuals += 1;
+    }
+    if (els.productsEmpty) els.productsEmpty.hidden = visible !== 0;
+    if (els.productsSummary) {
+      if (!visible) {
+        els.productsSummary.textContent = "";
+        if (els.productsEmpty) {
+          els.productsEmpty.textContent =
+            "No sellers match your filters in this area. Try a different category or expand your search radius.";
+        }
+      } else {
+        els.productsSummary.textContent =
+          visible +
+          " seller" +
+          (visible === 1 ? "" : "s") +
+          " near you" +
+          (individuals
+            ? " · " + individuals + " individual" + (individuals === 1 ? "" : "s")
+            : "");
+      }
+    }
+    if (state.mode === "products") syncMap();
+    return true;
   }
 
   function renderBusinesses() {
     if (!els.businessGrid) return;
+    if (tryFilterShopCards()) return;
     var data = filteredShopBusinesses();
     var results = data.results;
     var items = data.items;
@@ -5421,6 +5617,7 @@
         els.productsEmpty.textContent =
           "No sellers match your filters in this area. Try a different category or expand your search radius.";
       }
+      els.businessGrid.removeAttribute("data-catalog-key");
       if (state.mode === "products") syncMap();
       return;
     }
@@ -5474,6 +5671,16 @@
         return shopCardHtml(row, items);
       })
       .join("");
+    if (
+      data.mode === "browse" &&
+      !state.shopQuery.trim() &&
+      state.shopCategory === "all" &&
+      state.shopSellerType === "all"
+    ) {
+      els.businessGrid.setAttribute("data-catalog-key", shopCatalogKey());
+    } else {
+      els.businessGrid.removeAttribute("data-catalog-key");
+    }
 
     if (state.mode === "products") syncMap();
   }
@@ -5481,6 +5688,7 @@
   /* ----------------------------------------------------- nearby map sync */
 
   var mapInited = false;
+  var mapSyncFrame = 0;
   var lastMapHomeKey = null;
 
   function mapHomeKey(home) {
@@ -5629,6 +5837,14 @@
   }
 
   function syncMap() {
+    if (mapSyncFrame) return;
+    mapSyncFrame = requestAnimationFrame(function () {
+      mapSyncFrame = 0;
+      syncMapNow();
+    });
+  }
+
+  function syncMapNow() {
     if (!window.StarlingBusinessMap) return;
     var panel = $("hireMapPanel");
     var title = $("hireMapTitle");
@@ -5647,6 +5863,7 @@
       return;
     }
 
+    var revealMap = !!(panel && panel.hidden);
     if (panel) panel.hidden = false;
 
     if (!mapInited) {
@@ -5683,6 +5900,8 @@
       }
     }
 
+    if (revealMap) window.StarlingBusinessMap.refresh();
+
     updateBidStep3UI();
 
     if (state.mode === "products") {
@@ -5696,6 +5915,8 @@
         highlightIds: bizIds,
         itemNoun: "seller",
         itemNounPlural: "sellers",
+        viewKey: "sellers",
+        refit: revealMap,
       });
     } else if (state.mode === "rental") {
       if (title) title.textContent = "Rentals near you";
@@ -5704,10 +5925,12 @@
         return listing.id;
       });
       window.StarlingBusinessMap.update({
-        items: buildRentalMapItems(rentalData.results),
+        items: buildRentalMapItems(state.rentalQuery.trim() ? rentalData.results : RENTAL_LISTINGS),
         highlightIds: rentalIds,
         itemNoun: "rental",
         itemNounPlural: "rentals",
+        viewKey: "rentals",
+        refit: revealMap,
       });
     } else if (state.mode === "post") {
       if (title) {
@@ -5743,6 +5966,8 @@
           highlightIds: highlightIds,
           itemNoun: "seller",
           itemNounPlural: "sellers",
+          viewKey: "bid-sellers",
+          refit: revealMap,
         });
         renderGoodsBidSellers();
       } else {
@@ -5764,6 +5989,8 @@
           highlightIds: proHighlightIds,
           itemNoun: "professional",
           itemNounPlural: "professionals",
+          viewKey: "bid-pros",
+          refit: revealMap,
         });
         renderGoodsBidSellers();
       }
@@ -5776,10 +6003,11 @@
         items: buildProItems(),
         highlightIds: proIds,
         itemNoun: "professional",
+        viewKey: "pros",
+        refit: revealMap,
       });
     }
 
-    window.StarlingBusinessMap.refresh();
     updateMapPanelCollapseUI();
   }
 
@@ -5980,7 +6208,8 @@
   }
 
   function populateJobCategories(bidType) {
-    populateCategorySelect(bidType === "good" ? "good" : "post-service");
+    categorySelectContext = bidType === "good" ? "good" : "post-service";
+    populateCategorySelect(categorySelectContext);
   }
 
   function showLocationOnBidFromDraft(draft) {
@@ -6382,17 +6611,50 @@
     setBidType("service", { keepProgress: true });
   }
 
+  var modePaintToken = 0;
+
+  function paintModeContent(mode) {
+    if (state.mode !== mode) return;
+    if (mode === "post") renderJobs();
+    if (mode === "products") {
+      renderProductRows();
+      renderShopCategories();
+      renderShopSellerTypes();
+      renderBusinesses();
+    }
+    if (mode === "rental") {
+      renderRentalCategories();
+      renderRentals();
+    }
+    syncMap();
+  }
+
+  function scheduleModeContent(mode) {
+    var ready =
+      mode === "products"
+        ? !!(els.businessGrid && els.businessGrid.childElementCount)
+        : mode === "rental"
+          ? !!(els.rentalGrid && els.rentalGrid.childElementCount)
+          : true;
+    if (ready) {
+      paintModeContent(mode);
+      return;
+    }
+    var token = ++modePaintToken;
+    requestAnimationFrame(function () {
+      if (token !== modePaintToken || state.mode !== mode) return;
+      paintModeContent(mode);
+    });
+  }
+
   function setMode(mode) {
+    if (state.mode === mode) return;
     state.mode = mode;
     var browse = mode === "browse";
     var post = mode === "post";
     var products = mode === "products";
     var rental = mode === "rental";
     var offer = mode === "offer";
-
-    if (browse) {
-      state.category = "all";
-    }
 
     if (!post) {
       state.bidType = null;
@@ -6444,20 +6706,7 @@
       updateBidStep3UI();
     }
     updateCategorySelectForMode();
-
-    if (post) renderJobs();
-    if (products) {
-      renderProductRows();
-      renderShopCategories();
-      renderShopSellerTypes();
-      renderBusinesses();
-    }
-    if (rental) {
-      renderRentalCategories();
-      renderRentals();
-    }
-
-    syncMap();
+    scheduleModeContent(mode);
   }
 
   function applyHashMode() {
@@ -6491,10 +6740,15 @@
       syncQuickSearch();
     });
 
+    var queryTimer = 0;
     els.queryInput.addEventListener("input", function () {
       state.query = els.queryInput.value;
-      renderPros();
-      maybeRefreshBidTitleFromSearch();
+      if (queryTimer) clearTimeout(queryTimer);
+      queryTimer = setTimeout(function () {
+        queryTimer = 0;
+        renderPros();
+        maybeRefreshBidTitleFromSearch();
+      }, 90);
     });
 
     if (els.jobCategory) {

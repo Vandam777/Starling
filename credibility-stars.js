@@ -14,6 +14,56 @@
   };
   var DEFAULT_CREDIBILITY = { tier: "green", stars: 3 };
   var MAX_STARS = 7;
+  /* Tier markers are shapes now: circles < triangles < squares.
+     One shape type per member, chosen by tier colour; the count (0-7) is kept. */
+  var TIER_SHAPES = {
+    green: "circle",
+    blue: "triangle",
+    purple: "square",
+    yellow: "square",
+  };
+  var SHAPE_NAMES = {
+    circle: ["circle", "circles"],
+    triangle: ["triangle", "triangles"],
+    square: ["square", "squares"],
+  };
+
+  function shapeForTier(tier) {
+    return TIER_SHAPES[tier] || "circle";
+  }
+
+  function shapeWord(tier, count) {
+    var names = SHAPE_NAMES[shapeForTier(tier)];
+    return count === 1 ? names[0] : names[1];
+  }
+
+  /** Inline SVG shape. size is any CSS length (e.g. "6px" or "1em"). */
+  function renderShapeSvg(shape, color, size) {
+    var body;
+    if (shape === "triangle") {
+      body = '<polygon points="5,0.9 9.6,8.9 0.4,8.9"/>';
+    } else if (shape === "square") {
+      body = '<rect x="1" y="1" width="8" height="8" rx="0.6"/>';
+    } else {
+      body = '<circle cx="5" cy="5" r="4.2"/>';
+    }
+    return (
+      '<svg class="credibility-shape-svg" viewBox="0 0 10 10" width="' +
+      size +
+      '" height="' +
+      size +
+      '" focusable="false" aria-hidden="true" style="display:block;overflow:visible">' +
+      '<g fill="' +
+      color +
+      '" stroke="rgba(0,0,0,0.65)" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke">' +
+      body +
+      "</g></svg>"
+    );
+  }
+
+  function renderShapeForTier(tier, size) {
+    return renderShapeSvg(shapeForTier(tier), TIER_COLORS[tier], size);
+  }
 
   function normalizeCredibility(cred) {
     if (!cred || typeof cred !== "object") {
@@ -37,35 +87,30 @@
 
   function getCredibilityLabel(cred) {
     var c = normalizeCredibility(cred);
-    if (c.stars === 0) return "No credibility stars";
+    if (c.stars === 0) return "No credibility shapes";
     var tierName = TIER_LABELS[c.tier] || c.tier;
-    return (
-      c.stars +
-      " " +
-      tierName +
-      " star" +
-      (c.stars === 1 ? "" : "s")
-    );
+    return c.stars + " " + tierName.toLowerCase() + " " + shapeWord(c.tier, c.stars);
   }
 
   function getCredibilitySummary(cred) {
     var c = normalizeCredibility(cred);
     if (isMaxCredibility(c)) {
-      return "Highest credibility — 7 yellow stars";
+      return "Highest credibility — 7 yellow squares";
     }
     if (c.stars === 0) {
-      return "Building credibility — no stars yet";
+      return "Building credibility — no shapes yet";
     }
     var tierName = TIER_LABELS[c.tier] || c.tier;
     var next =
       c.stars < MAX_STARS
-        ? MAX_STARS - c.stars + " more " + tierName.toLowerCase() + " star" +
-          (MAX_STARS - c.stars === 1 ? "" : "s") +
+        ? MAX_STARS - c.stars + " more " + tierName.toLowerCase() + " " +
+          shapeWord(c.tier, MAX_STARS - c.stars) +
           " to advance"
         : "Ready to advance to " +
           (TIER_LABELS[TIERS[getTierIndex(c) + 1]] || "the next tier").toLowerCase() +
-          " stars";
-    return c.stars + " of 7 " + tierName.toLowerCase() + " stars · " + next;
+          " " +
+          shapeWord(TIERS[getTierIndex(c) + 1], 2);
+    return c.stars + " of 7 " + tierName.toLowerCase() + " " + shapeWord(c.tier, c.stars) + " · " + next;
   }
 
   function ringRadiusPercent(size) {
@@ -116,6 +161,7 @@
     var c = normalizeCredibility(cred);
     if (c.stars === 0) return "";
     var px = starPixelSize(size);
+    var shapePx = Math.round(px * 1.15 * 10) / 10;
     var color = TIER_COLORS[c.tier];
     var positions = starLayoutPositions(c.stars, size);
     return (
@@ -123,7 +169,9 @@
       positions
         .map(function (pos) {
           return (
-            '<span class="credibility-star credibility-star--' +
+            '<span class="credibility-star credibility-shape credibility-shape--' +
+            shapeForTier(c.tier) +
+            " credibility-star--" +
             c.tier +
             '" style="left:' +
             pos.x.toFixed(1) +
@@ -133,7 +181,9 @@
             color +
             ";font-size:" +
             px +
-            'px" aria-hidden="true">★</span>'
+            'px" aria-hidden="true">' +
+            renderShapeSvg(shapeForTier(c.tier), color, shapePx + "px") +
+            "</span>"
           );
         })
         .join("") +
@@ -144,15 +194,17 @@
   function renderCredibilityBadgeHtml(cred, size) {
     var c = normalizeCredibility(cred);
     if (c.stars === 0) {
-      return '<span class="credibility-badge credibility-badge--empty">No stars</span>';
+      return '<span class="credibility-badge credibility-badge--empty">No shapes</span>';
     }
     var color = TIER_COLORS[c.tier];
     var stars = "";
     for (var i = 0; i < c.stars; i++) {
       stars +=
-        '<span class="credibility-badge-star" style="color:' +
+        '<span class="credibility-badge-star credibility-badge-shape" style="color:' +
         color +
-        '">★</span>';
+        '">' +
+        renderShapeForTier(c.tier, "1em") +
+        "</span>";
     }
     var tierName = TIER_LABELS[c.tier] || c.tier;
     return (
@@ -309,6 +361,11 @@
     TIER_LABELS: TIER_LABELS,
     DEFAULT_CREDIBILITY: DEFAULT_CREDIBILITY,
     MAX_STARS: MAX_STARS,
+    TIER_SHAPES: TIER_SHAPES,
+    getShape: shapeForTier,
+    getShapeWord: shapeWord,
+    renderShapeSvg: renderShapeSvg,
+    renderShapeForTier: renderShapeForTier,
     normalize: normalizeCredibility,
     getLabel: getCredibilityLabel,
     getSummary: getCredibilitySummary,

@@ -1100,8 +1100,28 @@
   background: #efefef;
 }
 
+.profile-medallion-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform-origin: var(--orb-x, 50%) var(--orb-y, 50%);
+  transition: transform var(--orb-zoom-duration, 1s) var(--orb-zoom-easing, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: transform;
+}
+
+.profile-medallion-card.is-orb-r2 {
+  --orb-zoom-duration: 2.3s;
+  --orb-zoom-easing: ease-in-out;
+}
+
+.profile-medallion-card.is-zooming .profile-medallion-zoom,
+.profile-medallion-card.is-inside .profile-medallion-zoom {
+  transform: scale(var(--orb-scale, 2.12));
+}
+
 .profile-medallion-photo,
-.profile-medallion-video {
+.profile-medallion-video,
+.profile-medallion-inner {
   display: block;
   width: 100%;
   height: 100%;
@@ -1122,10 +1142,103 @@
   transition: opacity 0.22s ease;
 }
 
+.profile-medallion-inner {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  object-fit: contain;
+  background: #050505;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28), inset -18% -22% 16% rgba(0, 0, 0, 0.22);
+  transition: opacity 0.35s ease;
+}
+
 .profile-medallion-card.is-playing .profile-medallion-video,
 .profile-medallion-card:hover .profile-medallion-video,
 .profile-medallion-card:focus-visible .profile-medallion-video {
   opacity: 1;
+}
+
+.profile-medallion-card.is-inside .profile-medallion-inner {
+  opacity: 1;
+}
+
+.profile-medallion-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.profile-medallion-card.is-inside .profile-medallion-glass {
+  opacity: 1;
+}
+
+/* White orb only: a circular window sized to the ball, growing with the zoom.
+   Video is clipped to this window so it cannot leak into the card corners.
+   Soft fade uses closest-side so 100% is the ball radius, not the card corners.
+   (circle <percentage> is invalid in CSS radial-gradient and was dropping the mask.) */
+.profile-medallion-orb-window {
+  position: absolute;
+  left: var(--orb-x, 50.14%);
+  top: var(--orb-y, 46.81%);
+  /* Unzoomed ball diameter: 2 * 169.6 / 720 */
+  width: 47.111111%;
+  height: 47.111111%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-clip-path: circle(50% at 50% 50%);
+  clip-path: circle(50% at 50% 50%);
+  -webkit-mask-image: radial-gradient(
+    circle closest-side at 50% 50%,
+    #000 0%,
+    #000 74%,
+    transparent 94%
+  );
+  mask-image: radial-gradient(
+    circle closest-side at 50% 50%,
+    #000 0%,
+    #000 74%,
+    transparent 94%
+  );
+  transition:
+    width var(--orb-zoom-duration, 2.3s) var(--orb-zoom-easing, ease-in-out),
+    height var(--orb-zoom-duration, 2.3s) var(--orb-zoom-easing, ease-in-out);
+}
+
+.profile-medallion-card.is-orb-r2.is-zooming .profile-medallion-orb-window,
+.profile-medallion-card.is-orb-r2.is-inside .profile-medallion-orb-window {
+  /* Zoomed ball diameter: 2 * 169.6 * 2.12 / 720 */
+  width: 99.875556%;
+  height: 99.875556%;
+}
+
+.profile-medallion-card.is-orb-r2 .profile-medallion-inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.profile-medallion-card.is-zooming .profile-medallion-overlay,
+.profile-medallion-card.is-inside .profile-medallion-overlay {
+  opacity: 0;
 }
 
 .profile-medallion-overlay {
@@ -1146,6 +1259,17 @@
 .profile-medallion-card:focus-visible .profile-medallion-overlay,
 .profile-medallion-card.is-playing .profile-medallion-overlay {
   opacity: 1;
+}
+
+.profile-medallion-card.is-orb-r2.is-zooming .profile-medallion-overlay,
+.profile-medallion-card.is-orb-r2.is-inside .profile-medallion-overlay,
+.profile-medallion-card.is-orb-r2.is-zooming:hover .profile-medallion-overlay,
+.profile-medallion-card.is-orb-r2.is-inside:hover .profile-medallion-overlay,
+.profile-medallion-card.is-orb-r2.is-zooming:focus-visible .profile-medallion-overlay,
+.profile-medallion-card.is-orb-r2.is-inside:focus-visible .profile-medallion-overlay,
+.profile-medallion-card.is-orb-r2.is-playing.is-zooming .profile-medallion-overlay,
+.profile-medallion-card.is-orb-r2.is-playing.is-inside .profile-medallion-overlay {
+  opacity: 0;
 }
 
 .profile-medallion-badge {
@@ -1278,8 +1402,172 @@
 
 }
 
+
+.profile-medallion-card.is-orb-r2 .profile-medallion-overlay {
+  display: none;
+}
+
+.profile-medallion-card-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border: 11px solid #f7f7f7;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+}
+
+.profile-medallion-card-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.0) 38%,
+      rgba(255, 255, 255, 0.45) 50%,
+      rgba(180, 220, 255, 0.18) 56%,
+      transparent 70%
+    );
+  mix-blend-mode: soft-light;
+  transform: translateX(-24%);
+  transition: opacity 0.35s ease, transform 0.7s ease;
+}
+
+.profile-medallion-card.is-orb-r2:hover .profile-medallion-card-frame::after,
+.profile-medallion-card.is-orb-r2.is-playing .profile-medallion-card-frame::after,
+.profile-medallion-card.is-orb-r2:focus-visible .profile-medallion-card-frame::after {
+  opacity: 0.7;
+  transform: translateX(18%);
+}
+
+.profile-medallion-card-name {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 2;
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  text-align: left;
+  color: #111;
+  -webkit-text-stroke: 4px #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 0 2px #fff, 0 1px 0 #fff;
+}
+
+.profile-medallion-card-ability {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 13px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: #111;
+  -webkit-text-stroke: 3px #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 0 2px #fff, 0 1px 0 #fff;
+}
+
+.profile-medallion-card-ability-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+  color: #111;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff);
+}
+
+
+.profile-medallion-card.is-orb-frame-blue .profile-medallion-card-frame {
+  border-color: #2a6ec8;
+  box-shadow:
+    inset 0 0 0 1px rgba(8, 28, 72, 0.35),
+    inset 0 0 0 3px rgba(220, 236, 255, 0.88);
+}
+
+.profile-medallion-card-ability-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.profile-medallion-card-ability-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.profile-medallion-card-ability-text {
+  font-size: 0.64rem;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+
+.profile-medallion-card-abilities {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 11px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-medallion-card-abilities .profile-medallion-card-ability {
+  position: static;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  line-height: 1.15;
+}
+
+.profile-medallion-card-ability-line {
+  min-width: 0;
+}
+
+.profile-medallion-card-abilities .profile-medallion-card-ability-label {
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+}
+
+.profile-medallion-card-ability-icon.is-rep {
+  width: 1.22rem;
+  height: 1.22rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .profile-medallion-video {
+  .profile-medallion-video,
+  .profile-medallion-inner,
+  .profile-medallion-glass,
+  .profile-medallion-orb-window {
     display: none;
+  }
+
+  .profile-medallion-card-frame::after {
+    display: none;
+  }
+
+  .profile-medallion-zoom {
+    transform: none !important;
+    transition: none;
   }
 }

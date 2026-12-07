@@ -77,6 +77,10 @@
   var countryBoundaryGeoJson = null;
   var selectedCountryName = null;
   var countryBoundaryLoading = false;
+  var viewLayers = {};
+  var activeViewKey = null;
+  var renderFrame = 0;
+  var searchAreaNotifyTimer = 0;
 
   /* ------------------------------------------------------------------ utils */
 
@@ -165,7 +169,7 @@
       },
     }).addTo(map);
     try {
-      map.fitBounds(countryBoundaryLayer.getBounds(), { padding: [28, 28] });
+      map.fitBounds(countryBoundaryLayer.getBounds(), { padding: [28, 28], animate: false });
     } catch (e) {
       /* ignore */
     }
@@ -244,6 +248,7 @@
           if (countriesMatch(item.country, customCountries[i])) return true;
         }
       }
+      if (!Number.isFinite(item.lat) || !Number.isFinite(item.lng)) return true;
       if (pos && countryBoundaryGeoJson) {
         return pointInGeoJson(pos.lat, pos.lng, countryBoundaryGeoJson);
       }
@@ -252,6 +257,7 @@
 
     if (radiusCountry && selectedCountryName) {
       if (item.country && countriesMatch(item.country, selectedCountryName)) return true;
+      if (!Number.isFinite(item.lat) || !Number.isFinite(item.lng)) return true;
       if (pos && countryBoundaryGeoJson) {
         return pointInGeoJson(pos.lat, pos.lng, countryBoundaryGeoJson);
       }
@@ -1047,11 +1053,64 @@
     );
   }
 
-  function render() {
-    if (!map || !markerLayer) return;
-    drawHome();
-    markerLayer.clearLayers();
+  function viewSignature(list) {
+    var ids = [];
+    var source = list || [];
+    for (var i = 0; i < source.length; i++) ids.push(source[i].id);
+    var homeKey = home ? home.lat.toFixed(4) + "," + home.lng.toFixed(4) : "";
+    return [
+      ids.join(","),
+      homeKey,
+      radiusKm,
+      radiusCountry ? "c:" + (selectedCountryName || "") : "",
+      radiusWorld ? "w" : "",
+      (customCountries || []).join("|"),
+    ].join("~");
+  }
 
+  function highlightSignature(ids) {
+    return (ids || []).join(",");
+  }
+
+  function copyHighlightSet(source) {
+    var copy = {};
+    if (!source) return copy;
+    Object.keys(source).forEach(function (id) {
+      if (source[id]) copy[id] = true;
+    });
+    return copy;
+  }
+
+  function scheduleRender() {
+    if (renderFrame) return;
+    renderFrame = requestAnimationFrame(function () {
+      renderFrame = 0;
+      render();
+    });
+  }
+
+  function scheduleSearchAreaNotify() {
+    if (searchAreaNotifyTimer) clearTimeout(searchAreaNotifyTimer);
+    searchAreaNotifyTimer = setTimeout(function () {
+      searchAreaNotifyTimer = 0;
+      notifySearchAreaChange();
+    }, 90);
+  }
+
+  function applyHighlightSet(entry) {
+    if (!entry || !entry.shown) return;
+    entry.shown.forEach(function (row) {
+      var on = !!highlightSet[row.item.id];
+      if (row.highlighted === on) return;
+      row.highlighted = on;
+      var el = row.marker && (row.marker.getElement ? row.marker.getElement() : row.marker._icon);
+      if (el) el.classList.toggle("is-highlight", on);
+      if (row.marker) row.marker.setZIndexOffset(on ? 500 : 0);
+    });
+  }
+
+  function renderView(key, sig, hsig) {
+    var group = L.layerGroup();
     var shown = [];
     var bounds = [[home.lat, home.lng]];
 
@@ -1067,20 +1126,65 @@
         title: item.name,
       });
       marker.bindPopup(popupHtml(item, distKm));
-      marker.addTo(markerLayer);
-      shown.push({ item: item, distKm: distKm });
+      marker.addTo(group);
+      shown.push({ item: item, distKm: distKm, marker: marker, highlighted: highlighted });
       bounds.push([pos.lat, pos.lng]);
     });
 
-    fitToBounds(bounds, shown.length);
-    updateSummary(shown);
+    var previous = viewLayers[key];
+    if (previous && previous.group && map) {
+      if (map.hasLayer(previous.group)) map.removeLayer(previous.group);
+      previous.group.clearLayers();
+    }
+
+    viewLayers[key] = {
+      group: group,
+      sig: sig,
+      highlightSig: hsig,
+      shown: shown,
+      bounds: bounds,
+      items: items,
+      highlightSet: copyHighlightSet(highlightSet),
+      needsFit: true,
+    };
+  }
+
+  function showView(key) {
+    if (!map || !viewLayers[key]) return;
+    Object.keys(viewLayers).forEach(function (k) {
+      var group = viewLayers[k].group;
+      if (!group) return;
+      if (k === key) {
+        if (!map.hasLayer(group)) group.addTo(map);
+      } else if (map.hasLayer(group)) {
+        map.removeLayer(group);
+      }
+    });
+    var entry = viewLayers[key];
+    var refit = activeViewKey !== key || entry.needsFit;
+    entry.needsFit = false;
+    activeViewKey = key;
+    if (refit) fitToBounds(entry.bounds, entry.shown.length);
+    updateSummary(entry.shown);
+  }
+
+  function render() {
+    if (!map || !markerLayer) return;
+    drawHome();
+    var key = activeViewKey;
+    var entry = key && viewLayers[key];
+    if (!entry) return;
+    items = entry.items || items;
+    highlightSet = copyHighlightSet(entry.highlightSet);
+    renderView(key, viewSignature(items), entry.highlightSig || "");
+    showView(key);
   }
 
   function fitToBounds(bounds, count) {
     if (!map) return;
     if (radiusCountry && countryBoundaryLayer) {
       try {
-        map.fitBounds(countryBoundaryLayer.getBounds(), { padding: [28, 28] });
+        map.fitBounds(countryBoundaryLayer.getBounds(), { padding: [28, 28], animate: false });
       } catch (e) {
         /* ignore */
       }
@@ -1088,7 +1192,7 @@
     }
     var km = getRadiusKm();
     if (count === 0) {
-      map.setView([home.lat, home.lng], km === 0 ? 14 : 11);
+      map.setView([home.lat, home.lng], km === 0 ? 14 : 11, { animate: false });
       return;
     }
     try {
@@ -1096,9 +1200,9 @@
       var maxZoom = 12;
       if (km === 0) maxZoom = 15;
       else if (km != null && km <= 10) maxZoom = 13;
-      map.fitBounds(b, { padding: [40, 40], maxZoom: maxZoom });
+      map.fitBounds(b, { padding: [40, 40], maxZoom: maxZoom, animate: false });
     } catch (e) {
-      map.setView([home.lat, home.lng], 11);
+      map.setView([home.lat, home.lng], 11, { animate: false });
     }
   }
 
@@ -1283,8 +1387,8 @@
       if (!Number.isFinite(radiusKm)) radiusKm = 0;
       saveState();
       renderRadiusControl();
-      render();
-      notifySearchAreaChange();
+      scheduleRender();
+      scheduleSearchAreaNotify();
     });
   }
 
@@ -1517,23 +1621,67 @@
    *   items: [{ id, kind: 'biz'|'pro', name, subtitle, distanceKm?, detailHtml? }]
    */
   function update(payload) {
-    if (!cfg) return;
-    items = (payload && payload.items) || [];
-    highlightSet = {};
+    if (!cfg || !map) return;
+    var key = (payload && payload.viewKey) || activeViewKey || "default";
+    var nextItems = (payload && payload.items) || [];
+    var nextSet = {};
     ((payload && payload.highlightIds) || []).forEach(function (id) {
-      highlightSet[id] = true;
+      nextSet[id] = true;
     });
-    if (payload && payload.itemNoun) {
-      cfg.itemNoun = payload.itemNoun;
-      cfg.itemNounPlural = payload.itemNounPlural || payload.itemNoun + "s";
+    var sig = viewSignature(nextItems);
+    var hsig = highlightSignature((payload && payload.highlightIds) || []);
+    var entry = viewLayers[key];
+    var preload = !!(payload && payload.preload);
+    if (preload && key === activeViewKey) return;
+
+    if (!preload) {
+      items = nextItems;
+      highlightSet = nextSet;
+      if (payload && payload.itemNoun) {
+        cfg.itemNoun = payload.itemNoun;
+        cfg.itemNounPlural = payload.itemNounPlural || payload.itemNoun + "s";
+      }
     }
-    render();
-    if (map) setTimeout(function () { map.invalidateSize(); }, 0);
+
+    if (!entry || entry.sig !== sig) {
+      var prevItems = items;
+      var prevSet = highlightSet;
+      items = nextItems;
+      highlightSet = nextSet;
+      renderView(key, sig, hsig);
+      if (preload) {
+        items = prevItems;
+        highlightSet = prevSet;
+        if (
+          activeViewKey !== key &&
+          viewLayers[key] &&
+          viewLayers[key].group &&
+          map.hasLayer(viewLayers[key].group)
+        ) {
+          map.removeLayer(viewLayers[key].group);
+        }
+        return;
+      }
+    } else if (entry.highlightSig !== hsig) {
+      var prevHighlight = highlightSet;
+      highlightSet = nextSet;
+      entry.highlightSig = hsig;
+      entry.highlightSet = copyHighlightSet(nextSet);
+      applyHighlightSet(entry);
+      if (preload) {
+        highlightSet = prevHighlight;
+        return;
+      }
+    } else if (preload) {
+      return;
+    }
+
+    if (payload && payload.refit && viewLayers[key]) viewLayers[key].needsFit = true;
+    showView(key);
   }
 
   function refresh() {
-    if (map) map.invalidateSize();
-    render();
+    if (map) map.invalidateSize({ animate: false, pan: false });
   }
 
   window.StarlingBusinessMap = {

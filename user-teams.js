@@ -1168,6 +1168,14 @@
     "team-demo-bakery-cherry-gardens",
     "team-demo-amazon-accountability",
   ];
+  // Teams from Donovan's live membership; auto-joined for every signed-in account.
+  var SEED_JOIN_TEAM_IDS = [
+    "team-kaspa-dao",
+    "team-mtumyyxm",
+    "team-mtjnlhyr",
+    "team-demo-bakery-cherry-gardens",
+    "team-demo-amazon-accountability",
+  ];
 
   var WHITEBOARD_COLLECTION_KEYS = [
     "strokes",
@@ -1702,8 +1710,9 @@
     var index = teams.findIndex(function (team) {
       return team && team.id === CANONICAL_DONOVAN_TEAM_ID;
     });
+    // No longer auto-insert this team: it is not in the current live membership
+    // and is listed in starling-removed-team-ids on Donovan's database.
     if (index === -1) {
-      teams.unshift(normalizeTeamMembers(donovanValuesTeamTemplate()));
       return teams;
     }
     return teams;
@@ -1767,7 +1776,7 @@
       writeJson(DISMISSED_DEMO_KEY, nextDismissed);
     }
     var teams = consolidateDonovanAccounts();
-    ensureExtraDemoTeams();
+    ensureSeedJoinedTeams();
     teams = readJson(STORAGE_KEY, []);
     if (teams.length >= 3) writeCanonicalTeamsBackup(teams);
     return teams;
@@ -1979,6 +1988,136 @@
   /**
    * Ensures two sample teams appear for the signed-in user (stable IDs — added once).
    */
+  function kaspaSeedTeamTemplate() {
+    var members = [{"id":"u-self","name":"You","emoji":"\u2b21","role":"member","rank":"voter","color":"#70c7ba","points":0,"joinedAt":"2026-09-17T06:18:03.461Z","credibility":{"tier":"blue","stars":4}},{"id":"u-roster-98","name":"Aaliyah Vargas","emoji":"\ud83c\udfbf","role":"member","rank":"voter","color":"#e11d48","credibility":{"tier":"purple","stars":1},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-99","name":"Blake Hayes","emoji":"\ud83e\uddf2","role":"member","rank":"voter","color":"#6366f1","credibility":{"tier":"yellow","stars":2},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-100","name":"Camila Lopez","emoji":"\ud83c\udf1f","role":"member","rank":"representative","color":"#2563eb","credibility":{"tier":"green","stars":3},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-101","name":"Darius Upton","emoji":"\ud83d\udd25","role":"member","rank":"voter","color":"#db2777","credibility":{"tier":"blue","stars":4},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-102","name":"Elena Park","emoji":"\ud83c\udfaf","role":"member","rank":"voter","color":"#059669","credibility":{"tier":"purple","stars":5},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-103","name":"Felix Weber","emoji":"\ud83d\udee1\ufe0f","role":"member","rank":"voter","color":"#d97706","credibility":{"tier":"yellow","stars":6},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-104","name":"Grace Ueda","emoji":"\ud83d\udce2","role":"member","rank":"voter","color":"#dc2626","credibility":{"tier":"green","stars":7},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-105","name":"Hassan Diaz","emoji":"\u26a1","role":"member","rank":"community-representative","color":"#0891b2","credibility":{"tier":"blue","stars":1},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-106","name":"Iris Kim","emoji":"\ud83c\udf10","role":"member","rank":"representative","color":"#4f46e5","credibility":{"tier":"purple","stars":2},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-107","name":"Jamal Vega","emoji":"\ud83e\udd85","role":"member","rank":"voter","color":"#000000","credibility":{"tier":"yellow","stars":3},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-108","name":"Keiko Adebayo","emoji":"\ud83c\udfa8","role":"member","rank":"voter","color":"#be185d","credibility":{"tier":"green","stars":4},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-109","name":"Liam Ivanov","emoji":"\ud83d\udd2c","role":"member","rank":"voter","color":"#111111","credibility":{"tier":"blue","stars":5},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-110","name":"Maya Jensen","emoji":"\ud83d\udcd0","role":"member","rank":"voter","color":"#ca8a04","credibility":{"tier":"purple","stars":6},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-111","name":"Noah Young","emoji":"\ud83c\udfb5","role":"member","rank":"representative","color":"#ea580c","credibility":{"tier":"yellow","stars":7},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-112","name":"Olivia Edwards","emoji":"\ud83c\udfc3","role":"member","rank":"voter","color":"#1d4ed8","credibility":{"tier":"green","stars":1},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-113","name":"Priya Ueda","emoji":"\ud83c\udf3f","role":"member","rank":"voter","color":"#262626","credibility":{"tier":"blue","stars":2},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-114","name":"Quinn Dubois","emoji":"\ud83d\udca1","role":"member","rank":"voter","color":"#16a34a","credibility":{"tier":"purple","stars":3},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-115","name":"Rosa Abbott","emoji":"\ud83e\udded","role":"member","rank":"voter","color":"#171717","credibility":{"tier":"yellow","stars":4},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-116","name":"Samir Ueda","emoji":"\ud83c\udfaa","role":"member","rank":"voter","color":"#0284c7","credibility":{"tier":"green","stars":5},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-117","name":"Tessa Zimmerman","emoji":"\ud83e\udeb4","role":"member","rank":"representative","color":"#b45309","credibility":{"tier":"blue","stars":6},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-118","name":"Uma Walsh","emoji":"\ud83c\udfb8","role":"member","rank":"voter","color":"#e11d48","credibility":{"tier":"purple","stars":7},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-119","name":"Victor Rossi","emoji":"\ud83d\udcf7","role":"member","rank":"representative","color":"#6366f1","credibility":{"tier":"yellow","stars":1},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-120","name":"Wren Dubois","emoji":"\ud83d\ude80","role":"member","rank":"voter","color":"#2563eb","credibility":{"tier":"green","stars":2},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-121","name":"Xavier Dubois","emoji":"\ud83e\udde9","role":"member","rank":"voter","color":"#db2777","credibility":{"tier":"blue","stars":3},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-122","name":"Yara Ivanov","emoji":"\ud83c\udfad","role":"member","rank":"voter","color":"#059669","credibility":{"tier":"purple","stars":4},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-123","name":"Zane Hayes","emoji":"\ud83e\ude81","role":"member","rank":"voter","color":"#d97706","credibility":{"tier":"yellow","stars":5},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-124","name":"Amara Quintero","emoji":"\ud83e\uddea","role":"member","rank":"representative","color":"#dc2626","credibility":{"tier":"green","stars":6},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-125","name":"Bruno Hart","emoji":"\ud83d\udcda","role":"member","rank":"voter","color":"#0891b2","credibility":{"tier":"blue","stars":7},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-126","name":"Celine Nguyen","emoji":"\ud83c\udfb2","role":"member","rank":"representative","color":"#4f46e5","credibility":{"tier":"purple","stars":1},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-127","name":"Diego Gomez","emoji":"\ud83d\udee0\ufe0f","role":"member","rank":"voter","color":"#000000","credibility":{"tier":"yellow","stars":2},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-128","name":"Elise Thompson","emoji":"\ud83c\udf0a","role":"member","rank":"voter","color":"#be185d","credibility":{"tier":"green","stars":3},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-129","name":"Finn Nakamura","emoji":"\ud83c\udf40","role":"member","rank":"voter","color":"#111111","credibility":{"tier":"blue","stars":4},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-130","name":"Greta Torres","emoji":"\ud83e\udd8a","role":"member","rank":"voter","color":"#ca8a04","credibility":{"tier":"purple","stars":5},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-131","name":"Hugo Park","emoji":"\ud83d\udc22","role":"member","rank":"voter","color":"#ea580c","credibility":{"tier":"yellow","stars":6},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-132","name":"Ingrid Vargas","emoji":"\ud83e\udd89","role":"member","rank":"representative","color":"#1d4ed8","credibility":{"tier":"green","stars":7},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-133","name":"Jonas Quintero","emoji":"\ud83d\udc1d","role":"member","rank":"voter","color":"#262626","credibility":{"tier":"blue","stars":1},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-134","name":"Kira Ibrahim","emoji":"\ud83c\udf3a","role":"member","rank":"voter","color":"#16a34a","credibility":{"tier":"purple","stars":2},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-135","name":"Leo Dubois","emoji":"\ud83c\udfb9","role":"member","rank":"voter","color":"#171717","credibility":{"tier":"yellow","stars":3},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-136","name":"Mira Choi","emoji":"\ud83c\udfd4\ufe0f","role":"member","rank":"voter","color":"#0284c7","credibility":{"tier":"green","stars":4},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-137","name":"Nico Bhatia","emoji":"\ud83e\uddf6","role":"member","rank":"voter","color":"#b45309","credibility":{"tier":"blue","stars":5},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-138","name":"Opal Yamamoto","emoji":"\ud83e\udeb6","role":"member","rank":"voter","color":"#e11d48","credibility":{"tier":"purple","stars":6},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-139","name":"Pablo Lopez","emoji":"\ud83c\udfba","role":"member","rank":"voter","color":"#6366f1","credibility":{"tier":"yellow","stars":7},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-140","name":"Rina Khan","emoji":"\ud83c\udf19","role":"member","rank":"community-representative","color":"#2563eb","credibility":{"tier":"green","stars":1},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-141","name":"Stefan Torres","emoji":"\u2600\ufe0f","role":"member","rank":"voter","color":"#db2777","credibility":{"tier":"blue","stars":2},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-142","name":"Talia Hayes","emoji":"\ud83c\udf4e","role":"member","rank":"voter","color":"#059669","credibility":{"tier":"purple","stars":3},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-143","name":"Uri Eriksen","emoji":"\ud83e\uddca","role":"member","rank":"voter","color":"#d97706","credibility":{"tier":"yellow","stars":4},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-144","name":"Vera Zhang","emoji":"\ud83c\udf88","role":"member","rank":"voter","color":"#dc2626","credibility":{"tier":"green","stars":5},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-145","name":"Wes Ramos","emoji":"\ud83e\ude90","role":"member","rank":"voter","color":"#0891b2","credibility":{"tier":"blue","stars":6},"joinedAt":"2026-09-17T06:18:03.461Z"},{"id":"u-roster-146","name":"Ximena Gomez","emoji":"\ud83e\udd8b","role":"member","rank":"voter","color":"#4f46e5","credibility":{"tier":"purple","stars":7},"joinedAt":"2026-09-17T06:18:03.461Z"}];
+    return {
+      id: "team-kaspa-dao",
+      name: "Kaspa DAO",
+      mission:
+        "KDAO 2.0 living on Starling: community treasury, staking, and governance for the Kaspa ecosystem. Represents kdao2.net.",
+      groupName: "Kaspa DAO",
+      memberCount: members.length,
+      maxMembers: 500,
+      emoji: "⬡",
+      color: "#70c7ba",
+      launchDate: defaultLaunchDate(),
+      role: "member",
+      source: "joined",
+      category: "dao",
+      homepage: "https://kdao2.net/",
+      myPoints: 0,
+      members: members,
+      posts: [],
+      messages: [],
+      announcements: [],
+      pendingInvites: [],
+      isPublic: true,
+      rosterSeeded: true,
+      rosterVersion: 3,
+      joinedAt: new Date().toISOString(),
+    };
+  }
+
+  function slimSeedTeamTemplate(id, name, profile, source) {
+    return {
+      id: id,
+      name: name,
+      groupName: name,
+      mission: "",
+      memberCount: 1,
+      maxMembers: 20,
+      emoji: "🐦",
+      color: "#000000",
+      role: source === "created" ? "founder" : "member",
+      source: source || "demo-seed",
+      category: "private",
+      prioritiesProfile: profile || "",
+      myPoints: 0,
+      members: [
+        { id: "u-self", name: "You", emoji: "🐦", role: "member", color: "#000000" },
+      ],
+      posts: [],
+      messages: [],
+      announcements: [],
+      pendingInvites: [],
+      isPublic: false,
+      joinedAt: new Date().toISOString(),
+    };
+  }
+
+  function seedJoinTeamTemplates() {
+    var byId = {};
+    var shippedTeams =
+      (window.StarlingShippedLayouts && window.StarlingShippedLayouts.teams) || [];
+    shippedTeams.forEach(function (team) {
+      if (team && team.id && SEED_JOIN_TEAM_IDS.indexOf(team.id) !== -1) {
+        byId[team.id] = JSON.parse(JSON.stringify(team));
+      }
+    });
+    if (!byId["team-kaspa-dao"]) byId["team-kaspa-dao"] = kaspaSeedTeamTemplate();
+    if (!byId["team-mtumyyxm"]) {
+      byId["team-mtumyyxm"] = slimSeedTeamTemplate(
+        "team-mtumyyxm",
+        "Group Health",
+        "health",
+        "created"
+      );
+    }
+    if (!byId["team-mtjnlhyr"]) {
+      byId["team-mtjnlhyr"] = slimSeedTeamTemplate(
+        "team-mtjnlhyr",
+        "The Cool Family",
+        "family",
+        "created"
+      );
+    }
+    var bakery = byId["team-demo-bakery-cherry-gardens"];
+    if (bakery) {
+      bakery.name = "Bakery (New York)";
+      bakery.groupName = "Bakery (New York)";
+      if (!bakery.prioritiesProfile) bakery.prioritiesProfile = "bakery";
+    }
+    var health = byId["team-mtumyyxm"];
+    if (health && health.prioritiesProfile !== "health") {
+      health.prioritiesProfile = "health";
+    }
+    var family = byId["team-mtjnlhyr"];
+    if (family && family.prioritiesProfile !== "family") {
+      family.prioritiesProfile = "family";
+    }
+    var amazon = byId["team-demo-amazon-accountability"];
+    if (amazon && !amazon.prioritiesProfile) amazon.prioritiesProfile = "union";
+    return SEED_JOIN_TEAM_IDS.map(function (id) {
+      return byId[id];
+    }).filter(Boolean);
+  }
+
+  function ensureSeedJoinedTeams() {
+    if (!isSignedIn()) return;
+    var key = accountTeamsKey();
+    if (!key) return;
+    var teams = readJson(key, []);
+    if (!Array.isArray(teams)) teams = [];
+    var have = {};
+    teams.forEach(function (t) {
+      if (t && t.id) have[t.id] = true;
+    });
+    var dismissed = readJson(DISMISSED_DEMO_KEY, []);
+    var dismissedSet = {};
+    dismissed.forEach(function (id) {
+      if (id) dismissedSet[id] = true;
+    });
+    var added = false;
+    seedJoinTeamTemplates().forEach(function (tpl) {
+      if (!tpl || !tpl.id || have[tpl.id]) return;
+      if (dismissedSet[tpl.id] || isTeamRemoved(tpl.id)) return;
+      teams.push(normalizeTeamMembers ? normalizeTeamMembers(tpl) : tpl);
+      have[tpl.id] = true;
+      added = true;
+    });
+    if (added) writeJson(key, teams);
+  }
+
   function ensureExtraDemoTeams() {
     var teams = readJson(STORAGE_KEY, []);
     var have = {};
@@ -3893,9 +4032,10 @@
       if (ensuredTeams.length !== storedTeams.length) {
         saveTeams(ensuredTeams);
       }
-      ensureExtraDemoTeams();
+      ensureSeedJoinedTeams();
     } else {
       migrateLegacyActiveTeam();
+      ensureSeedJoinedTeams();
     }
 
     var teams = syncTeamsCredibility(readAccountTeams());
@@ -4420,6 +4560,8 @@
     teamVoteStatsFromInvestments: teamVoteStatsFromInvestments,
     consolidateDonovanAccounts: consolidateDonovanAccounts,
     restoreDonovanCanonicalTeams: restoreDonovanCanonicalTeams,
+    ensureSeedJoinedTeams: ensureSeedJoinedTeams,
+    SEED_JOIN_TEAM_IDS: SEED_JOIN_TEAM_IDS,
     CANONICAL_DONOVAN_TEAM_ID: CANONICAL_DONOVAN_TEAM_ID,
   };
 })();

@@ -6497,7 +6497,7 @@
           window.StarlingCredibility.TIER_LABELS[cred.tier]
             ? window.StarlingCredibility.TIER_LABELS[cred.tier]
             : cred.tier;
-        return rankLabel + " · " + cred.stars + " " + tierName + " star" + (cred.stars === 1 ? "" : "s");
+        return rankLabel + " · " + window.StarlingCredibility.getLabel(cred);
       }
     }
     return rankLabel;

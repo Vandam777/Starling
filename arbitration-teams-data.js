@@ -3,6 +3,7 @@
     {
       id: "starling-council",
       name: "Starling Council",
+      seedJoined: true,
       desc: "Starling\u2019s official arbitration panel for complex disputes spanning contracts, workplaces, marketplaces, and software teams.",
       categories: ["business", "software", "labor", "consumer", "other"],
       members: 5,
@@ -450,6 +451,7 @@
     {
       id: "nyc-visitor-taxi-watch",
       name: "NYC Visitor Taxi Watch",
+      seedJoined: true,
       desc: "New York travelers and hotel guests: Manhattan hotel-to-airport drops, destination confirmation, and a shared reputation ledger for yellow cabs and livery serving visitors.",
       categories: ["transport", "consumer"],
       members: 35,

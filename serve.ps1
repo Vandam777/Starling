@@ -9,15 +9,15 @@ Initialize-StarlingDb
 
 $listener = New-Object System.Net.HttpListener
 # localhost is already reserved for this project; 127.0.0.1 needs a separate URL ACL.
-$listener.Prefixes.Add("http://localhost:8765/")
+$listener.Prefixes.Add("http://localhost:3210/")
 try {
   $listener.Start()
 } catch {
-  throw "Could not start HTTP listener on port 8765. Stop the existing server and retry. $_"
+  throw "Could not start HTTP listener on port 3210. Stop the existing server and retry. $_"
 }
 Write-Host "Serving $root"
 Write-Host ("SQLite " + $script:StarlingDbPath)
-Write-Host "Listening http://localhost:8765/"
+Write-Host "Listening http://localhost:3210/"
 
 $mime = @{
   ".html" = "text/html; charset=utf-8"

@@ -6,6 +6,36 @@
     div.textContent = text || "";
     return div.innerHTML;
   }
+  var CARD_ICON_STAR = '<svg class="profile-medallion-card-ability-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l2.4 5.7 6.1.6-4.6 3.9 1.4 6-5.3-3.2L5.7 18.2l1.4-6L2.5 8.3l6.1-.6L12 2z"/></svg>';
+  var CARD_ICON_REP_OLD = '<svg class="profile-medallion-card-ability-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zm-6.2 1.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zm12.4 0a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zM8.1 11.4c0-2.1 1.7-3.6 3.9-3.6s3.9 1.5 3.9 3.6v2.1H8.1v-2.1zM3.2 12.2c0-1.6 1.3-2.8 3.1-2.8.7 0 1.4.2 1.9.7-1 .7-1.6 1.8-1.6 3v1.2H3.2v-2.1zm14.5-2.8c1.8 0 3.1 1.2 3.1 2.8v2.1h-3.4V13.1c0-1.2-.6-2.3-1.6-3 .5-.5 1.2-.7 1.9-.7z"/></svg>';
+  /* Bold, simple "three members" glyph for Rep: one lead figure, two behind. */
+  var CARD_ICON_REP = '<svg class="profile-medallion-card-ability-icon is-rep" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="5" cy="8.6" r="2.7"/><circle cx="19" cy="8.6" r="2.7"/><path d="M0.6 19.5c0-3.4 2-5.6 4.4-5.6s4.4 2.2 4.4 5.6z"/><path d="M14.6 19.5c0-3.4 2-5.6 4.4-5.6s4.4 2.2 4.4 5.6z"/><circle cx="12" cy="7" r="3.4" stroke="#fff" stroke-width="1.2"/><path d="M5.9 21.4c0-4.3 2.7-7.1 6.1-7.1s6.1 2.8 6.1 7.1z" stroke="#fff" stroke-width="1.2"/></g></svg>';
+  function renderCardAbility(m) {
+    return '<span class="profile-medallion-card-ability">' +
+      (m.cardAbilityIcon === "rep" ? CARD_ICON_REP_OLD : CARD_ICON_STAR) +
+      (m.cardAbilityLabel
+        ? '<span class="profile-medallion-card-ability-copy"><span class="profile-medallion-card-ability-label">' +
+          escapeHtml(m.cardAbilityLabel) +
+          '</span><span class="profile-medallion-card-ability-text">' +
+          escapeHtml(m.cardAbility || "") +
+          "</span></span>"
+        : escapeHtml(m.cardAbility || "")) +
+      "</span>";
+  }
+  function renderCardAbilities(list) {
+    var html = '<span class="profile-medallion-card-abilities">';
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i] || {};
+      html += '<span class="profile-medallion-card-ability">' +
+        (a.icon === "rep" ? CARD_ICON_REP : CARD_ICON_STAR) +
+        '<span class="profile-medallion-card-ability-line">' +
+        (a.label ? '<span class="profile-medallion-card-ability-label">' + escapeHtml(a.label) + "</span> " : "") +
+        escapeHtml(a.text || "") +
+        "</span></span>";
+    }
+    return html + "</span>";
+  }
+
 
   function teamIconSpan(className, team, color) {
     var iconHtml =
@@ -434,209 +464,168 @@
     var sortSelect = document.getElementById("medallions-sort");
     var empty = document.getElementById("profile-medallions-empty");
 
-    function unsplashPhoto(id) {
-      return (
-        "https://images.unsplash.com/" +
-        id +
-        "?auto=format&fit=crop&w=900&q=80"
-      );
-    }
-
-    function pexelsPhoto(id) {
-      return (
-        "https://images.pexels.com/photos/" +
-        id +
-        "/pexels-photo-" +
-        id +
-        ".jpeg?auto=compress&cs=tinysrgb&w=900"
-      );
-    }
-
-    function mixkitVideo(id) {
-      return "https://assets.mixkit.co/videos/" + id + "/" + id + "-720.mp4";
-    }
-
-    // Gem and diamond pins. Photos from Unsplash/Pexels; hover videos from Mixkit.
+    // Shape medallions. Order: circles, then triangles, then squares; within each shape white, blue, purple, yellow, red.
+    // Each has a still poster plus a hover video, both in assets/ (medallion-<shape>-<color>.jpg / .mp4).
+    // Circle (tier 1) orbs also play a zoom-into-orb sequence, then the V4 bird-man video inside the orb.
     var all = [
       {
-        tokenId: 118,
-        name: "Brilliant cut diamond",
-        trait: "Colorless D / VVS1",
-        rarity: "Rare",
-        aspect: "3 / 4",
-        image: unsplashPhoto("photo-1605100804763-247f67b3557e"),
-        imageAlt: "Close-up of a brilliant cut diamond ring",
-        video: mixkitVideo(5220),
-      },
-      {
-        tokenId: 117,
-        name: "Ceylon sapphire",
-        trait: "Cornflower blue",
-        rarity: "Rare",
-        aspect: "4 / 5",
-        image: pexelsPhoto(1457801),
-        imageAlt: "Blue sapphire gemstone jewelry",
-        video: mixkitVideo(5215),
-      },
-      {
-        tokenId: 116,
-        name: "Colombian emerald",
-        trait: "Muzo green",
-        rarity: "Rare",
-        aspect: "5 / 6",
-        image: unsplashPhoto("photo-1573408301185-9146fe634ad0"),
-        imageAlt: "Green emerald and mixed gemstones",
-        video: mixkitVideo(5212),
-      },
-      {
-        tokenId: 115,
-        name: "Pigeon-blood ruby",
-        trait: "Corundum crystal",
-        rarity: "Rare",
-        aspect: "2 / 3",
-        image: unsplashPhoto("photo-1617038260897-41a1f14a8ca0"),
-        imageAlt: "Ruby-red gemstones in a collection",
-        video: mixkitVideo(5218),
-      },
-      {
-        tokenId: 114,
-        name: "Mt. Antero aquamarine",
-        trait: "Colorado 6.90 ct",
-        rarity: "Uncommon",
-        aspect: "3 / 5",
-        image: pexelsPhoto(265906),
-        imageAlt: "Diamonds and pale blue gemstones on black velvet",
-        video: mixkitVideo(20877),
-      },
-      {
-        tokenId: 113,
-        name: "Carmen Lúcia ruby",
-        trait: "Pigeon-blood red",
-        rarity: "Rare",
-        aspect: "1 / 1",
-        image: unsplashPhoto("photo-1599643478518-a784e5dc4c8f"),
-        imageAlt: "Gold jewelry set with gemstones",
-        video: mixkitVideo(26779),
-      },
-      {
-        tokenId: 112,
-        name: "Museum aquamarine",
-        trait: "Sea-glass blue",
-        rarity: "Uncommon",
-        aspect: "3 / 4",
-        image: unsplashPhoto("photo-1602173574767-37ac01994b2a"),
-        imageAlt: "Diamond jewelry close-up",
-        video: mixkitVideo(46235),
-      },
-      {
-        tokenId: 111,
-        name: "Imperial topaz",
-        trait: "Golden sherry",
-        rarity: "Uncommon",
-        aspect: "1 / 1",
-        image: unsplashPhoto("photo-1535632066927-ab7c9ab60908"),
-        imageAlt: "Gold gemstone earrings",
-        video: mixkitVideo(47288),
-      },
-      {
-        tokenId: 110,
-        name: "White diamond tray",
-        trait: "Brilliant melee",
+        tokenId: 15,
+        name: "Starling",
+        trait: "Tier 1 Circle \u00b7 Level 1",
         rarity: "Common",
-        aspect: "4 / 3",
-        image: pexelsPhoto(1232931),
-        imageAlt: "Loose white diamonds on a tray",
-        video: mixkitVideo(47476),
+        image: "assets/medallion-circle-white.jpg",
+        imageAlt: "Starling, a glowing white circle orb with a still three-quarter view of the bird-man inside (level 1)",
+        video: "assets/medallion-circle-white.mp4",
+        innerVideo: "assets/birdman-V5-orb-fill.mp4",
+        orbX: "50.14%",
+        orbY: "46.81%",
+        orbScale: "2.12",
+        orbVariant: "r2",
+        orbPreviewMs: 1800,
+        orbZoomMs: 2300,
+        orbGlass: "assets/medallion-circle-white-glass.png",
+        cardName: "Starling",
+        cardAbility: "Reveals members' conflict counts",
       },
       {
-        tokenId: 109,
-        name: "Emerald suite",
-        trait: "Colombian green",
-        rarity: "Rare",
-        aspect: "4 / 5",
-        image: unsplashPhoto("photo-1611591437281-460bfbe1220a"),
-        imageAlt: "Gemstone jewelry suite",
-        video: mixkitVideo(12373),
+        tokenId: 14,
+        name: "Starling",
+        trait: "Tier 1 Circle \u00b7 Level 2",
+        rarity: "Common",
+        image: "assets/medallion-circle-blue.jpg",
+        imageAlt: "Starling, a glowing blue circle orb with a still of the bird-man in a plain ivory robe and glasses, his feathered wings attached along his arms, seated in a chair reading beside a small table with a calabash bowl (level 2)",
+        video: "assets/medallion-circle-blue.mp4",
+        innerVideo: "assets/birdman-V10-reader-fill.mp4",
+        orbX: "50.14%",
+        orbY: "46.81%",
+        orbScale: "2.12",
+        orbVariant: "r2",
+        orbPreviewMs: 1800,
+        orbZoomMs: 2300,
+        orbGlass: "assets/medallion-circle-white-glass.png",
+        cardName: "Starling",
+        cardFrame: "blue",
+        cardAbilities: [
+          { icon: "star", text: "Reveals members' conflict counts" },
+          { icon: "rep", label: "Rep:", text: "Votes on behalf of up to 3 members" }
+        ],
       },
       {
-        tokenId: 108,
-        name: "Ruby parcel",
-        trait: "Burmese red",
+        tokenId: 13,
+        name: "Purple Circle",
+        trait: "Tier 1 Circle \u00b7 Level 3",
         rarity: "Uncommon",
-        aspect: "5 / 4",
-        image: pexelsPhoto(1458867),
-        imageAlt: "Ruby-red gemstone jewelry",
-        video: mixkitVideo(13058),
+        image: "assets/medallion-circle-purple.jpg",
+        imageAlt: "Glowing purple circle orb (level 3)",
+        video: "assets/medallion-circle-purple.mp4",
       },
       {
-        tokenId: 107,
-        name: "Sapphire tray",
-        trait: "Kashmir blue",
-        rarity: "Rare",
-        aspect: "3 / 4",
-        image: unsplashPhoto("photo-1601121141461-9d6647bca1ed"),
-        imageAlt: "Blue gemstone jewelry",
-        video: mixkitVideo(34213),
-      },
-      {
-        tokenId: 106,
-        name: "Fancy yellow diamonds",
-        trait: "Canary gold",
+        tokenId: 12,
+        name: "Yellow Circle",
+        trait: "Tier 1 Circle \u00b7 Level 4",
         rarity: "Uncommon",
-        aspect: "5 / 3",
-        image: unsplashPhoto("photo-1602751584552-8ba73aad10e1"),
-        imageAlt: "Yellow gold diamond jewelry",
-        video: mixkitVideo(34611),
+        image: "assets/medallion-circle-yellow.jpg",
+        imageAlt: "Glowing yellow circle orb (level 4)",
+        video: "assets/medallion-circle-yellow.mp4",
       },
       {
-        tokenId: 105,
-        name: "Zircon spike",
-        trait: "High-fire zircon",
-        rarity: "Common",
-        aspect: "2 / 5",
-        image: pexelsPhoto(942317),
-        imageAlt: "Crystal gemstone close-up",
-        video: mixkitVideo(25044),
-      },
-      {
-        tokenId: 104,
-        name: "Mixed gem scatter",
-        trait: "Cabinet stones",
-        rarity: "Common",
-        aspect: "4 / 3",
-        image: unsplashPhoto("photo-1630019852942-f89202989a59"),
-        imageAlt: "Scattered gemstones and crystals",
-        video: mixkitVideo(26757),
-      },
-      {
-        tokenId: 103,
-        name: "Jewel-box gems",
-        trait: "Mixed cuts",
-        rarity: "Common",
-        aspect: "3 / 4",
-        image: pexelsPhoto(2735970),
-        imageAlt: "Assorted cut gemstones",
-        video: mixkitVideo(47282),
-      },
-      {
-        tokenId: 102,
-        name: "Hall sapphire necklace",
-        trait: "Sapphire and diamond",
+        tokenId: 11,
+        name: "Red Circle",
+        trait: "Tier 1 Circle \u00b7 Level 5",
         rarity: "Rare",
-        aspect: "5 / 4",
-        image: pexelsPhoto(8891951),
-        imageAlt: "Sapphire and diamond necklace",
-        video: mixkitVideo(47283),
+        image: "assets/medallion-circle-red.jpg",
+        imageAlt: "Glowing red circle orb (level 5)",
+        video: "assets/medallion-circle-red.mp4",
       },
       {
-        tokenId: 101,
-        name: "Rosser Reeves ruby",
-        trait: "Star ruby",
+        tokenId: 10,
+        name: "White Triangle",
+        trait: "Tier 2 Triangle \u00b7 Level 6",
+        rarity: "Common",
+        image: "assets/medallion-triangle-white.jpg",
+        imageAlt: "Glowing white triangle (level 6)",
+        video: "assets/medallion-triangle-white.mp4",
+      },
+      {
+        tokenId: 9,
+        name: "Blue Triangle",
+        trait: "Tier 2 Triangle \u00b7 Level 7",
+        rarity: "Common",
+        image: "assets/medallion-triangle-blue.jpg",
+        imageAlt: "Glowing blue triangle (level 7)",
+        video: "assets/medallion-triangle-blue.mp4",
+      },
+      {
+        tokenId: 8,
+        name: "Purple Triangle",
+        trait: "Tier 2 Triangle \u00b7 Level 8",
+        rarity: "Uncommon",
+        image: "assets/medallion-triangle-purple.jpg",
+        imageAlt: "Glowing purple triangle (level 8)",
+        video: "assets/medallion-triangle-purple.mp4",
+      },
+      {
+        tokenId: 7,
+        name: "Yellow Triangle",
+        trait: "Tier 2 Triangle \u00b7 Level 9",
+        rarity: "Uncommon",
+        image: "assets/medallion-triangle-yellow.jpg",
+        imageAlt: "Glowing yellow triangle (level 9)",
+        video: "assets/medallion-triangle-yellow.mp4",
+      },
+      {
+        tokenId: 6,
+        name: "Red Triangle",
+        trait: "Tier 2 Triangle \u00b7 Level 10",
         rarity: "Rare",
-        aspect: "1 / 1",
-        image: unsplashPhoto("photo-1615655406736-b37c4fabf923"),
-        imageAlt: "Ruby gemstone jewelry",
-        video: mixkitVideo(47289),
+        image: "assets/medallion-triangle-red.jpg",
+        imageAlt: "Glowing red triangle (level 10)",
+        video: "assets/medallion-triangle-red.mp4",
+      },
+      {
+        tokenId: 5,
+        name: "White Square",
+        trait: "Tier 3 Square \u00b7 Level 11",
+        rarity: "Common",
+        image: "assets/medallion-square-white.jpg",
+        imageAlt: "Glowing white square (level 11)",
+        video: "assets/medallion-square-white.mp4",
+      },
+      {
+        tokenId: 4,
+        name: "Blue Square",
+        trait: "Tier 3 Square \u00b7 Level 12",
+        rarity: "Common",
+        image: "assets/medallion-square-blue.jpg",
+        imageAlt: "Glowing blue square (level 12)",
+        video: "assets/medallion-square-blue.mp4",
+      },
+      {
+        tokenId: 3,
+        name: "Purple Square",
+        trait: "Tier 3 Square \u00b7 Level 13",
+        rarity: "Uncommon",
+        image: "assets/medallion-square-purple.jpg",
+        imageAlt: "Glowing purple square (level 13)",
+        video: "assets/medallion-square-purple.mp4",
+      },
+      {
+        tokenId: 2,
+        name: "Yellow Square",
+        trait: "Tier 3 Square \u00b7 Level 14",
+        rarity: "Uncommon",
+        image: "assets/medallion-square-yellow.jpg",
+        imageAlt: "Glowing yellow square (level 14)",
+        video: "assets/medallion-square-yellow.mp4",
+      },
+      {
+        tokenId: 1,
+        name: "Red Square",
+        trait: "Tier 3 Square \u00b7 Level 15",
+        rarity: "Rare",
+        image: "assets/medallion-square-red.jpg",
+        imageAlt: "Glowing red square (level 15)",
+        video: "assets/medallion-square-red.mp4",
       },
     ];
 
@@ -725,10 +714,80 @@
       grid.querySelectorAll(".profile-medallion-card").forEach(function (card) {
         var video = card.querySelector(".profile-medallion-video");
         if (!video) return;
+        var inner = card.querySelector(".profile-medallion-inner");
+        var zoomTimer = null;
+        var previewTimer = null;
+        var phase = "idle";
+        var previewMs = parseInt(card.getAttribute("data-orb-preview-ms") || "", 10);
+        var zoomMs = parseInt(card.getAttribute("data-orb-zoom-ms") || "", 10);
+        if (!(zoomMs > 0)) zoomMs = 1000;
+
+        function clearZoomTimer() {
+          if (zoomTimer) {
+            clearTimeout(zoomTimer);
+            zoomTimer = null;
+          }
+        }
+
+        function clearPreviewTimer() {
+          if (previewTimer) {
+            clearTimeout(previewTimer);
+            previewTimer = null;
+          }
+        }
+
+        function startInner() {
+          if (phase !== "zoom") return;
+          phase = "inside";
+          card.classList.add("is-inside");
+          if (!inner) return;
+          try {
+            inner.currentTime = 0;
+          } catch (e) {}
+          var playPromise = inner.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch(function () {});
+          }
+        }
+
+        function beginZoom() {
+          if (phase !== "orb") return;
+          phase = "zoom";
+          card.classList.add("is-zooming");
+          clearZoomTimer();
+          zoomTimer = setTimeout(startInner, zoomMs);
+        }
+
+        if (inner) {
+          video.loop = false;
+          if (!(previewMs > 0)) {
+            video.addEventListener("ended", beginZoom);
+          }
+        }
 
         function play() {
           if (reduceMotion) return;
+          if (phase === "orb" || phase === "zoom" || phase === "inside") return;
           card.classList.add("is-playing");
+          card.classList.remove("is-zooming", "is-inside");
+          if (inner) {
+            phase = "orb";
+            inner.pause();
+            try {
+              inner.currentTime = 0;
+            } catch (e) {}
+            try {
+              video.currentTime = 0;
+            } catch (e) {}
+            if (previewMs > 0) {
+              clearPreviewTimer();
+              previewTimer = setTimeout(beginZoom, previewMs);
+              try {
+                inner.preload = "auto";
+                inner.load();
+              } catch (e) {}
+            }
+          }
           var playPromise = video.play();
           if (playPromise && playPromise.catch) {
             playPromise.catch(function () {});
@@ -736,8 +795,20 @@
         }
 
         function stop() {
-          card.classList.remove("is-playing");
+          phase = "idle";
+          clearZoomTimer();
+          clearPreviewTimer();
+          card.classList.remove("is-playing", "is-zooming", "is-inside");
           video.pause();
+          try {
+            video.currentTime = 0;
+          } catch (e) {}
+          if (inner) {
+            inner.pause();
+            try {
+              inner.currentTime = 0;
+            } catch (e) {}
+          }
         }
 
         card.addEventListener("mouseenter", play);
@@ -760,10 +831,35 @@
       grid.innerHTML = list
         .map(function (m) {
           return (
-            '<a class="profile-medallion-card" href="#" aria-label="' +
+            '<a class="profile-medallion-card' +
+            (m.orbVariant === "r2" ? " is-orb-r2" : "") +
+            (m.cardFrame === "blue" ? " is-orb-frame-blue" : "") +
+            '" href="#" aria-label="' +
             escapeHtml(m.name) +
-            '">' +
-            '<div class="profile-medallion-media">' +
+            '"' +
+            (m.orbPreviewMs
+              ? ' data-orb-preview-ms="' +
+                escapeHtml(String(m.orbPreviewMs)) +
+                '"'
+              : "") +
+            (m.orbZoomMs
+              ? ' data-orb-zoom-ms="' +
+                escapeHtml(String(m.orbZoomMs)) +
+                '"'
+              : "") +
+            '>' +
+            '<div class="profile-medallion-media"' +
+            (m.innerVideo
+              ? ' style="--orb-x: ' +
+                escapeHtml(m.orbX || "50%") +
+                "; --orb-y: " +
+                escapeHtml(m.orbY || "50%") +
+                "; --orb-scale: " +
+                escapeHtml(String(m.orbScale || "2.12")) +
+                ';"'
+              : "") +
+            ">" +
+            '<div class="profile-medallion-zoom">' +
             '<img class="profile-medallion-photo" src="' +
             escapeHtml(m.image) +
             '" alt="' +
@@ -776,6 +872,33 @@
             escapeHtml(m.video) +
             '" type="video/mp4" />' +
             "</video>" +
+            "</div>" +
+            (m.innerVideo
+              ? (m.orbVariant === "r2"
+                  ? '<div class="profile-medallion-orb-window">'
+                  : "") +
+                '<video class="profile-medallion-inner" muted playsinline preload="none" loop>' +
+                '<source src="' +
+                escapeHtml(m.innerVideo) +
+                '" type="video/mp4" />' +
+                "</video>" +
+                (m.orbVariant === "r2" ? "</div>" : "")
+              : "") +
+            (m.orbGlass
+              ? '<img class="profile-medallion-glass" src="' +
+                escapeHtml(m.orbGlass) +
+                '" alt="" aria-hidden="true" />'
+              : "") +
+            (m.cardName
+              ? '<div class="profile-medallion-card-frame" aria-hidden="true">' +
+                '<span class="profile-medallion-card-name">' +
+                escapeHtml(m.cardName) +
+                "</span>" +
+                (m.cardAbilities && m.cardAbilities.length
+                  ? renderCardAbilities(m.cardAbilities)
+                  : renderCardAbility(m)) +
+                "</div>"
+              : "") +
             '<div class="profile-medallion-overlay">' +
             '<span class="profile-medallion-badge">' +
             escapeHtml(m.rarity) +
