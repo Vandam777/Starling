@@ -68,8 +68,12 @@
   var userExtraPresetIds = [];
   var userCustomPresets = [];
   var presetDraft = [];
+  var savedLocations = [];
   var activeCustomPresetId = null;
   var savePresetPanelOpen = false;
+  var locatorAnimToken = 0;
+  var locatorAnimRaf = 0;
+  var skipNextFit = false;
   var items = [];
   var highlightSet = {};
   var positionCache = {};
@@ -298,8 +302,8 @@
     if (!home) home = Object.assign({}, DEFAULT_HOME);
   }
 
-  function notifySearchAreaChange() {
-    window.dispatchEvent(new CustomEvent("starlingsearcharea:change"));
+  function notifySearchAreaChange(detail) {
+    window.dispatchEvent(new CustomEvent("starlingsearcharea:change", { detail: detail || null }));
   }
 
   function getSearchArea() {
@@ -588,41 +592,152 @@
     return preset;
   }
 
+  function shortLocationLabel(label) {
+    var text = String(label || "")
+      .split(",")[0]
+      .trim();
+    if (text.length > 48) text = text.slice(0, 45).trim() + "…";
+    return text || "Saved location";
+  }
+
+  function coordsNearlyEqual(a, b) {
+    if (!a || !b) return false;
+    return Math.abs(a.lat - b.lat) < 1e-5 && Math.abs(a.lng - b.lng) < 1e-5;
+  }
+
+  function formatCoordMeta(lat, lng) {
+    var latAbs = Math.abs(lat).toFixed(4);
+    var lngAbs = Math.abs(lng).toFixed(4);
+    return (
+      latAbs +
+      "°" +
+      (lat >= 0 ? "N" : "S") +
+      " · " +
+      lngAbs +
+      "°" +
+      (lng >= 0 ? "E" : "W")
+    );
+  }
+
+  function currentMapZoom() {
+    if (map && typeof map.getZoom === "function") {
+      var zoom = map.getZoom();
+      if (Number.isFinite(zoom)) return zoom;
+    }
+    return 12;
+  }
+
+  function normalizeSavedLocation(item) {
+    if (!item || !item.id || !item.label) return null;
+    var lat = parseFloat(item.lat);
+    var lng = parseFloat(item.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    var zoom = parseFloat(item.zoom);
+    return {
+      id: String(item.id),
+      label: String(item.label),
+      place: item.place ? String(item.place) : "",
+      lat: lat,
+      lng: lng,
+      zoom: Number.isFinite(zoom) ? zoom : 12,
+      country: item.country || null,
+    };
+  }
+
+  function getSavedLocation(id) {
+    for (var i = 0; i < savedLocations.length; i++) {
+      if (savedLocations[i].id === id) return savedLocations[i];
+    }
+    return null;
+  }
+
   function addToPresetDraft(place) {
-    var exists = presetDraft.some(function (item) {
-      return item.label === place.label && item.kind === place.kind;
+    if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lng)) return;
+    upsertSavedLocation({
+      label: shortLocationLabel(place.label),
+      place: place.label,
+      lat: place.lat,
+      lng: place.lng,
+      zoom: place.kind === "country" ? 5 : 12,
+      country: place.country || null,
     });
-    if (!exists) presetDraft.push(place);
-    renderPresetDraft();
     setSavePresetOpen(true);
+    setHint('Saved "' + shortLocationLabel(place.label) + '". Choose it to move your locator there.');
   }
 
-  function removeFromPresetDraft(index) {
-    presetDraft.splice(index, 1);
-    renderPresetDraft();
+  function upsertSavedLocation(entry) {
+    var next = normalizeSavedLocation({
+      id: entry.id || "loc-" + Date.now(),
+      label: entry.label,
+      place: entry.place,
+      lat: entry.lat,
+      lng: entry.lng,
+      zoom: entry.zoom,
+      country: entry.country,
+    });
+    if (!next) return null;
+    var matchIndex = -1;
+    for (var i = 0; i < savedLocations.length; i++) {
+      if (coordsNearlyEqual(savedLocations[i], next)) {
+        matchIndex = i;
+        break;
+      }
+    }
+    if (matchIndex >= 0) {
+      next.id = savedLocations[matchIndex].id;
+      savedLocations[matchIndex] = next;
+    } else {
+      savedLocations.unshift(next);
+      if (savedLocations.length > 24) savedLocations = savedLocations.slice(0, 24);
+    }
+    saveState();
+    renderSavedLocations();
+    return next;
   }
 
-  function renderPresetDraft() {
+  function deleteSavedLocation(id) {
+    savedLocations = savedLocations.filter(function (item) {
+      return item.id !== id;
+    });
+    saveState();
+    renderSavedLocations();
+  }
+
+  function renderSavedLocations() {
     var list = cfg.savePresetDraftId && $(cfg.savePresetDraftId);
     var empty = cfg.savePresetDraftEmptyId && $(cfg.savePresetDraftEmptyId);
     if (!list) return;
-    if (!presetDraft.length) {
+    if (!savedLocations.length) {
       list.innerHTML = "";
+      list.hidden = true;
       if (empty) empty.hidden = false;
       return;
     }
+    list.hidden = false;
     if (empty) empty.hidden = true;
-    list.innerHTML = presetDraft
-      .map(function (place, index) {
+    list.innerHTML = savedLocations
+      .map(function (item) {
+        var active = home && coordsNearlyEqual(home, item);
+        var meta = item.place && item.place !== item.label ? item.place : formatCoordMeta(item.lat, item.lng);
         return (
-          '<li><span class="bizmap-preset-save-draft-type">' +
-          escapeHtml(place.kind) +
-          '</span><span class="bizmap-preset-save-draft-name">' +
-          escapeHtml(place.label) +
-          '</span><button type="button" class="bizmap-preset-save-draft-remove" data-draft-index="' +
-          index +
+          '<li class="bizmap-saved-location-row">' +
+          '<button type="button" class="bizmap-saved-location-item' +
+          (active ? " is-active" : "") +
+          '" data-location-id="' +
+          escapeHtml(item.id) +
+          '">' +
+          '<span class="bizmap-saved-location-pin" aria-hidden="true"></span>' +
+          '<span class="bizmap-saved-location-copy">' +
+          '<span class="bizmap-saved-location-name">' +
+          escapeHtml(item.label) +
+          "</span>" +
+          '<span class="bizmap-saved-location-meta">' +
+          escapeHtml(meta) +
+          "</span></span></button>" +
+          '<button type="button" class="bizmap-saved-location-remove" data-delete-location-id="' +
+          escapeHtml(item.id) +
           '" aria-label="Remove ' +
-          escapeHtml(place.label) +
+          escapeHtml(item.label) +
           '">&times;</button></li>'
         );
       })
@@ -639,40 +754,163 @@
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
     if (open) {
-      renderPresetDraft();
+      renderSavedLocations();
       var labelInput = cfg.savePresetLabelId && $(cfg.savePresetLabelId);
-      if (labelInput && !labelInput.value && presetDraft.length === 1) {
-        labelInput.value = presetDraft[0].label;
+      if (labelInput && !labelInput.value && home && home.label && home.label.indexOf("sample") === -1) {
+        labelInput.value = shortLocationLabel(home.label);
       }
       if (labelInput) labelInput.focus();
     }
   }
 
-  function saveCustomPreset() {
+  function saveCurrentLocation() {
     var labelInput = cfg.savePresetLabelId && $(cfg.savePresetLabelId);
     var label = labelInput ? labelInput.value.trim() : "";
+    if (!home) {
+      setHint("Set your home location before saving it.");
+      return;
+    }
     if (!label) {
-      setHint("Enter a label for your custom preset.");
-      if (labelInput) labelInput.focus();
-      return;
+      label = shortLocationLabel(home.label);
+      if (labelInput) labelInput.value = label;
     }
-    if (!presetDraft.length && !home) {
-      setHint("Search for a place or set your home location before saving a preset.");
-      return;
+    var saved = upsertSavedLocation({
+      label: label,
+      place: home.label,
+      lat: home.lat,
+      lng: home.lng,
+      zoom: currentMapZoom(),
+      country: home.country || null,
+    });
+    if (!saved) return;
+    setHint('Saved "' + saved.label + '" at this exact map position.');
+  }
+
+  function saveCustomPreset() {
+    saveCurrentLocation();
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function bearingDeg(from, to) {
+    var lat1 = toRad(from.lat);
+    var lat2 = toRad(to.lat);
+    var dLng = toRad(to.lng - from.lng);
+    var y = Math.sin(dLng) * Math.cos(lat2);
+    var x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  function interpolateAlongGeodesic(from, to, t) {
+    if (t <= 0) return { lat: from.lat, lng: from.lng };
+    if (t >= 1) return { lat: to.lat, lng: to.lng };
+    var dist = haversineKm(from, to);
+    if (dist < 0.001) return { lat: to.lat, lng: to.lng };
+    return destinationPoint(from.lat, from.lng, dist * t, bearingDeg(from, to));
+  }
+
+  function setLocatorTraveling(on) {
+    if (!homeMarker) return;
+    var el = homeMarker.getElement && homeMarker.getElement();
+    if (!el) return;
+    el.classList.toggle("is-traveling", !!on);
+  }
+
+  function cancelLocatorAnim() {
+    locatorAnimToken += 1;
+    if (locatorAnimRaf) {
+      cancelAnimationFrame(locatorAnimRaf);
+      locatorAnimRaf = 0;
     }
-    var preset = buildCustomPresetFromDraft(label);
-    if (!preset) return;
-    userCustomPresets.push(preset);
-    presetDraft = [];
-    if (labelInput) labelInput.value = "";
-    applyCustomPreset(preset);
+    if (map && typeof map.stop === "function") {
+      try {
+        map.stop();
+      } catch (e) {
+        /* ignore */
+      }
+    }
+    setLocatorTraveling(false);
+  }
+
+  function updateLocatorVisual(lat, lng) {
+    if (homeMarker) homeMarker.setLatLng([lat, lng]);
+    if (radiusCircle) radiusCircle.setLatLng([lat, lng]);
+  }
+
+  function finishMoveToLocation(saved) {
+    home = {
+      lat: saved.lat,
+      lng: saved.lng,
+      label: saved.place || saved.label,
+      country: saved.country || null,
+    };
+    positionCache = {};
+    clearActiveCustomPreset();
     saveState();
-    renderPresetDraft();
-    renderRadiusControl();
-    renderCustomPresetPicker();
+    skipNextFit = true;
     render();
+    renderSavedLocations();
+    notifySearchAreaChange({ keepMapOpen: true, source: "saved-location" });
+    setHint("Moved your locator to " + saved.label + ".");
+  }
+
+  function animateHomeTo(saved) {
+    var target = { lat: saved.lat, lng: saved.lng };
+    var zoom = Number.isFinite(saved.zoom) ? saved.zoom : currentMapZoom();
+    if (!map || !home) {
+      finishMoveToLocation(saved);
+      return;
+    }
+    var from = homeMarker ? homeMarker.getLatLng() : { lat: home.lat, lng: home.lng };
+    from = { lat: from.lat, lng: from.lng };
+    if (coordsNearlyEqual(from, target)) {
+      if (typeof map.setView === "function") map.setView([target.lat, target.lng], zoom);
+      finishMoveToLocation(saved);
+      return;
+    }
+
+    cancelLocatorAnim();
+    var token = locatorAnimToken;
+    var dist = haversineKm(from, target);
+    var duration = Math.max(800, Math.min(1800, 550 + dist * 18));
+    var start = performance.now();
+    setLocatorTraveling(true);
+
+    if (typeof map.flyTo === "function") {
+      map.flyTo([target.lat, target.lng], zoom, {
+        animate: true,
+        duration: duration / 1000,
+        easeLinearity: 0.2,
+      });
+    }
+
+    function tick(now) {
+      if (token !== locatorAnimToken) return;
+      var t = Math.min(1, (now - start) / duration);
+      var point = interpolateAlongGeodesic(from, target, easeInOutCubic(t));
+      updateLocatorVisual(point.lat, point.lng);
+      if (t < 1) {
+        locatorAnimRaf = requestAnimationFrame(tick);
+        return;
+      }
+      locatorAnimRaf = 0;
+      setLocatorTraveling(false);
+      if (map && typeof map.setView === "function") {
+        map.setView([target.lat, target.lng], zoom, { animate: false });
+      }
+      finishMoveToLocation(saved);
+    }
+
+    locatorAnimRaf = requestAnimationFrame(tick);
+  }
+
+  function applySavedLocation(id) {
+    var saved = getSavedLocation(id);
+    if (!saved) return;
     setSavePresetOpen(false);
-    setHint('Saved "' + preset.label + '" to your quick presets.');
+    animateHomeTo(saved);
   }
 
   function deleteCustomPreset(id) {
@@ -686,6 +924,7 @@
   }
 
   function setHomeFromPlace(place) {
+    cancelLocatorAnim();
     home = {
       lat: place.lat,
       lng: place.lng,
@@ -837,6 +1076,9 @@
           return preset && preset.id && preset.label && preset.kind;
         });
       }
+      if (Array.isArray(data.savedLocations)) {
+        savedLocations = data.savedLocations.map(normalizeSavedLocation).filter(Boolean);
+      }
       if (typeof data.radiusId === "string" && !data.radiusKm && !data.radiusCountry && !data.radiusWorld) {
         applyPreset(data.radiusId);
       }
@@ -857,6 +1099,7 @@
           selectedCountryName: selectedCountryName,
           userExtraPresetIds: userExtraPresetIds,
           userCustomPresets: userCustomPresets,
+          savedLocations: savedLocations,
           updatedAt: new Date().toISOString(),
         })
       );
@@ -987,6 +1230,9 @@
         zIndexOffset: 1000,
         title: "Your home location (drag to adjust)",
       }).addTo(map);
+      homeMarker.on("dragstart", function () {
+        cancelLocatorAnim();
+      });
       homeMarker.on("dragend", function () {
         var ll = homeMarker.getLatLng();
         home = { lat: ll.lat, lng: ll.lng, label: "Custom pin" };
@@ -1182,6 +1428,10 @@
 
   function fitToBounds(bounds, count) {
     if (!map) return;
+    if (skipNextFit) {
+      skipNextFit = false;
+      return;
+    }
     if (radiusCountry && countryBoundaryLayer) {
       try {
         map.fitBounds(countryBoundaryLayer.getBounds(), { padding: [28, 28], animate: false });
@@ -1272,7 +1522,7 @@
     var list = cfg.customPresetListId && $(cfg.customPresetListId);
     if (!list) return;
     if (!userCustomPresets.length) {
-      list.innerHTML = '<li class="bizmap-custom-preset-empty">No custom presets yet. Search for a place and click Save preset.</li>';
+      list.innerHTML = '<li class="bizmap-custom-preset-empty">No custom radius presets yet.</li>';
       return;
     }
     list.innerHTML = userCustomPresets
@@ -1402,6 +1652,7 @@
       }
       btn.disabled = true;
       setHint("Finding your location…");
+      cancelLocatorAnim();
       navigator.geolocation.getCurrentPosition(
         function (pos) {
           home = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: "Your location" };
@@ -1486,12 +1737,11 @@
           var addBtn = document.createElement("button");
           addBtn.type = "button";
           addBtn.setAttribute("data-action", "add");
-          addBtn.textContent = "Add to preset";
+          addBtn.textContent = "Save location";
           addBtn.addEventListener("click", function () {
             results.hidden = true;
             input.value = "";
             addToPresetDraft(place);
-            setHint('Added "' + place.label + '" to your preset draft.');
           });
           actions.appendChild(homeBtn);
           actions.appendChild(addBtn);
@@ -1508,12 +1758,14 @@
   function wireSavePreset() {
     var btn = cfg.savePresetBtnId && $(cfg.savePresetBtnId);
     var panel = cfg.savePresetPanelId && $(cfg.savePresetPanelId);
-    var draft = cfg.savePresetDraftId && $(cfg.savePresetDraftId);
+    var list = cfg.savePresetDraftId && $(cfg.savePresetDraftId);
     var cancel = cfg.savePresetCancelId && $(cfg.savePresetCancelId);
     var confirm = cfg.savePresetConfirmId && $(cfg.savePresetConfirmId);
+    var labelInput = cfg.savePresetLabelId && $(cfg.savePresetLabelId);
     if (!btn || !panel) return;
 
-    btn.addEventListener("click", function () {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
       setSavePresetOpen(!savePresetPanelOpen);
     });
 
@@ -1525,15 +1777,31 @@
 
     if (confirm) {
       confirm.addEventListener("click", function () {
-        saveCustomPreset();
+        saveCurrentLocation();
       });
     }
 
-    if (draft) {
-      draft.addEventListener("click", function (e) {
-        var removeBtn = e.target.closest("[data-draft-index]");
-        if (!removeBtn) return;
-        removeFromPresetDraft(parseInt(removeBtn.getAttribute("data-draft-index"), 10));
+    if (labelInput) {
+      labelInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveCurrentLocation();
+        }
+      });
+    }
+
+    if (list) {
+      list.addEventListener("click", function (e) {
+        var removeBtn = e.target.closest("[data-delete-location-id]");
+        if (removeBtn) {
+          e.stopPropagation();
+          deleteSavedLocation(removeBtn.getAttribute("data-delete-location-id"));
+          return;
+        }
+        var itemBtn = e.target.closest("[data-location-id]");
+        if (!itemBtn) return;
+        e.stopPropagation();
+        applySavedLocation(itemBtn.getAttribute("data-location-id"));
       });
     }
 
@@ -1593,6 +1861,7 @@
     userExtraPresetIds = [];
     userCustomPresets = [];
     presetDraft = [];
+    savedLocations = [];
     loadState();
     if (!home) home = Object.assign({}, DEFAULT_HOME);
 

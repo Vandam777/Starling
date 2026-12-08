@@ -499,9 +499,27 @@
             />
             <ul class="bizmap-search-results" id="hireMapSearchResults" hidden></ul>
           </div>
-          <button type="button" class="bizmap-save-preset" id="hireMapSavePreset" aria-expanded="false" aria-controls="hireMapPresetSave">
-            Save preset
-          </button>
+          <div class="bizmap-save-preset-wrap">
+            <button type="button" class="bizmap-save-preset" id="hireMapSavePreset" aria-expanded="false" aria-controls="hireMapPresetSave">
+              Save preset
+            </button>
+            <div class="bizmap-preset-save" id="hireMapPresetSave" hidden>
+              <div class="bizmap-preset-save-head">
+                <h3 class="bizmap-preset-save-title">Saved locations</h3>
+                <p class="bizmap-preset-save-lede">Choose a saved pin to glide there, or save this exact locator position.</p>
+              </div>
+              <ul class="bizmap-saved-location-list" id="hireMapPresetDraft" aria-label="Saved locations"></ul>
+              <p class="bizmap-preset-save-empty" id="hireMapPresetDraftEmpty">No saved locations yet. Name this spot and save it.</p>
+              <label class="bizmap-preset-save-label">
+                <span>Name this location</span>
+                <input type="text" id="hireMapPresetLabel" class="bizmap-preset-save-input" maxlength="48" placeholder="e.g. Home, Office, Downtown…" />
+              </label>
+              <div class="bizmap-preset-save-actions">
+                <button type="button" class="btn btn-ghost" id="hireMapPresetSaveCancel">Close</button>
+                <button type="button" class="btn btn-primary" id="hireMapPresetSaveConfirm">Save current</button>
+              </div>
+            </div>
+          </div>
           <button type="button" class="bizmap-locate" id="hireMapLocate">
             <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"></circle><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"></path></svg>
             Use my location
@@ -509,26 +527,6 @@
         </div>
 
         <p class="bizmap-summary" id="hireMapSummary" aria-live="polite"></p>
-
-        <div class="bizmap-preset-save" id="hireMapPresetSave" hidden>
-          <div class="bizmap-preset-save-head">
-            <h3 class="bizmap-preset-save-title">Save custom preset</h3>
-            <p class="bizmap-preset-save-lede">Label a location, country, or group and add it to your quick presets.</p>
-          </div>
-          <label class="bizmap-preset-save-label">
-            <span>Preset label</span>
-            <input type="text" id="hireMapPresetLabel" class="bizmap-preset-save-input" maxlength="48" placeholder="e.g. Midwest suppliers, Toronto area…" />
-          </label>
-          <div class="bizmap-preset-save-draft-wrap">
-            <span class="bizmap-preset-save-draft-label">Included in this preset</span>
-            <ul class="bizmap-preset-save-draft" id="hireMapPresetDraft" aria-live="polite"></ul>
-            <p class="bizmap-preset-save-empty" id="hireMapPresetDraftEmpty">Search for a place and choose <strong>Add to preset</strong>, or save your current home location.</p>
-          </div>
-          <div class="bizmap-preset-save-actions">
-            <button type="button" class="btn btn-ghost" id="hireMapPresetSaveCancel">Cancel</button>
-            <button type="button" class="btn btn-primary" id="hireMapPresetSaveConfirm">Add to quick presets</button>
-          </div>
-        </div>
 
         <div class="bizmap-radius-slider-row">
           <label class="bizmap-radius-label" for="hireMapRadiusSlider">Search radius</label>

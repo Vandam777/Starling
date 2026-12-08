@@ -5743,11 +5743,12 @@
     }
   }
 
-  function handleSearchAreaHomeChange() {
+  function handleSearchAreaHomeChange(event) {
     var api = window.StarlingBusinessMap;
     var home = api && api.getHome ? api.getHome() : null;
     var key = mapHomeKey(home);
-    if (key && key !== lastMapHomeKey) {
+    var keepOpen = !!(event && event.detail && event.detail.keepMapOpen);
+    if (key && key !== lastMapHomeKey && !keepOpen) {
       state.mapAreaExpanded = false;
     }
     lastMapHomeKey = key;
@@ -7398,8 +7399,8 @@
       renderPros();
     });
 
-    window.addEventListener("starlingsearcharea:change", function () {
-      handleSearchAreaHomeChange();
+    window.addEventListener("starlingsearcharea:change", function (event) {
+      handleSearchAreaHomeChange(event);
       if (state.mode === "products") {
         renderBusinesses();
       }
